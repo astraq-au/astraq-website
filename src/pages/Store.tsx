@@ -11,13 +11,14 @@ import Footer from "../components/Footer";
 import { SHOW_AI_CONTENT } from "../siteConfig";
 import { useLanguage } from "../i18n/LanguageContext";
 import { translateVi } from "../i18n/vietnameseFallback";
-import { EnquirySubmissionError, sendStoreEnquiry, STORE_ENQUIRY_EMAIL } from "../lib/storeEnquiry";
+import { createStoreEnquiryPayload, EnquirySubmissionError, sendStoreEnquiry, STORE_ENQUIRY_EMAIL, STORE_ENQUIRY_FORM_ENDPOINT } from "../lib/storeEnquiry";
 import "./Store.css";
 
 export default function Store() {
   const { language } = useLanguage();
   const [submissionStatus, setSubmissionStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
-  const [validationError, setValidationError] = useState(false);
+  const [submissionError, setSubmissionError] = useState<EnquirySubmissionError["code"] | null>(null);
+  const validationError = submissionError === "validation";
   const inFlight = useRef(false);
   const isSubmitting = submissionStatus === "sending";
 
@@ -28,19 +29,45 @@ export default function Store() {
     if (!form.reportValidity()) return;
     const formData = new FormData(form);
     inFlight.current = true;
-    setValidationError(false);
+    setSubmissionError(null);
     setSubmissionStatus("sending");
 
     try {
-      await sendStoreEnquiry({
+      const enquiry = {
         formData,
         language,
         pageUrl: `${window.location.origin}${window.location.pathname}`,
-      });
+      };
+      const submitter = (event.nativeEvent as SubmitEvent).submitter;
+      if (submitter instanceof HTMLButtonElement && submitter.value === "alternative") {
+        // A normal browser POST lets FormSubmit show any required verification.
+        // Copy before disabling controls; disabled fields are omitted from forms.
+        const payload = createStoreEnquiryPayload(enquiry);
+        const alternativeForm = document.createElement("form");
+        alternativeForm.method = "POST";
+        alternativeForm.action = STORE_ENQUIRY_FORM_ENDPOINT;
+        alternativeForm.hidden = true;
+        for (const [name, value] of Object.entries(payload)) {
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = name;
+          input.value = value;
+          alternativeForm.append(input);
+        }
+        document.body.append(alternativeForm);
+        try {
+          alternativeForm.submit();
+        } finally {
+          alternativeForm.remove();
+          setSubmissionStatus("idle");
+        }
+        return;
+      }
+      await sendStoreEnquiry(enquiry);
       form.reset();
       setSubmissionStatus("success");
     } catch (error) {
-      setValidationError(error instanceof EnquirySubmissionError && error.code === "validation");
+      setSubmissionError(error instanceof EnquirySubmissionError ? error.code : "delivery");
       setSubmissionStatus("error");
     } finally {
       inFlight.current = false;
@@ -133,7 +160,7 @@ export default function Store() {
               </p>
 
               <form
-                action={`https://formsubmit.co/${STORE_ENQUIRY_EMAIL}`}
+                action={STORE_ENQUIRY_FORM_ENDPOINT}
                 method="POST"
                 onSubmit={handleSubmit}
                 aria-busy={isSubmitting}
@@ -383,6 +410,14 @@ export default function Store() {
                       "Veuillez remplir les champs obligatoires avec un e-mail valide et un message non vide.",
                       "Preencha os campos obrigatórios com um e-mail válido e uma mensagem não vazia.",
                       "Vui lòng điền đủ thông tin bắt buộc, email hợp lệ và nội dung tin nhắn."
+                    ) : submissionError === "activation" ? getLabel(
+                      "Message delivery is not ready yet. Your details are still here. Please email us directly:",
+                      "在线留言暂未开通，已保留您填写的信息。请直接发送邮件至：",
+                      "El envío de mensajes aún no está disponible. Sus datos se han conservado. Escríbanos directamente:",
+                      "إرسال الرسائل غير متاح بعد. تم الاحتفاظ ببياناتك. يرجى مراسلتنا مباشرة عبر:",
+                      "L'envoi de messages n'est pas encore disponible. Vos données sont conservées. Écrivez-nous directement :",
+                      "O envio de mensagens ainda não está disponível. Seus dados foram mantidos. Escreva-nos diretamente:",
+                      "Tính năng gửi tin nhắn chưa sẵn sàng. Thông tin của bạn vẫn được giữ lại. Vui lòng gửi email trực tiếp đến:"
                     ) : getLabel(
                       "We could not confirm submission. Your details are still here. Please try again or email us:",
                       "暂时无法确认提交结果，已保留您填写的信息。请稍后重试，或直接发送邮件至：",
@@ -393,6 +428,19 @@ export default function Store() {
                       "Chưa thể xác nhận việc gửi. Thông tin của bạn vẫn được giữ lại. Hãy thử lại hoặc gửi email đến:"
                     )}
                     {!validationError && <>{" "}<a href={`mailto:${STORE_ENQUIRY_EMAIL}`} className="underline break-all">{STORE_ENQUIRY_EMAIL}</a></>}
+                    {!validationError && (
+                      <button type="submit" name="delivery-method" value="alternative" className="store-alternative-submit" disabled={isSubmitting}>
+                        {getLabel(
+                          "Use alternative form (verification may be required)",
+                          "使用备用表单发送（可能需要完成验证）",
+                          "Usar formulario alternativo (puede requerir verificación)",
+                          "استخدام النموذج البديل (قد يتطلب التحقق)",
+                          "Utiliser le formulaire alternatif (vérification possible)",
+                          "Usar formulário alternativo (pode exigir verificação)",
+                          "Dùng biểu mẫu khác (có thể cần xác minh)"
+                        )}
+                      </button>
+                    )}
                   </p>
                 )}
                 <p className="store-privacy">

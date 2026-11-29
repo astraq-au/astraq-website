@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sendStoreEnquiry, STORE_ENQUIRY_ENDPOINT } from "./storeEnquiry";
+import { createStoreEnquiryPayload, sendStoreEnquiry, STORE_ENQUIRY_ENDPOINT, STORE_ENQUIRY_FORM_ENDPOINT } from "./storeEnquiry";
 
 const fetchMock = vi.fn<typeof fetch>();
 const input = () => {
@@ -24,6 +24,17 @@ afterEach(() => {
 });
 
 describe("store enquiries", () => {
+  it("uses the same readable enquiry and reply-to for alternative browser submissions", () => {
+    expect(STORE_ENQUIRY_FORM_ENDPOINT).toBe("https://formsubmit.co/contact@astraq.com.au");
+    expect(createStoreEnquiryPayload(input())).toMatchObject({
+      name: "Buyer Test",
+      product: "Diesel Truck",
+      _replyto: "buyer@example.test",
+      _subject: "ASTRAQ Website Enquiry - Diesel Truck",
+      _url: "https://astraq.com.au/store",
+    });
+  });
+
   it("sends all form fields to the fixed contact address, with reply-to and no browser credentials", async () => {
     await sendStoreEnquiry(input());
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -66,6 +77,23 @@ describe("store enquiries", () => {
   it.each([false, "false", undefined, 1])("does not report success for an unaccepted response: %s", async success => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ success }), { status: 200 }));
     await expect(sendStoreEnquiry(input())).rejects.toMatchObject({ code: "delivery" });
+  });
+
+  it.each([false, "false", true, "true"])("preserves an activation failure even with success=%s", async success => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({
+      success,
+      message: "This form needs Activation. We've sent you an email containing an 'Activate Form' link.",
+    }), { status: 200 }));
+    await expect(sendStoreEnquiry(input())).rejects.toMatchObject({ code: "activation" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("recognizes a verification requirement so the browser form can handle it", async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({
+      success: "false",
+      message: "Please complete the reCAPTCHA verification.",
+    }), { status: 200 }));
+    await expect(sendStoreEnquiry(input())).rejects.toMatchObject({ code: "verification" });
   });
 
   it.each([

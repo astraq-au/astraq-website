@@ -69,6 +69,9 @@ select.store-control:invalid { color: #68778a; }
 .store-status { margin: 20px 0 0; padding: 14px 16px; border: 1px solid; border-radius: 6px; font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; }
 .store-status-success { border-color: #b8dfcc; background: #edf8f2; color: #145c40; }
 .store-status-error { border-color: #efc8c4; background: #fff3f1; color: #903b32; }
+.store-alternative-submit { display: block; margin-top: 12px; padding: 8px 12px; border: 1px solid currentColor; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.store-alternative-submit:hover { background: #ffe7e2; }
+.store-alternative-submit:focus-visible { outline: 3px solid #1671b2; outline-offset: 3px; }
 .store-privacy { margin: 20px 0 0; color: #526177; font-size: var(--text-caption); line-height: 1.65; }
 .store-privacy a { color: #1671b2; text-underline-offset: 3px; }
 
