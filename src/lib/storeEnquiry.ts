@@ -67,7 +67,7 @@ export function createStoreEnquiryPayload({
     product,
     message,
     language: Object.hasOwn(languageNames, language) ? languageNames[language] : "English",
-    _subject: `ASTRAQ Website Enquiry - ${product}`,
+    _subject: `ASTRAQ | ${email} | ${name} | ${product}`.replace(/[\u0000-\u001f\u007f]+/g, " "),
     _replyto: email,
     _template: "table",
     _url: pageUrl,

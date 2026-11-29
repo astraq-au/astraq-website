@@ -30,7 +30,7 @@ describe("store enquiries", () => {
       name: "Buyer Test",
       product: "Diesel Truck",
       _replyto: "buyer@example.test",
-      _subject: "ASTRAQ Website Enquiry - Diesel Truck",
+      _subject: "ASTRAQ | buyer@example.test | Buyer Test | Diesel Truck",
       _url: "https://astraq.com.au/store",
     });
   });
@@ -50,7 +50,7 @@ describe("store enquiries", () => {
       product: "Diesel Truck",
       message: "Please contact me about an AT01D.",
       language: "Chinese",
-      _subject: "ASTRAQ Website Enquiry - Diesel Truck",
+      _subject: "ASTRAQ | buyer@example.test | Buyer Test | Diesel Truck",
       _replyto: "buyer@example.test",
       _template: "table",
       _url: "https://astraq.com.au/store",
