@@ -75,13 +75,13 @@ export function createStoreEnquiryPayload({
   };
 }
 
-export async function sendStoreEnquiry(input: StoreEnquiryInput): Promise<void> {
+export async function sendStoreEnquiry(input: StoreEnquiryInput, sendRequest: typeof fetch = fetch): Promise<void> {
   const payload = createStoreEnquiryPayload(input);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 20_000);
 
   try {
-    const response = await fetch(STORE_ENQUIRY_ENDPOINT, {
+    const response = await sendRequest(STORE_ENQUIRY_ENDPOINT, {
       method: "POST",
       credentials: "omit",
       headers: { Accept: "application/json", "Content-Type": "application/json" },

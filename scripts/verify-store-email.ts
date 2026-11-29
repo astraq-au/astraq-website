@@ -22,7 +22,15 @@ formData.set("product", "other");
 formData.set("message", `Website owner setup/test enquiry sent at ${new Date().toISOString()}. Please confirm that the Store contact form reaches this inbox. This is a test, not a customer purchase request.`);
 
 try {
-  await sendStoreEnquiry({ formData, language: "en", pageUrl: STORE_ENQUIRY_PAGE_URL });
+  // Browsers send Referer automatically. Node needs it explicitly: the AJAX
+  // endpoint rejects server requests without it, even when _url is supplied.
+  const sendFromWebsite: typeof fetch = (url, options) => {
+    const headers = new Headers(options?.headers);
+    headers.set("Referer", STORE_ENQUIRY_PAGE_URL);
+    headers.set("Origin", new URL(STORE_ENQUIRY_PAGE_URL).origin);
+    return fetch(url, { ...options, headers });
+  };
+  await sendStoreEnquiry({ formData, language: "en", pageUrl: STORE_ENQUIRY_PAGE_URL }, sendFromWebsite);
   console.log(`FormSubmit accepted the test for ${STORE_ENQUIRY_EMAIL}.`);
   console.log("Check the inbox and spam folder to confirm actual receipt. API acceptance alone does not confirm inbox delivery.");
 } catch (error) {
