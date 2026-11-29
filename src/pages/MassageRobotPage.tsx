@@ -97,8 +97,7 @@ const APPLICATIONS = [
 
 const SPEC_PDF = "/specifications/ET-M-Specification.pdf";
 
-const FONT_FAMILY =
-  "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+import { FONT_FAMILY } from "../lib/typography";
 
 const COLORS = {
   pageBg: "#F7F3EE",
@@ -333,7 +332,7 @@ export default function MassageRobotPage() {
   };
 
   const textTransform =
-    isZh || isAr ? ("none" as const) : ("uppercase" as const);
+    "none" as const;
   const titleLetterSpacing = isZh || isAr ? "-0.04em" : "-0.055em";
   const smallLetterSpacing = isZh || isAr ? "0.04em" : isEs ? "0.035em" : "0.06em";
 
@@ -379,15 +378,11 @@ export default function MassageRobotPage() {
             style={{
               margin: 0,
               color: COLORS.textMain,
-              fontWeight: 600,
+              fontWeight: 700,
               fontSize:
-                isZh || isAr
-                  ? "clamp(2.6rem, 4.4vw, 6.4rem)"
-                  : isEs
-                  ? "clamp(2.35rem, 4vw, 5.8rem)"
-                  : "clamp(2.8rem, 4.8vw, 7rem)",
-              lineHeight: 1.04,
-              letterSpacing: titleLetterSpacing,
+                "var(--text-hero)",
+              lineHeight: "var(--leading-heading)",
+              letterSpacing: 0,
               overflowWrap: "break-word",
             }}
           >
@@ -425,11 +420,9 @@ export default function MassageRobotPage() {
               marginBottom: 0,
               color: COLORS.textSoft,
               fontWeight: 400,
-              fontSize: isEs
-                ? "clamp(0.98rem, 1.18vw, 1.65rem)"
-                : "clamp(1.05rem, 1.35vw, 2rem)",
-              lineHeight: 1.5,
-              letterSpacing: isZh || isAr ? "0.01em" : "-0.01em",
+              fontSize: "var(--text-body)",
+              lineHeight: "var(--leading-body)",
+              letterSpacing: 0,
             }}
           >
             {isZh ? (
@@ -478,10 +471,8 @@ export default function MassageRobotPage() {
                 color: COLORS.accentDark,
                 background: "rgba(255,255,255,0.62)",
                 fontWeight: 600,
-                fontSize: isEs
-                  ? "clamp(0.76rem, 0.78vw, 0.95rem)"
-                  : "clamp(0.82rem, 0.82vw, 1rem)",
-                letterSpacing: smallLetterSpacing,
+                fontSize: "var(--text-control)",
+                letterSpacing: 0,
                 textTransform,
                 textDecoration: "none",
                 transition: "all 0.3s ease",
@@ -521,8 +512,8 @@ export default function MassageRobotPage() {
                 color: "#FFFFFF",
                 background: COLORS.accent,
                 fontWeight: 600,
-                fontSize: "clamp(0.82rem, 0.82vw, 1rem)",
-                letterSpacing: smallLetterSpacing,
+                fontSize: "var(--text-control)",
+                letterSpacing: 0,
                 textTransform,
                 textDecoration: "none",
                 transition: "all 0.3s ease",
@@ -591,13 +582,9 @@ export default function MassageRobotPage() {
               color: COLORS.textMain,
               fontWeight: 600,
               fontSize:
-                isZh || isAr
-                  ? "clamp(2.2rem, 3.2vw, 4.6rem)"
-                  : isEs
-                  ? "clamp(2.1rem, 3vw, 4.4rem)"
-                  : "clamp(2.4rem, 3.4vw, 5rem)",
-              lineHeight: 1.06,
-              letterSpacing: isZh || isAr ? "-0.04em" : "-0.045em",
+                "var(--text-section)",
+              lineHeight: "var(--leading-heading)",
+              letterSpacing: 0,
               maxWidth: "clamp(420px, 34vw, 720px)",
               overflowWrap: "break-word",
             }}
@@ -662,7 +649,7 @@ export default function MassageRobotPage() {
                     <span
                       style={{
                         color: COLORS.accentDark,
-                        fontSize: "clamp(1.2rem, 1.4vw, 2rem)",
+                        fontSize: "var(--text-body)",
                         lineHeight: 1,
                       }}
                     >
@@ -680,7 +667,7 @@ export default function MassageRobotPage() {
                       justifyContent: "center",
                       background: "rgba(255,255,255,0.86)",
                       color: COLORS.accentDark,
-                      fontSize: "clamp(1.05rem, 1.25vw, 1.7rem)",
+                      fontSize: "var(--text-body)",
                       boxShadow: "0 8px 22px rgba(90,60,40,0.08)",
                       flexShrink: 0,
                       order: isRtl ? 3 : 0,
@@ -694,11 +681,9 @@ export default function MassageRobotPage() {
                       display: "block",
                       color: COLORS.textMain,
                       fontWeight: 600,
-                      fontSize: isEs
-                        ? "clamp(0.98rem, 1.05vw, 1.35rem)"
-                        : "clamp(1.08rem, 1.22vw, 1.6rem)",
+                      fontSize: "var(--text-label)",
                       lineHeight: 1.15,
-                      letterSpacing: isZh || isAr ? "-0.01em" : "-0.015em",
+                      letterSpacing: 0,
                       overflowWrap: "break-word",
                     }}
                   >
@@ -716,7 +701,7 @@ export default function MassageRobotPage() {
                     <span
                       style={{
                         color: COLORS.accentDark,
-                        fontSize: "clamp(1.2rem, 1.4vw, 2rem)",
+                        fontSize: "var(--text-body)",
                         lineHeight: 1,
                       }}
                     >
@@ -753,13 +738,9 @@ export default function MassageRobotPage() {
               color: COLORS.textMain,
               fontWeight: 600,
               fontSize:
-                isZh || isAr
-                  ? "clamp(1.9rem, 2.4vw, 3.9rem)"
-                  : isEs
-                  ? "clamp(1.8rem, 2.25vw, 3.5rem)"
-                  : "clamp(2rem, 2.6vw, 4.3rem)",
-              lineHeight: 1.08,
-              letterSpacing: isZh || isAr ? "-0.035em" : "-0.04em",
+                "var(--text-card-title)",
+              lineHeight: "var(--leading-heading)",
+              letterSpacing: 0,
               maxWidth: "960px",
               textShadow: "0 2px 12px rgba(255,255,255,0.8)",
               overflowWrap: "break-word",
@@ -781,10 +762,8 @@ export default function MassageRobotPage() {
               marginBottom: 0,
               color: "rgba(48,48,48,0.84)",
               fontWeight: 400,
-              fontSize: isEs
-                ? "clamp(0.98rem, 1.12vw, 1.45rem)"
-                : "clamp(1.08rem, 1.3vw, 1.8rem)",
-              lineHeight: 1.5,
+              fontSize: "var(--text-body)",
+              lineHeight: "var(--leading-body)",
               maxWidth: "860px",
               textShadow: "0 2px 10px rgba(255,255,255,0.78)",
             }}
@@ -846,13 +825,9 @@ export default function MassageRobotPage() {
               color: COLORS.textMain,
               fontWeight: 600,
               fontSize:
-                isZh || isAr
-                  ? "clamp(2.2rem, 3.2vw, 4.6rem)"
-                  : isEs
-                  ? "clamp(2rem, 3vw, 4.3rem)"
-                  : "clamp(2.4rem, 3.4vw, 5rem)",
-              lineHeight: 1.04,
-              letterSpacing: isZh || isAr ? "-0.04em" : "-0.05em",
+                "var(--text-section)",
+              lineHeight: "var(--leading-heading)",
+              letterSpacing: 0,
               maxWidth: "none",
               whiteSpace: "normal",
               overflowWrap: "break-word",
@@ -885,12 +860,10 @@ export default function MassageRobotPage() {
               margin: 0,
               color: COLORS.textSoft,
               fontWeight: 400,
-              fontSize: isEs
-                ? "clamp(0.98rem, 1.05vw, 1.35rem)"
-                : "clamp(1.05rem, 1.15vw, 1.55rem)",
-              lineHeight: 1.55,
+              fontSize: "var(--text-body)",
+              lineHeight: "var(--leading-body)",
               maxWidth: "620px",
-              letterSpacing: isZh || isAr ? "0.01em" : "-0.01em",
+              letterSpacing: 0,
             }}
           >
             {getLabel(
@@ -951,18 +924,16 @@ export default function MassageRobotPage() {
                     gap: "clamp(10px, 0.8vw, 18px)",
                     fontFamily: FONT_FAMILY,
                     fontWeight: isActive ? 600 : 500,
-                    fontSize: isEs
-                      ? "clamp(0.82rem, 0.9vw, 1.15rem)"
-                      : "clamp(1rem, 1.12vw, 1.5rem)",
+                    fontSize: "var(--text-control)",
                     lineHeight: 1.2,
-                    letterSpacing: isZh || isAr ? "-0.01em" : "-0.015em",
+                    letterSpacing: 0,
                     transition: "all 0.25s ease",
                     textAlign: "center",
                   }}
                 >
                   <span
                     style={{
-                      fontSize: "clamp(1.25rem, 1.5vw, 2rem)",
+                      fontSize: "var(--text-lead)",
                       lineHeight: 1,
                     }}
                   >
@@ -1001,11 +972,9 @@ export default function MassageRobotPage() {
                 margin: 0,
                 color: COLORS.textMain,
                 fontWeight: 600,
-                fontSize: isEs
-                  ? "clamp(1.45rem, 1.8vw, 2.6rem)"
-                  : "clamp(1.75rem, 2.1vw, 3.2rem)",
-                lineHeight: 1.12,
-                letterSpacing: isZh || isAr ? "-0.03em" : "-0.035em",
+                fontSize: "var(--text-card-title)",
+                lineHeight: "var(--leading-heading)",
+                letterSpacing: 0,
                 overflowWrap: "break-word",
               }}
             >
@@ -1036,12 +1005,10 @@ export default function MassageRobotPage() {
                 margin: 0,
                 color: COLORS.textSoft,
                 fontWeight: 400,
-                fontSize: isEs
-                  ? "clamp(1rem, 1.08vw, 1.38rem)"
-                  : "clamp(1.1rem, 1.22vw, 1.65rem)",
-                lineHeight: 1.6,
+                fontSize: "var(--text-body)",
+                lineHeight: "var(--leading-body)",
                 maxWidth: "620px",
-                letterSpacing: isZh || isAr ? "0.01em" : "-0.01em",
+                letterSpacing: 0,
               }}
             >
               {getLabel(
@@ -1088,13 +1055,9 @@ export default function MassageRobotPage() {
                 color: COLORS.textMain,
                 fontWeight: 500,
                 fontSize:
-                  isZh || isAr
-                    ? "clamp(2.8rem, 4.2vw, 5.8rem)"
-                    : isEs
-                    ? "clamp(2.5rem, 3.8vw, 5.2rem)"
-                    : "clamp(3.1rem, 4.6vw, 6.2rem)",
-                lineHeight: 1.05,
-                letterSpacing: isZh || isAr ? "-0.04em" : "-0.045em",
+                  "var(--text-section)",
+                lineHeight: "var(--leading-heading)",
+                letterSpacing: 0,
                 overflowWrap: "break-word",
               }}
             >
@@ -1239,7 +1202,7 @@ export default function MassageRobotPage() {
 
         .massage-application-icon {
           color: ${COLORS.accentDark};
-          font-size: clamp(2.6rem, 3.1vw, 4.6rem);
+          font-size: var(--text-section);
           line-height: 1;
           display: flex;
           align-items: center;
@@ -1250,9 +1213,9 @@ export default function MassageRobotPage() {
           margin: 0;
           color: ${COLORS.textMain};
           font-weight: 600;
-          font-size: ${isEs ? "clamp(1.15rem, 1.25vw, 1.75rem)" : "clamp(1.35rem, 1.45vw, 2.15rem)"};
+          font-size: var(--text-lead);
           line-height: 1.18;
-          letter-spacing: ${isZh || isAr ? "-0.02em" : "-0.025em"};
+          letter-spacing: 0;
           overflow-wrap: break-word;
         }
 
@@ -1260,9 +1223,9 @@ export default function MassageRobotPage() {
           margin: clamp(10px, 0.8vw, 16px) 0 0;
           color: ${COLORS.textSoft};
           font-weight: 400;
-          font-size: ${isEs ? "clamp(0.92rem, 0.96vw, 1.18rem)" : "clamp(1.02rem, 1.06vw, 1.42rem)"};
+          font-size: var(--text-body);
           line-height: 1.56;
-          letter-spacing: ${isZh || isAr ? "0.01em" : "-0.01em"};
+          letter-spacing: 0;
           overflow-wrap: break-word;
         }
 
@@ -1351,7 +1314,7 @@ export default function MassageRobotPage() {
 
           .massage-function-title,
           .massage-feature-title {
-            font-size: clamp(2.1rem, 3.4vw, 3.6rem) !important;
+            font-size: var(--text-section) !important;
           }
 
           .massage-function-image-text {
@@ -1398,11 +1361,11 @@ export default function MassageRobotPage() {
           }
 
           .massage-hero-title {
-            font-size: clamp(2.6rem, 12vw, 4.2rem) !important;
+            font-size: var(--text-hero) !important;
           }
 
           .massage-hero-subtitle {
-            font-size: clamp(1.05rem, 5vw, 1.4rem) !important;
+            font-size: var(--text-body) !important;
           }
 
           .massage-hero-buttons {
@@ -1438,7 +1401,7 @@ export default function MassageRobotPage() {
 
           .massage-function-title,
           .massage-feature-title {
-            font-size: clamp(2.4rem, 10vw, 4rem) !important;
+            font-size: var(--text-section) !important;
             white-space: normal !important;
           }
 

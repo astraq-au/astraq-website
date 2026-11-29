@@ -13,24 +13,26 @@ import { SHOW_AI_CONTENT } from "../siteConfig";
 import { useLanguage } from "../i18n/LanguageContext";
 import { translateVi } from "../i18n/vietnameseFallback";
 import HomeNewsSection from "./HomeNewsSection";
+import { AT01D_MEDIA } from "../lib/at01dMedia";
+import { productLabels } from "./ProductInformation";
 
-const FONT_FAMILY =
-  "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+import { FONT_FAMILY } from "../lib/typography";
 
 const ACCENT_COLOR = "#C9A46A";
 const SECTION_BG = "#3F3432";
 const LIGHT_BG = "#FFFFFF";
 
-const PRODUCTS_HEADER_BG =
-  "linear-gradient(to bottom, #0B0D0F 0%, #1B2024 28%, #EDEBE7 100%)";
-
 type LangCode = "en" | "zh" | "es" | "ar" | "fr" | "pt" | "vi";
+
+const rangeTitle: Record<LangCode, string> = {
+  en: "Our truck range", zh: "卡车系列", es: "Nuestra gama de camiones",
+  ar: "مجموعة شاحناتنا", fr: "Notre gamme de camions", pt: "Nossa linha de caminhões", vi: "Dòng xe tải của chúng tôi",
+};
 
 const commonText: Record<
   LangCode,
   {
     learnMore: string;
-    buyNow: string;
     aboutUs: string;
     brandTitle: string;
     brandSubtitle: string;
@@ -39,7 +41,6 @@ const commonText: Record<
 > = {
   en: {
     learnMore: "Learn More",
-    buyNow: "Buy Now",
     aboutUs: "About Us",
     brandTitle: "Built for the Next Era",
     brandSubtitle: "CLEAN ENERGY · INTELLIGENT MOBILITY",
@@ -47,7 +48,6 @@ const commonText: Record<
   },
   zh: {
     learnMore: "了解更多",
-    buyNow: "立即购买",
     aboutUs: "关于我们",
     brandTitle: "面向下一个时代",
     brandSubtitle: "清洁能源 · 智能交通",
@@ -55,7 +55,6 @@ const commonText: Record<
   },
   es: {
     learnMore: "Más Información",
-    buyNow: "Comprar Ahora",
     aboutUs: "Sobre Nosotros",
     brandTitle: "Diseñado para la Próxima Era",
     brandSubtitle: "ENERGÍA LIMPIA · MOVILIDAD INTELIGENTE",
@@ -63,7 +62,6 @@ const commonText: Record<
   },
   ar: {
     learnMore: "اعرف المزيد",
-    buyNow: "اشتر الآن",
     aboutUs: "من نحن",
     brandTitle: "مصمم للعصر القادم",
     brandSubtitle: "طاقة نظيفة · تنقل ذكي",
@@ -71,7 +69,6 @@ const commonText: Record<
   },
   fr: {
     learnMore: "En Savoir Plus",
-    buyNow: "Acheter",
     aboutUs: "À Propos",
     brandTitle: "Conçu pour la Prochaine Ère",
     brandSubtitle: "ÉNERGIE PROPRE · MOBILITÉ INTELLIGENTE",
@@ -79,7 +76,6 @@ const commonText: Record<
   },
   pt: {
     learnMore: "Saiba Mais",
-    buyNow: "Comprar Agora",
     aboutUs: "Sobre Nós",
     brandTitle: "Construído para a Próxima Era",
     brandSubtitle: "ENERGIA LIMPA · MOBILIDADE INTELIGENTE",
@@ -87,7 +83,6 @@ const commonText: Record<
   },
   vi: {
     learnMore: "Tìm Hiểu Thêm",
-    buyNow: "Mua Ngay",
     aboutUs: "Giới Thiệu",
     brandTitle: "Kiến Tạo Kỷ Nguyên Tiếp Theo",
     brandSubtitle: "NĂNG LƯỢNG SẠCH · DI CHUYỂN THÔNG MINH",
@@ -97,7 +92,7 @@ const commonText: Record<
 
 const truckModels = [
   {
-    name: "DM1",
+    name: "AT01D",
     shortName: {
       en: "Diesel Mixer",
       zh: "柴油搅拌车",
@@ -107,10 +102,10 @@ const truckModels = [
       pt: "Betoneira a Diesel",
       vi: "Xe trộn diesel",
     },
-    image: "/diesel1.png",
+    image: AT01D_MEDIA.menu,
     learnLink: "/products/diesel-truck",
     buyLink: "/store",
-    imageScale: 1.3,
+    imageScale: 0.95,
   },
   {
     name: "DPM1",
@@ -355,6 +350,7 @@ function ProductSelector() {
                   key={model.name}
                   type="button"
                   onClick={() => setActiveIndex(index)}
+                  aria-pressed={active}
                   className="relative text-center"
                   style={{
                     background: "transparent",
@@ -363,18 +359,19 @@ function ProductSelector() {
                     padding: "0 0 0.75rem",
                     color: active
                       ? "rgba(0,0,0,0.88)"
-                      : "rgba(0,0,0,0.32)",
+                      : "#63707a",
                     transition: "color 0.25s ease",
                     fontFamily: FONT_FAMILY,
                   }}
                 >
+                  <strong className="block mb-2 text-2xl font-bold">{model.name}</strong>
                   <div
                     style={{
                       fontFamily: FONT_FAMILY,
                       fontWeight: 600,
-                      fontSize: "clamp(1.1rem, 1.35vw, 2rem)",
-                      letterSpacing: isZh || isAr ? "0.02em" : "0.04em",
-                      textTransform: isZh || isAr ? "none" : "uppercase",
+                      fontSize: "var(--text-body)",
+                      letterSpacing: 0,
+                      textTransform: "none",
                       lineHeight: 1.1,
                     }}
                   >
@@ -409,18 +406,15 @@ function ProductSelector() {
               width: "min(92vw, 1500px)",
               height: "min(58vh, 700px)",
               overflow: "hidden",
-              background:
-                "radial-gradient(circle at center, rgba(255,255,255,1) 0%, rgba(255,255,255,0.96) 52%, rgba(255,255,255,0) 82%)",
-              WebkitMaskImage:
-                "radial-gradient(ellipse at center, black 0%, black 62%, rgba(0,0,0,0.45) 76%, transparent 100%)",
-              maskImage:
-                "radial-gradient(ellipse at center, black 0%, black 62%, rgba(0,0,0,0.45) 76%, transparent 100%)",
+              background: "radial-gradient(circle at center, rgba(255,255,255,1) 0%, rgba(255,255,255,0.96) 52%, rgba(255,255,255,0) 82%)",
+              WebkitMaskImage: "radial-gradient(ellipse at center, black 0%, black 62%, rgba(0,0,0,0.45) 76%, transparent 100%)",
+              maskImage: "radial-gradient(ellipse at center, black 0%, black 62%, rgba(0,0,0,0.45) 76%, transparent 100%)",
             }}
           >
             <img
               key={activeModel.image}
               src={activeModel.image}
-              alt={activeModel.name}
+              alt={activeModel.name === "AT01D" ? AT01D_MEDIA.alt : activeModel.name}
               className="relative z-10"
               style={{
                 width: "100%",
@@ -444,9 +438,9 @@ function ProductSelector() {
             style={{
               fontFamily: FONT_FAMILY,
               fontWeight: 600,
-              fontSize: "clamp(1.8rem, 2.3vw, 3.2rem)",
-              letterSpacing: "-0.025em",
-              textTransform: "uppercase",
+              fontSize: "var(--text-card-title)",
+              letterSpacing: 0,
+              textTransform: "none",
               color: "rgba(0,0,0,0.88)",
               marginBottom: "clamp(1.2rem, 1.8vw, 2rem)",
             }}
@@ -455,60 +449,12 @@ function ProductSelector() {
           </h3>
 
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <a
-              href={activeModel.learnLink}
-              className="inline-flex items-center justify-center"
-              style={{
-                width: "clamp(150px, 9vw, 190px)",
-                height: "clamp(46px, 3vw, 58px)",
-                border: "1px solid rgba(0,0,0,0.42)",
-                color: "rgba(0,0,0,0.86)",
-                background: "rgba(255,255,255,0.02)",
-                fontFamily: FONT_FAMILY,
-                fontWeight: 600,
-                fontSize: "clamp(0.8rem, 0.8vw, 1rem)",
-                letterSpacing: isZh || isAr ? "0.04em" : "0.06em",
-                textTransform: isZh || isAr ? "none" : "uppercase",
-                textDecoration: "none",
-                transition: "all 0.3s ease",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = "rgba(0,0,0,0.06)";
-                e.currentTarget.style.borderColor = "rgba(0,0,0,0.75)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = "rgba(255,255,255,0.02)";
-                e.currentTarget.style.borderColor = "rgba(0,0,0,0.42)";
-              }}
-            >
+            <a href={activeModel.learnLink} className="product-action">
               {commonText[currentLanguage].learnMore}
             </a>
 
-            <a
-              href={activeModel.buyLink}
-              className="inline-flex items-center justify-center"
-              style={{
-                width: "clamp(150px, 9vw, 190px)",
-                height: "clamp(46px, 3vw, 58px)",
-                border: "1px solid rgba(201,164,106,0.95)",
-                color: "#FFFFFF",
-                background: "rgba(201,164,106,0.88)",
-                fontFamily: FONT_FAMILY,
-                fontWeight: 600,
-                fontSize: "clamp(0.8rem, 0.8vw, 1rem)",
-                letterSpacing: isZh || isAr ? "0.04em" : "0.06em",
-                textTransform: isZh || isAr ? "none" : "uppercase",
-                textDecoration: "none",
-                transition: "all 0.3s ease",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = "rgba(201,164,106,1)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = "rgba(201,164,106,0.88)";
-              }}
-            >
-              {commonText[currentLanguage].buyNow}
+            <a href={activeModel.buyLink} className="product-action product-action-primary">
+              {productLabels[currentLanguage].enquire}
             </a>
           </div>
         </div>
@@ -552,9 +498,9 @@ function SolarStationSection() {
             style={{
               fontFamily: FONT_FAMILY,
               fontWeight: 600,
-              fontSize: "clamp(2.1rem, 3.2vw, 4.8rem)",
-              letterSpacing: isZh || isAr ? "-0.02em" : "-0.04em",
-              textTransform: isZh || isAr ? "none" : "uppercase",
+              fontSize: "var(--text-card-title)",
+              letterSpacing: 0,
+              textTransform: "none",
               color: "rgba(0,0,0,0.88)",
               marginBottom: "clamp(0.8rem, 1.2vw, 1.5rem)",
             }}
@@ -568,9 +514,9 @@ function SolarStationSection() {
               maxWidth: "clamp(760px, 58vw, 1120px)",
               fontFamily: FONT_FAMILY,
               fontWeight: 400,
-              fontSize: "clamp(1.18rem, 1.35vw, 1.85rem)",
-              letterSpacing: "-0.01em",
-              lineHeight: 1.7,
+              fontSize: "var(--text-body)",
+              letterSpacing: 0,
+              lineHeight: "var(--leading-body)",
               color: "rgba(0,0,0,0.58)",
               marginBottom: "clamp(2.5rem, 3.5vw, 4rem)",
             }}
@@ -613,9 +559,9 @@ function SolarStationSection() {
                 style={{
                   fontFamily: FONT_FAMILY,
                   fontWeight: 600,
-                  fontSize: "clamp(2.4rem, 3vw, 4rem)",
-                  letterSpacing: isZh || isAr ? "-0.02em" : "-0.04em",
-                  textTransform: isZh || isAr ? "none" : "uppercase",
+                  fontSize: "var(--text-metric)",
+                  letterSpacing: 0,
+                  textTransform: "none",
                   color: "#FFFFFF",
                   lineHeight: 1.15,
                   maxWidth: "850px",
@@ -656,11 +602,9 @@ function SolarStationSection() {
                         fontFamily: FONT_FAMILY,
                         fontWeight: 600,
                         fontSize:
-                          isZh || isAr
-                            ? "clamp(1.85rem, 2.35vw, 3.45rem)"
-                            : "clamp(2.2rem, 2.8vw, 4.2rem)",
-                        letterSpacing: isZh || isAr ? "-0.025em" : "-0.045em",
-                        textTransform: isZh || isAr ? "none" : "uppercase",
+                          "var(--text-card-title)",
+                        letterSpacing: 0,
+                        textTransform: "none",
                         color: "rgba(0,0,0,0.84)",
                         lineHeight: 1.08,
                       }}
@@ -672,9 +616,9 @@ function SolarStationSection() {
                       style={{
                         fontFamily: FONT_FAMILY,
                         fontWeight: 600,
-                        fontSize: "clamp(0.95rem, 1vw, 1.28rem)",
-                        letterSpacing: isZh || isAr ? "0.03em" : "0.04em",
-                        textTransform: isZh || isAr ? "none" : "uppercase",
+                        fontSize: "var(--text-label)",
+                        letterSpacing: 0,
+                        textTransform: "none",
                         color: ACCENT_COLOR,
                         lineHeight: 1.35,
                       }}
@@ -701,9 +645,9 @@ function SolarStationSection() {
               background: "rgba(255,255,255,0.12)",
               fontFamily: FONT_FAMILY,
               fontWeight: 600,
-              fontSize: "clamp(0.8rem, 0.8vw, 1rem)",
-              letterSpacing: isZh || isAr ? "0.04em" : "0.06em",
-              textTransform: isZh || isAr ? "none" : "uppercase",
+              fontSize: "var(--text-control)",
+              letterSpacing: 0,
+              textTransform: "none",
               textDecoration: "none",
               transition: "all 0.3s ease",
             }}
@@ -814,9 +758,9 @@ function BrandAboutBanner() {
           margin: 0;
           font-family: ${FONT_FAMILY};
           font-weight: 400;
-          font-size: clamp(2.2rem, 3.9vw, 6rem);
+          font-size: var(--text-card-title);
           line-height: 1.05;
-          letter-spacing: ${isZh || isAr ? "-0.02em" : "0.01em"};
+          letter-spacing: 0;
           color: rgba(255,255,255,0.96);
         }
 
@@ -824,9 +768,9 @@ function BrandAboutBanner() {
           margin: clamp(0.8rem, 1.1vw, 1.7rem) 0 0;
           font-family: ${FONT_FAMILY};
           font-weight: 400;
-          font-size: clamp(0.95rem, 1.35vw, 2rem);
+          font-size: var(--text-label);
           line-height: 1.35;
-          letter-spacing: ${isZh || isAr ? "0.04em" : "0.12em"};
+          letter-spacing: 0;
           color: rgba(255,255,255,0.82);
         }
 
@@ -845,8 +789,8 @@ function BrandAboutBanner() {
           backdrop-filter: blur(8px);
           font-family: ${FONT_FAMILY};
           font-weight: 600;
-          font-size: clamp(0.8rem, 0.85vw, 1rem);
-          letter-spacing: ${isZh || isAr ? "0.04em" : "0.06em"};
+          font-size: var(--text-label);
+          letter-spacing: 0;
           text-transform: ${isZh || isAr ? "none" : "uppercase"};
           text-decoration: none;
           transition: all 0.3s ease;
@@ -885,13 +829,13 @@ function BrandAboutBanner() {
           }
 
           .brand-about-text h2 {
-            font-size: clamp(2.4rem, 8vw, 4.6rem);
+            font-size: var(--text-section);
           }
 
           .brand-about-text p {
             max-width: 520px;
-            font-size: clamp(0.95rem, 2.6vw, 1.35rem);
-            letter-spacing: ${isZh || isAr ? "0.04em" : "0.08em"};
+            font-size: var(--text-label);
+            letter-spacing: 0;
           }
         }
 
@@ -910,14 +854,14 @@ function BrandAboutBanner() {
           }
 
           .brand-about-text h2 {
-            font-size: clamp(2.2rem, 11vw, 3.8rem);
+            font-size: var(--text-card-title);
             line-height: 1.08;
           }
 
           .brand-about-text p {
-            font-size: clamp(0.9rem, 4vw, 1.18rem);
+            font-size: var(--text-label);
             line-height: 1.55;
-            letter-spacing: ${isZh || isAr ? "0.035em" : "0.055em"};
+            letter-spacing: 0;
           }
 
           .brand-about-button {
@@ -933,6 +877,7 @@ function BrandAboutBanner() {
 
 export default function ProductsSection() {
   const { ref: headerRef, inView: headerInView } = useInView(0.2);
+  const { language } = useLanguage();
 
   return (
     <section
@@ -946,20 +891,21 @@ export default function ProductsSection() {
     >
       <div
         style={{
-          background: PRODUCTS_HEADER_BG,
-          paddingTop: "clamp(6rem, 8vw, 10rem)",
-          paddingBottom: "clamp(4rem, 6vw, 7rem)",
+          background: "#FFFFFF",
+          paddingTop: "64px",
         }}
       >
         <div
           ref={headerRef}
-          className="w-full max-w-[92vw] 2xl:max-w-[1760px] mx-auto px-6 sm:px-10 lg:px-16 xl:px-24 2xl:px-32"
+          className="w-full max-w-[96vw] 2xl:max-w-[1900px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 2xl:px-28"
           style={{
             opacity: headerInView ? 1 : 0,
             transform: headerInView ? "translateY(0)" : "translateY(30px)",
             transition: "opacity 0.8s ease, transform 0.8s ease",
           }}
-        />
+        >
+          <h2 className="font-semibold text-[#202b35]" style={{fontSize: "var(--text-section)", lineHeight: "var(--leading-heading)"}}>{rangeTitle[language]}</h2>
+        </div>
       </div>
 
       <ProductSelector />

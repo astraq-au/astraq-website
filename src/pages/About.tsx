@@ -212,10 +212,10 @@ export default function About() {
         <div className="relative z-10 w-full max-w-none px-6 sm:px-10 lg:px-24 xl:px-32 2xl:px-40">
           <Link
             href="/"
-            className="mb-8 inline-flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.26em] text-[#C9A46A] no-underline transition hover:text-white sm:text-base lg:text-lg"
+            className="mb-8 inline-flex items-center gap-3 text-sm font-semibold uppercase tracking-normal text-[#C9A46A] no-underline transition hover:text-white sm:text-base lg:text-lg"
             style={{
-              letterSpacing: isZh || isAr ? "0.12em" : "0.26em",
-              textTransform: isZh || isAr ? "none" : "uppercase",
+              letterSpacing: 0,
+              textTransform: "none",
             }}
           >
             {isRtl
@@ -231,14 +231,12 @@ export default function About() {
           </Link>
 
           <h1
-            className="max-w-[1100px] font-semibold leading-[0.98] tracking-tight text-white"
+            className="max-w-[1100px] font-semibold leading-[0.98] tracking-normal text-white"
             style={{
               fontSize:
-                isZh || isAr
-                  ? "clamp(3.1rem,5.1vw,6.6rem)"
-                  : "clamp(3.2rem,5.6vw,7.2rem)",
+                "var(--text-hero)",
               textTransform: "none",
-              letterSpacing: isZh || isAr ? "-0.04em" : "-0.025em",
+              letterSpacing: 0,
             }}
           >
             {getLabel(
@@ -273,11 +271,11 @@ export default function About() {
               />
 
               <span
-                className="font-semibold leading-none tracking-tight text-[#C9A46A]"
+                className="font-semibold leading-none tracking-normal text-[#C9A46A]"
                 style={{
-                  fontSize: "clamp(2.3rem,3.7vw,5rem)",
-                  textTransform: isZh || isAr ? "none" : "uppercase",
-                  letterSpacing: isZh || isAr ? "-0.03em" : "-0.025em",
+                  fontSize: "var(--text-label)",
+                  textTransform: "none",
+                  letterSpacing: 0,
                 }}
               >
                 {getLabel(
@@ -292,11 +290,11 @@ export default function About() {
             </div>
 
             <h2
-              className="max-w-[1200px] font-light leading-tight tracking-wide text-white/90"
+              className="max-w-[1200px] font-light leading-tight tracking-normal text-white/90"
               style={{
-                fontSize: "clamp(1.5rem,2vw,2.7rem)",
-                textTransform: isZh || isAr ? "none" : "uppercase",
-                letterSpacing: isZh || isAr ? "0.02em" : "0.04em",
+                fontSize: "var(--text-section)",
+                textTransform: "none",
+                letterSpacing: 0,
               }}
             >
               {getLabel(
@@ -345,11 +343,11 @@ export default function About() {
         <div className="mx-auto w-full max-w-[1760px] px-6 sm:px-10 lg:px-16 xl:px-20 2xl:px-24">
           <div className="mb-[clamp(2.8rem,4vw,4.8rem)] text-center">
             <h2
-              className="mb-4 font-semibold leading-[1.02] tracking-tight text-[#142426]"
+              className="mb-4 font-semibold leading-[1.02] tracking-normal text-[#142426]"
               style={{
-                fontSize: "clamp(2.8rem,4.8vw,6rem)",
-                textTransform: isZh || isAr ? "none" : "uppercase",
-                letterSpacing: isZh || isAr ? "-0.04em" : "-0.03em",
+                fontSize: "var(--text-section)",
+                textTransform: "none",
+                letterSpacing: 0,
               }}
             >
               {getLabel(
@@ -372,7 +370,7 @@ export default function About() {
                   key={item.year}
                   type="button"
                   onClick={() => setActiveYear(item.year)}
-                  className="relative border-none bg-transparent pb-[clamp(1rem,1.2vw,1.35rem)] text-[clamp(1.6rem,2.1vw,2.8rem)] font-semibold tracking-tight transition"
+                  className="relative border-none bg-transparent pb-[clamp(1rem,1.2vw,1.35rem)] text-[clamp(1.6rem,2.1vw,2.8rem)] font-semibold tracking-normal transition"
                   style={{
                     cursor: "pointer",
                     color: isActive ? "#0D4B8D" : "#101820",
@@ -398,11 +396,11 @@ export default function About() {
             }}
           >
             <div
-              className="mb-3 font-semibold leading-tight tracking-tight text-[#142426]"
+              className="mb-3 font-semibold leading-tight tracking-normal text-[#142426]"
               style={{
-                fontSize: "clamp(1.6rem,2.2vw,3rem)",
-                textTransform: isZh || isAr ? "none" : "uppercase",
-                letterSpacing: isZh || isAr ? "-0.02em" : "-0.025em",
+                fontSize: "var(--text-lead)",
+                textTransform: "none",
+                letterSpacing: 0,
               }}
             >
               {getLabel(
@@ -418,7 +416,7 @@ export default function About() {
             <p
               className="m-0 font-light leading-relaxed tracking-normal text-[rgba(16,24,32,0.82)]"
               style={{
-                fontSize: "clamp(1.25rem,1.55vw,2rem)",
+                fontSize: "var(--text-body)",
               }}
             >
               {getLabel(
@@ -454,11 +452,11 @@ export default function About() {
               />
 
               <span
-                className="font-semibold leading-none tracking-tight text-[#C9A46A]"
+                className="font-semibold leading-none tracking-normal text-[#C9A46A]"
                 style={{
-                  fontSize: "clamp(2.5rem,3.8vw,5rem)",
-                  textTransform: isZh || isAr ? "none" : "uppercase",
-                  letterSpacing: isZh || isAr ? "-0.03em" : "-0.025em",
+                  fontSize: "var(--text-label)",
+                  textTransform: "none",
+                  letterSpacing: 0,
                 }}
               >
                 {getLabel(
@@ -473,11 +471,11 @@ export default function About() {
             </div>
 
             <h2
-              className="max-w-[1800px] font-semibold leading-[1.05] tracking-tight text-white"
+              className="max-w-[1800px] font-semibold leading-[1.05] tracking-normal text-white"
               style={{
-                fontSize: "clamp(2.1rem,3.3vw,4.8rem)",
-                textTransform: isZh || isAr ? "none" : "uppercase",
-                letterSpacing: isZh || isAr ? "-0.04em" : "-0.03em",
+                fontSize: "var(--text-section)",
+                textTransform: "none",
+                letterSpacing: 0,
               }}
             >
               {getLabel(
@@ -513,11 +511,11 @@ export default function About() {
 
             <span
               id="about-core-team"
-              className="font-semibold leading-none tracking-tight text-[#C9A46A]"
+              className="font-semibold leading-none tracking-normal text-[#C9A46A]"
               style={{
-                fontSize: "clamp(2.5rem,3.8vw,5rem)",
-                textTransform: isZh || isAr ? "none" : "uppercase",
-                letterSpacing: isZh || isAr ? "-0.03em" : "-0.025em",
+                fontSize: "var(--text-label)",
+                textTransform: "none",
+                letterSpacing: 0,
               }}
             >
               {getLabel(
@@ -532,11 +530,11 @@ export default function About() {
           </div>
 
           <h2
-            className="mb-[clamp(3rem,4vw,5rem)] max-w-[1250px] font-semibold leading-[1.05] tracking-tight text-white"
+            className="mb-[clamp(3rem,4vw,5rem)] max-w-[1250px] font-semibold leading-[1.05] tracking-normal text-white"
             style={{
-              fontSize: "clamp(2.1rem,3.3vw,4.8rem)",
-              textTransform: isZh || isAr ? "none" : "uppercase",
-              letterSpacing: isZh || isAr ? "-0.04em" : "-0.03em",
+              fontSize: "var(--text-section)",
+              textTransform: "none",
+              letterSpacing: 0,
             }}
           >
             {getLabel(
@@ -562,7 +560,7 @@ export default function About() {
                 <li key={name} className="snap-start overflow-hidden rounded-lg bg-[#151820]">
                   <img
                     src={`${TEAM_IMAGES}/${imageKey}${TEAM_IMAGE_SUFFIX[language]}.png`}
-                    alt={`${name}. ${profiles[language].role}. ${profiles[language].bio}`}
+                    alt={[name, profiles[language].role, profiles[language].education, profiles[language].bio].filter(Boolean).join(". ")}
                     width={900}
                     height={600}
                     className="block h-auto w-full"

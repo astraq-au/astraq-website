@@ -33,7 +33,6 @@ export default function HomeNewsSection() {
   const locale = language === "zh" ? "zh" : "en";
   const { title, all } = labels[language];
   const story = latestArticle.content[locale];
-  const uppercase = language === "zh" || isRTL ? "" : "uppercase";
 
   return (
     <section
@@ -46,13 +45,13 @@ export default function HomeNewsSection() {
         <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-black/12 pb-5 sm:pb-6">
           <h2
             id="home-news-heading"
-            className={`text-3xl leading-tight font-semibold tracking-normal [font-family:inherit] lg:text-[2.75rem] ${uppercase}`}
+            className="text-[length:var(--text-section)] leading-tight font-semibold tracking-normal"
           >
             {title}
           </h2>
           <Link
             href="/news"
-            className={`inline-flex min-h-11 max-w-full items-center gap-2 border border-black/42 px-4 py-2 text-sm font-semibold transition-colors hover:border-black/75 hover:bg-black/5 sm:text-base ${uppercase} ${focusStyle}`}
+            className={`inline-flex min-h-11 max-w-full items-center gap-2 border border-black/42 px-4 py-2 text-base font-semibold transition-colors hover:border-black/75 hover:bg-black/5 ${focusStyle}`}
           >
             {all}
             <ArrowRight

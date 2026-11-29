@@ -4,15 +4,16 @@
  */
 
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "wouter";
 import { SHOW_AI_CONTENT } from "../siteConfig";
+import { AT01D_MEDIA } from "../lib/at01dMedia";
 import {
   languageOptions,
   type Language,
   useLanguage,
 } from "../i18n/LanguageContext";
 
-const FONT_FAMILY =
-  "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+import { FONT_FAMILY } from "../lib/typography";
 
 type LangCode = Language;
 
@@ -57,7 +58,7 @@ const navLinks = [
     href: "/products/solar-charging-station",
   },
   {
-    key: "humanoidRobot",
+    key: "aiTechnology",
     labels: {
       en: "AI",
       zh: "AI",
@@ -95,7 +96,7 @@ const navLinks = [
     },
     href: "/about",
   },
-].filter((link) => SHOW_AI_CONTENT || link.key !== "humanoidRobot");
+].filter((link) => SHOW_AI_CONTENT || link.key !== "aiTechnology");
 
 const mobileNavLinks = [
   {
@@ -150,16 +151,19 @@ const mobileNavLinks = [
     },
     href: "/products/humanoid-robot",
   },
-// {
-//   key: "massageRobot",
-//   labels: {
-//     en: "MASSAGE ROBOT",
-//     zh: "按摩机器人",
-//     es: "ROBOT DE MASAJE",
-//     ar: "روبوت مساج",
-//   },
-//   href: "/products/massage-robot",
-// },
+  {
+    key: "massageRobot",
+    labels: {
+      en: "MASSAGE ROBOT",
+      zh: "按摩机器人",
+      es: "ROBOT DE MASAJE",
+      ar: "روبوت مساج",
+      fr: "ROBOT DE MASSAGE",
+      pt: "ROBÔ DE MASSAGEM",
+      vi: "ROBOT MASSAGE",
+    },
+    href: "/products/massage-robot",
+  },
   {
     key: "store",
     labels: {
@@ -199,7 +203,9 @@ const mobileNavLinks = [
     },
     href: "/news",
   },
-].filter((link) => SHOW_AI_CONTENT || link.key !== "humanoidRobot");
+].filter(
+  (link) => SHOW_AI_CONTENT || !["humanoidRobot", "massageRobot"].includes(link.key)
+);
 
 const aboutLinks = [
   {
@@ -262,17 +268,19 @@ const heavyTruckGroups = [
     href: "/products/diesel-truck",
     models: [
       {
-        name: "DM1",
+        name: "AT01D",
         href: "/products/diesel-truck",
-        image: "/diesel1.png",
-        imageScale: 1.35,
-        imageOffsetY: 10,
+        image: AT01D_MEDIA.menu,
+        catalogImage: true,
+        imageScale: 1,
+        imageOffsetY: 0,
       },
       {
         name: "DPM1",
         href: "/products/diesel-truck-2",
-        image: "/diesel2.png",
-        imageScale: 1.08,
+        image: "/images/trucks/dpm1-menu.png",
+        catalogImage: true,
+        imageScale: 1,
         imageOffsetY: 0,
       },
     ],
@@ -293,6 +301,7 @@ const heavyTruckGroups = [
         name: "EPM1",
         href: "/products/electric-truck",
         image: "/electric1.png",
+        catalogImage: false,
         imageScale: 1.05,
         imageOffsetY: 0,
       },
@@ -300,6 +309,7 @@ const heavyTruckGroups = [
         name: "EL1",
         href: "/products/electric-truck-2",
         image: "/electric2.png",
+        catalogImage: false,
         imageScale: 1.38,
         imageOffsetY: 8,
       },
@@ -350,13 +360,13 @@ const aiTechnologyGroups = [
   },
 ];
 
-const navTextStyle = {
+const defaultNavTextStyle = {
   fontFamily: FONT_FAMILY,
   fontWeight: 600,
-  fontSize: "clamp(0.82rem, 1vw, 1.45rem)",
+  fontSize: "var(--text-control)",
   lineHeight: 1,
-  letterSpacing: "clamp(0.035em, 0.07vw, 0.08em)",
-  textTransform: "uppercase" as const,
+  letterSpacing: 0,
+  textTransform: "none" as const,
   color: "rgba(255,255,255,0.85)",
   textDecoration: "none",
   whiteSpace: "nowrap" as const,
@@ -368,23 +378,31 @@ const navTextStyle = {
 const menuTabTextStyle = {
   fontFamily: FONT_FAMILY,
   fontWeight: 600,
-  fontSize: "clamp(0.95rem, 1.1vw, 1.45rem)",
+  fontSize: "var(--text-control)",
   lineHeight: 1,
-  letterSpacing: "0.06em",
-  textTransform: "uppercase" as const,
+  letterSpacing: 0,
+  textTransform: "none" as const,
 };
 
 const modelNameTextStyle = {
   fontFamily: FONT_FAMILY,
   fontWeight: 600,
-  fontSize: "clamp(0.9rem, 1vw, 1.3rem)",
+  fontSize: "var(--text-label)",
   lineHeight: 1.1,
-  letterSpacing: "0.04em",
-  textTransform: "uppercase" as const,
+  letterSpacing: 0,
+  textTransform: "none" as const,
 };
 
 export default function Navbar() {
   const { language, setLanguage } = useLanguage();
+  const [location] = useLocation();
+  const [scrolled, setScrolled] = useState(false);
+  const isStorePage = location === "/store";
+  const lightHeader = isStorePage || (scrolled && ["/products/diesel-truck", "/products/diesel-truck-2"].includes(location));
+  const navTextStyle = {
+    ...defaultNavTextStyle,
+    color: lightHeader ? "#1f283e" : defaultNavTextStyle.color,
+  };
 
   const currentLanguage: LangCode = language;
 
@@ -392,7 +410,6 @@ export default function Navbar() {
     languageOptions.find((item) => item.code === currentLanguage) ||
     languageOptions[0];
 
-  const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const [truckMenuOpen, setTruckMenuOpen] = useState(false);
@@ -502,9 +519,17 @@ export default function Navbar() {
     <nav
       className="fixed top-0 left-0 right-0 z-50 transition-all duration-500"
       style={{
-        background: scrolled ? "rgba(5,5,5,0.85)" : "transparent",
+        background: lightHeader
+          ? "rgba(245,247,250,0.96)"
+          : scrolled
+          ? "rgba(5,5,5,0.85)"
+          : "transparent",
         backdropFilter: scrolled ? "blur(16px)" : "none",
-        borderBottom: scrolled ? "1px solid rgba(255,255,255,0.06)" : "none",
+        borderBottom: lightHeader
+          ? "1px solid rgba(15,23,42,0.10)"
+          : scrolled
+          ? "1px solid rgba(255,255,255,0.06)"
+          : "none",
         fontFamily: FONT_FAMILY,
       }}
     >
@@ -519,12 +544,12 @@ export default function Navbar() {
               src="/astraq-logo.png"
               alt="ASTRAQ Logo"
               className="w-[clamp(95px,7vw,170px)] h-auto object-contain transition-all duration-300 group-hover:drop-shadow-[0_0_12px_rgba(255,255,255,0.4)]"
-              style={{ filter: "brightness(0) invert(1)" }}
+              style={{ filter: lightHeader ? "none" : "brightness(0) invert(1)" }}
             />
           </a>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-[clamp(0.75rem,1.25vw,2.4rem)] ml-auto h-[44px]">
+          <div className="hidden xl:flex items-center gap-[clamp(0.75rem,1.25vw,2.4rem)] ml-auto h-[44px]">
             {navLinks.map((link) => {
               if (link.key === "heavyTruck") {
                 return (
@@ -560,7 +585,7 @@ export default function Navbar() {
                       <div
                         className="w-full border-t border-white/10 border-b border-white/10"
                         style={{
-                          background: "rgba(255,255,255,0.98)",
+                          background: "#FFFFFF",
                           backdropFilter: "blur(18px)",
                           boxShadow: "0 24px 60px rgba(0,0,0,0.18)",
                         }}
@@ -620,9 +645,11 @@ export default function Navbar() {
                                           <img
                                             src={model.image}
                                             alt={model.name}
-                                            className="max-h-[clamp(150px,11vw,240px)] max-w-full object-contain transition-transform duration-300"
+                                            className={model.catalogImage
+                                              ? "h-full w-full object-contain"
+                                              : "max-h-[clamp(150px,11vw,240px)] max-w-full object-contain transition-transform duration-300"}
                                             style={{
-                                              mixBlendMode: "multiply",
+                                              mixBlendMode: model.catalogImage ? "normal" : "multiply",
                                               transform: `translateY(${
                                                 model.imageOffsetY ?? 0
                                               }px) scale(${
@@ -661,6 +688,9 @@ export default function Navbar() {
                   >
                     <button
                       type="button"
+                      onClick={() => setAiMenuOpen((open) => !open)}
+                      aria-expanded={aiMenuOpen}
+                      aria-controls="ai-technology-menu"
                       className="relative hover:text-[#C9A46A] transition-colors"
                       style={{
                         ...navTextStyle,
@@ -676,6 +706,7 @@ export default function Navbar() {
 
                     {/* AI Technology Mega Menu */}
                     <div
+                      id="ai-technology-menu"
                       onMouseEnter={openAiMenu}
                       onMouseLeave={closeAiMenu}
                       className={`fixed left-0 right-0 top-[clamp(68px,6vw,116px)] ${
@@ -812,10 +843,10 @@ export default function Navbar() {
                             style={{
                               fontFamily: FONT_FAMILY,
                               fontWeight: 600,
-                              fontSize: "clamp(0.8rem, 0.85vw, 1.15rem)",
+                              fontSize: "var(--text-control)",
                               lineHeight: 1,
-                              letterSpacing: "0.06em",
-                              textTransform: "uppercase",
+                              letterSpacing: 0,
+                              textTransform: "none",
                               color:
                                 item.href === "#"
                                   ? "rgba(255,255,255,0.38)"
@@ -860,12 +891,12 @@ export default function Navbar() {
                 style={{
                   fontFamily: FONT_FAMILY,
                   fontWeight: 600,
-                  fontSize: "clamp(0.82rem, 0.9vw, 1.15rem)",
+                  fontSize: "var(--text-control)",
                   lineHeight: 1,
-                  letterSpacing: "0.04em",
-                  color: "rgba(255,255,255,0.92)",
-                  background: "rgba(255,255,255,0.08)",
-                  border: "1px solid rgba(255,255,255,0.28)",
+                  letterSpacing: 0,
+                  color: lightHeader ? "#1f283e" : "rgba(255,255,255,0.92)",
+                  background: lightHeader ? "#FFFFFF" : "rgba(255,255,255,0.08)",
+                  border: lightHeader ? "1px solid rgba(15,23,42,0.20)" : "1px solid rgba(255,255,255,0.28)",
                   borderRadius: "999px",
                   padding: "0 clamp(12px, 1vw, 18px)",
                   height: "44px",
@@ -931,7 +962,7 @@ export default function Navbar() {
                         textAlign: "left",
                         fontFamily: FONT_FAMILY,
                         fontWeight: currentLanguage === item.code ? 700 : 500,
-                        fontSize: "0.95rem",
+                        fontSize: "var(--text-control)",
                         lineHeight: 1.2,
                         cursor: "pointer",
                       }}
@@ -945,7 +976,7 @@ export default function Navbar() {
           </div>
 
           {/* Mobile Right Controls */}
-          <div className="md:hidden flex items-center gap-3">
+          <div className="xl:hidden flex items-center gap-3">
             {/* Mobile Globe Language Selector */}
             <div className="relative" ref={mobileLanguageMenuRef}>
               <button
@@ -955,12 +986,12 @@ export default function Navbar() {
                 style={{
                   fontFamily: FONT_FAMILY,
                   fontWeight: 600,
-                  fontSize: "0.82rem",
+                  fontSize: "var(--text-control)",
                   lineHeight: 1,
-                  letterSpacing: "0.04em",
-                  color: "rgba(255,255,255,0.92)",
-                  background: "rgba(255,255,255,0.08)",
-                  border: "1px solid rgba(255,255,255,0.28)",
+                  letterSpacing: 0,
+                  color: lightHeader ? "#1f283e" : "rgba(255,255,255,0.92)",
+                  background: lightHeader ? "#FFFFFF" : "rgba(255,255,255,0.08)",
+                  border: lightHeader ? "1px solid rgba(15,23,42,0.20)" : "1px solid rgba(255,255,255,0.28)",
                   borderRadius: "999px",
                   padding: "0 11px",
                   height: "36px",
@@ -1010,7 +1041,7 @@ export default function Navbar() {
                         textAlign: "left",
                         fontFamily: FONT_FAMILY,
                         fontWeight: currentLanguage === item.code ? 700 : 500,
-                        fontSize: "0.95rem",
+                        fontSize: "var(--text-control)",
                         lineHeight: 1.2,
                         cursor: "pointer",
                       }}
@@ -1031,6 +1062,7 @@ export default function Navbar() {
               style={{
                 fontFamily: FONT_FAMILY,
                 lineHeight: 1,
+                color: lightHeader ? "#1f283e" : "#FFFFFF",
               }}
             >
               ☰
@@ -1041,7 +1073,7 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       <div
-        className="md:hidden transition-all duration-300 overflow-hidden"
+        className="xl:hidden transition-all duration-300 overflow-hidden"
         style={{
           maxHeight: mobileOpen ? "560px" : "0",
           background: "rgba(5,5,5,0.95)",
@@ -1057,10 +1089,10 @@ export default function Navbar() {
               style={{
                 fontFamily: FONT_FAMILY,
                 fontWeight: 600,
-                fontSize: "1rem",
+                fontSize: "var(--text-control)",
                 lineHeight: 1,
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
+                letterSpacing: 0,
+                textTransform: "none",
                 color: "rgba(255,255,255,0.85)",
                 textDecoration: "none",
               }}

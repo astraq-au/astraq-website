@@ -13,8 +13,7 @@ import { useLocation } from "wouter";
 import { SHOW_AI_CONTENT } from "../siteConfig";
 import { useLanguage } from "../i18n/LanguageContext";
 
-const FONT_FAMILY =
-  "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+import { FONT_FAMILY } from "../lib/typography";
 
 type LangCode = "en" | "zh" | "es" | "ar" | "fr" | "pt" | "vi";
 
@@ -305,15 +304,13 @@ export default function HeroSection() {
         <h1
           style={{
             fontFamily: FONT_FAMILY,
-            fontWeight: 600,
+            fontWeight: 700,
             fontSize:
-              isZh || isAr
-                ? "clamp(3rem, 6.2vw, 7.4rem)"
-                : "clamp(3.2rem, 7vw, 8.5rem)",
-            lineHeight: 1.02,
-            letterSpacing: isZh || isAr ? "-0.025em" : "-0.055em",
+              "var(--text-hero)",
+            lineHeight: "var(--leading-heading)",
+            letterSpacing: 0,
             color: "#FFFFFF",
-            textTransform: isZh || isAr ? "none" : "uppercase",
+            textTransform: "none",
             opacity: visible ? 1 : 0,
             transform: visible ? "translateY(0)" : "translateY(30px)",
             transition: "opacity 1s ease 0.3s, transform 1s ease 0.3s",
@@ -378,12 +375,10 @@ export default function HeroSection() {
                   fontFamily: FONT_FAMILY,
                   fontWeight: 600,
                   fontSize:
-                    isZh || isAr
-                      ? "clamp(1.35rem, 2vw, 2.5rem)"
-                      : "clamp(1.25rem, 2vw, 2.4rem)",
+                    "var(--text-lead)",
                   color: "#FFFFFF",
                   lineHeight: 1.04,
-                  letterSpacing: isZh || isAr ? "-0.01em" : "-0.025em",
+                  letterSpacing: 0,
                 }}
               >
                 {stat.value[currentLanguage]}
@@ -394,11 +389,9 @@ export default function HeroSection() {
                   fontFamily: FONT_FAMILY,
                   fontWeight: 400,
                   fontSize:
-                    isZh || isAr
-                      ? "clamp(0.72rem, 0.8vw, 1rem)"
-                      : "clamp(0.65rem, 0.75vw, 0.9rem)",
-                  letterSpacing: isZh || isAr ? "0.04em" : "0.08em",
-                  textTransform: isZh || isAr ? "none" : "uppercase",
+                    "var(--text-caption)",
+                  letterSpacing: 0,
+                  textTransform: "none",
                   color: "rgba(255, 255, 255, 0.71)",
                   marginTop: "0.5rem",
                 }}

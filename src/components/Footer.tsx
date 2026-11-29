@@ -9,16 +9,15 @@ import { toast } from "sonner";
 import { SHOW_AI_CONTENT } from "../siteConfig";
 import { useLanguage } from "../i18n/LanguageContext";
 
-const FONT_FAMILY =
-  "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+import { FONT_FAMILY } from "../lib/typography";
 
-const FOOTER_BG = "#cac5ba";
-const FOOTER_TEXT = "rgba(35,35,35,0.68)";
-const FOOTER_TEXT_STRONG = "rgba(35,35,35,0.88)";
-const FOOTER_TEXT_MUTED = "rgba(35,35,35,0.42)";
-const FOOTER_LINE = "rgba(35,35,35,0.14)";
+const FOOTER_BG = "var(--footer-bg, #cac5ba)";
+const FOOTER_TEXT = "var(--footer-text, rgba(35,35,35,0.68))";
+const FOOTER_TEXT_STRONG = "var(--footer-text-strong, rgba(35,35,35,0.88))";
+const FOOTER_TEXT_MUTED = "var(--footer-text-muted, rgba(35,35,35,0.42))";
+const FOOTER_LINE = "var(--footer-line, rgba(35,35,35,0.14))";
 const FOOTER_DROPDOWN_BG = "rgba(238,233,224,0.96)";
-const ACCENT_COLOR = "#9B7A45";
+const ACCENT_COLOR = "var(--footer-accent, #9B7A45)";
 
 type LangCode = "en" | "zh" | "es" | "ar" | "fr" | "pt" | "vi";
 
@@ -298,9 +297,9 @@ export default function Footer() {
   const footerLinkStyle = {
     fontFamily: FONT_FAMILY,
     fontWeight: 600,
-    fontSize: "clamp(0.85rem, 0.95vw, 1.3rem)",
-    letterSpacing: isZh || isAr ? "0.04em" : "0.06em",
-    textTransform: isZh || isAr ? ("none" as const) : ("uppercase" as const),
+    fontSize: "var(--text-control)",
+    letterSpacing: 0,
+    textTransform: "none" as const,
     color: FOOTER_TEXT,
     textDecoration: "none",
     transition: "color 0.3s ease",
@@ -313,9 +312,9 @@ export default function Footer() {
   padding: "0.55rem 0",
   fontFamily: FONT_FAMILY,
   fontWeight: 600,
-  fontSize: "clamp(0.78rem, 0.82vw, 1.02rem)",
-  letterSpacing: isZh || isAr ? "0.04em" : "0.06em",
-  textTransform: isZh || isAr ? ("none" as const) : ("uppercase" as const),
+  fontSize: "var(--text-control)",
+  letterSpacing: 0,
+  textTransform: "none" as const,
   color: FOOTER_TEXT,
   textDecoration: "none",
   transition: "all 0.25s ease",
@@ -412,11 +411,11 @@ export default function Footer() {
               style={{
                 fontFamily: FONT_FAMILY,
                 fontWeight: 400,
-                fontSize: "clamp(0.9rem, 0.95vw, 1.15rem)",
+                fontSize: "var(--text-body)",
                 color: FOOTER_TEXT,
                 maxWidth: "clamp(280px, 22vw, 420px)",
-                lineHeight: 1.65,
-                letterSpacing: "-0.01em",
+                lineHeight: "var(--leading-body)",
+                letterSpacing: 0,
               }}
             ></p>
           </div>
@@ -428,7 +427,7 @@ export default function Footer() {
                 return null;
               }
 
-              if (link.label.en === "AI Technology") {
+              if (link.href === "/products/humanoid-robot") {
                 return (
                   <div
                     key={link.label.en}
@@ -518,9 +517,9 @@ export default function Footer() {
             style={{
               fontFamily: FONT_FAMILY,
               fontWeight: 400,
-              fontSize: "clamp(0.75rem, 0.75vw, 0.95rem)",
+              fontSize: "var(--text-body)",
               color: FOOTER_TEXT_MUTED,
-              letterSpacing: "0.02em",
+              letterSpacing: 0,
             }}
           >
             © {new Date().getFullYear()} ASTRAQ.{" "}
@@ -531,7 +530,7 @@ export default function Footer() {
             <div className="flex items-center gap-2">
               <span
                 className="block h-px w-[clamp(16px,1.5vw,28px)] shrink-0"
-                style={{ background: "rgba(155,122,69,0.55)" }}
+                style={{ background: "var(--footer-accent-line, rgba(155,122,69,0.55))" }}
               />
 
               <span
@@ -539,12 +538,10 @@ export default function Footer() {
                   fontFamily: FONT_FAMILY,
                   fontWeight: 600,
                   fontSize:
-                    currentLanguage === "ar"
-                      ? "clamp(1.6rem, 1.9vw, 2.25rem)"
-                      : "clamp(2rem, 2.2vw, 2.5rem)",
-                  letterSpacing: isZh || isAr ? "0.05em" : "0.08em",
+                    "var(--text-lead)",
+                  letterSpacing: 0,
                   textTransform:
-                    isZh || isAr ? ("none" as const) : ("uppercase" as const),
+                    "none",
                   color: ACCENT_COLOR,
                 }}
               >
@@ -553,7 +550,7 @@ export default function Footer() {
 
               <span
                 className="block h-px w-[clamp(16px,1.5vw,28px)] shrink-0"
-                style={{ background: "rgba(155,122,69,0.55)" }}
+                style={{ background: "var(--footer-accent-line, rgba(155,122,69,0.55))" }}
               />
             </div>
 
@@ -562,8 +559,8 @@ export default function Footer() {
               className="not-italic"
               style={{
                 color: FOOTER_TEXT,
-                fontSize: "clamp(0.75rem, 0.85vw, 1rem)",
-                letterSpacing: "0.04em",
+                fontSize: "var(--text-caption)",
+                letterSpacing: 0,
               }}
             >
               SUITE 2, LEVEL 50, 525 COLLINS ST，MELBOURNE VIC 3000

@@ -1,0 +1,125 @@
+.diesel-truck-hero {
+  min-height: 720px;
+  padding: 152px 0 104px;
+  background: #f5f7fa;
+}
+
+.diesel-hero-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.diesel-hero-media > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 70%;
+  transform: scale(1.04);
+}
+
+.diesel-hero-wash,
+.diesel-hero-fade,
+.diesel-hero-top-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.diesel-hero-wash {
+  background: linear-gradient(90deg, rgba(245,247,250,0.76) 0%, rgba(245,247,250,0.38) 46%, rgba(245,247,250,0.56) 100%);
+}
+
+.diesel-hero-fade {
+  background: linear-gradient(180deg, rgba(245,247,250,0.02) 0%, rgba(245,247,250,0.08) 58%, rgba(245,247,250,0.92) 100%);
+}
+
+.diesel-hero-top-shade {
+  bottom: auto;
+  height: 260px;
+  background: linear-gradient(180deg, rgba(6,16,29,0.52) 0%, rgba(6,16,29,0.28) 45%, transparent 100%);
+}
+
+.diesel-hero-title {
+  max-width: 60%;
+  font-size: var(--text-hero);
+  line-height: var(--leading-heading);
+  letter-spacing: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  text-wrap: balance;
+}
+
+.diesel-hero-subtitle { font-size: var(--text-lead); }
+.diesel-hero-actions { max-width: 60%; flex-wrap: wrap; }
+
+.diesel-truck-hero[dir="rtl"] .diesel-hero-copy { text-align: left; direction: ltr; }
+.diesel-truck-hero[dir="rtl"] .diesel-hero-title,
+.diesel-truck-hero[dir="rtl"] .diesel-hero-subtitle,
+.diesel-truck-hero[dir="rtl"] .diesel-hero-actions { direction: rtl; }
+
+.diesel-product-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(15,23,42,0.12);
+  background: #eef2f6;
+  box-shadow: 0 28px 80px rgba(15,23,42,0.12);
+}
+
+.diesel-product-photo > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1);
+  transition: transform 700ms ease;
+}
+
+.diesel-product-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 58%, rgba(245,247,250,0.42) 100%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .diesel-product-photo:hover > img { transform: scale(1.05); }
+}
+
+@media (min-width: 1600px) {
+  .diesel-truck-hero { min-height: 900px; padding: 180px 0 128px; }
+}
+
+@media (max-width: 1199px) {
+  .diesel-truck-hero { flex-direction: column; min-height: 0; padding: 112px 0 0; }
+  .diesel-hero-copy { order: 0; padding-bottom: 32px; }
+  .diesel-hero-title { max-width: 100%; }
+  .diesel-hero-actions { max-width: 100%; }
+  .diesel-hero-media { position: relative; inset: auto; order: 1; width: 100%; aspect-ratio: 21 / 9; }
+  .diesel-hero-media > img { object-position: 85% 58%; transform: none; }
+  .diesel-hero-wash { background: rgba(245,247,250,0.12); }
+  .diesel-hero-fade { background: linear-gradient(180deg, transparent 70%, rgba(245,247,250,0.35) 100%); }
+  .diesel-hero-top-shade { height: 112px; }
+}
+
+@media (max-width: 600px) {
+  .diesel-detail-page h2 { text-wrap: balance; }
+  .diesel-hero-media { aspect-ratio: 4 / 3; }
+  .diesel-highlights { column-gap: 16px; }
+  .diesel-highlight-value { font-size: 28px !important; line-height: 1.2 !important; white-space: normal !important; letter-spacing: 0 !important; overflow-wrap: anywhere; }
+  .diesel-highlight-label { font-size: 14px !important; line-height: 1.3; letter-spacing: 0 !important; overflow-wrap: anywhere; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diesel-product-photo > img { transition: none; }
+  .diesel-product-photo:hover > img { transform: none; }
+}
+.diesel-detail-page h2 { overflow-wrap: anywhere; }
+

@@ -1,0 +1,94 @@
+export const STORE_ENQUIRY_EMAIL = "contact@astraq.com.au";
+export const STORE_ENQUIRY_ENDPOINT = `https://formsubmit.co/ajax/${STORE_ENQUIRY_EMAIL}`;
+
+const productNames: Record<string, string> = {
+  "diesel-truck": "Diesel Truck",
+  "electric-truck": "Electric Truck",
+  "solar-energy": "Solar-Storage-Charging Station",
+  "humanoid-robot": "ET-H Humanoid Robot",
+  "massage-robot": "ET-M Massage Robot",
+  other: "Other",
+};
+
+const languageNames: Record<string, string> = {
+  en: "English",
+  zh: "Chinese",
+  es: "Spanish",
+  ar: "Arabic",
+  fr: "French",
+  pt: "Portuguese",
+  vi: "Vietnamese",
+};
+
+export class EnquirySubmissionError extends Error {
+  constructor(public readonly code: "validation" | "delivery" | "timeout") {
+    super(`Enquiry submission failed: ${code}`);
+    this.name = "EnquirySubmissionError";
+  }
+}
+
+export async function sendStoreEnquiry({
+  formData,
+  language,
+  pageUrl,
+}: {
+  formData: FormData;
+  language: string;
+  pageUrl: string;
+}): Promise<void> {
+  const text = (key: string) => {
+    const value = formData.get(key);
+    return typeof value === "string" ? value.trim() : "";
+  };
+  const name = text("name");
+  const email = text("email");
+  const company = text("company");
+  const productCode = text("product");
+  const product = Object.hasOwn(productNames, productCode) ? productNames[productCode] : undefined;
+  const message = text("message");
+
+  if (
+    !name || name.length > 120 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
+    company.length > 160 || !product || !message || message.length > 5000
+  ) {
+    throw new EnquirySubmissionError("validation");
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20_000);
+
+  try {
+    const response = await fetch(STORE_ENQUIRY_ENDPOINT, {
+      method: "POST",
+      credentials: "omit",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      signal: controller.signal,
+      body: JSON.stringify({
+        name,
+        email,
+        company,
+        product,
+        message,
+        language: Object.hasOwn(languageNames, language) ? languageNames[language] : "English",
+        _subject: `ASTRAQ Website Enquiry - ${product}`,
+        _replyto: email,
+        _template: "table",
+        _url: pageUrl,
+        _honey: text("_honey"),
+      }),
+    });
+
+    if (!response.ok) throw new EnquirySubmissionError("delivery");
+    const result: unknown = await response.json();
+    const accepted = result !== null && typeof result === "object" &&
+      "success" in result && (result.success === true || result.success === "true");
+    if (!accepted) throw new EnquirySubmissionError("delivery");
+  } catch (error) {
+    if (controller.signal.aborted) throw new EnquirySubmissionError("timeout");
+    if (error instanceof EnquirySubmissionError) throw error;
+    throw new EnquirySubmissionError("delivery");
+  } finally {
+    clearTimeout(timeout);
+  }
+}

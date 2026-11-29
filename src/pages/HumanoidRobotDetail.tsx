@@ -34,7 +34,7 @@ const HumanoidRobotPage: React.FC = () => {
   };
 
   const textTransform =
-    isZh || isAr ? ("none" as const) : ("uppercase" as const);
+    "none" as const;
 
   const titleLetterSpacing = isZh || isAr ? "-0.035em" : "-0.045em";
   const smallLetterSpacing = isZh || isAr ? "0.04em" : isEs ? "0.035em" : "0.06em";
@@ -215,14 +215,12 @@ const HumanoidRobotPage: React.FC = () => {
 
           <div className="relative z-10 flex min-h-screen items-center px-6 sm:px-10 lg:px-20">
             <div className="max-w-3xl pt-20">
-              <h1 className="mb-6 leading-tight">
+              <h1 className="mb-6 leading-tight" style={{ fontSize: "var(--text-hero)" }}>
                 <span
-                  className="block mt-2 font-light tracking-wide text-white/90"
+                  className="block mt-2 font-light tracking-normal text-white/90"
                   style={{
-                    fontSize: isEs
-                      ? "clamp(2.1rem, 3.6vw, 4.3rem)"
-                      : "clamp(2.4rem, 4vw, 4.8rem)",
-                    letterSpacing: isZh || isAr ? "-0.02em" : "0.02em",
+                    fontSize: "var(--text-card-title)",
+                    letterSpacing: 0,
                     textTransform,
                     lineHeight: 1.08,
                   }}
@@ -238,16 +236,12 @@ const HumanoidRobotPage: React.FC = () => {
                 </span>
 
                 <span
-                  className="block mt-5 font-semibold tracking-tight text-white"
+                  className="block mt-5 font-semibold tracking-normal text-white"
                   style={{
                     fontSize:
-                      isZh || isAr
-                        ? "clamp(3rem, 6vw, 7rem)"
-                        : isEs
-                        ? "clamp(2.8rem, 5.6vw, 7rem)"
-                        : "clamp(3.2rem, 6.5vw, 8rem)",
-                    lineHeight: 1.05,
-                    letterSpacing: titleLetterSpacing,
+                      "var(--text-hero)",
+                    lineHeight: "var(--leading-heading)",
+                    letterSpacing: 0,
                     textTransform,
                     overflowWrap: "break-word",
                   }}
@@ -268,9 +262,9 @@ const HumanoidRobotPage: React.FC = () => {
                   href="/specifications/ET-H-Specification.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center rounded-full border-2 border-white/80 px-10 py-4 text-base font-semibold tracking-wide text-white shadow-lg transition hover:scale-105 hover:bg-white hover:text-black sm:px-12 sm:py-5 sm:text-lg"
+                  className="inline-flex items-center justify-center rounded-full border-2 border-white/80 px-10 py-4 text-base font-semibold tracking-normal text-white shadow-lg transition hover:scale-105 hover:bg-white hover:text-black sm:px-12 sm:py-5 sm:text-lg"
                   style={{
-                    letterSpacing: smallLetterSpacing,
+                    letterSpacing: 0,
                     textTransform,
                     whiteSpace: "nowrap",
                   }}
@@ -287,9 +281,9 @@ const HumanoidRobotPage: React.FC = () => {
 
                 <a
                   href="/store"
-                  className="inline-flex items-center justify-center rounded-full bg-white px-10 py-4 text-base font-semibold tracking-wide text-black shadow-lg transition hover:scale-105 hover:bg-white/85 sm:px-12 sm:py-5 sm:text-lg"
+                  className="inline-flex items-center justify-center rounded-full bg-white px-10 py-4 text-base font-semibold tracking-normal text-black shadow-lg transition hover:scale-105 hover:bg-white/85 sm:px-12 sm:py-5 sm:text-lg"
                   style={{
-                    letterSpacing: smallLetterSpacing,
+                    letterSpacing: 0,
                     textTransform,
                     whiteSpace: "nowrap",
                   }}
@@ -309,14 +303,10 @@ const HumanoidRobotPage: React.FC = () => {
                 className="font-semibold text-black"
                 style={{
                   fontSize:
-                    isZh || isAr
-                      ? "clamp(2rem, 3vw, 4rem)"
-                      : isEs
-                      ? "clamp(1.9rem, 2.8vw, 3.8rem)"
-                      : "clamp(2rem, 3.2vw, 4.2rem)",
-                  letterSpacing: isZh || isAr ? "-0.03em" : "-0.035em",
+                    "var(--text-section)",
+                  letterSpacing: 0,
                   textTransform,
-                  lineHeight: 1.08,
+                  lineHeight: "var(--leading-heading)",
                 }}
               >
                 {getLabel(
@@ -353,15 +343,11 @@ const HumanoidRobotPage: React.FC = () => {
                 }`}
               >
                 <h3
-                  className="mb-4 font-semibold leading-tight tracking-tight text-white"
+                  className="mb-4 font-semibold leading-tight tracking-normal text-white"
                   style={{
                     fontSize:
-                      isZh || isAr
-                        ? "clamp(2.2rem,3.6vw,5.2rem)"
-                        : isEs
-                        ? "clamp(2rem,3.4vw,5rem)"
-                        : "clamp(2.4rem,4vw,5.8rem)",
-                    letterSpacing: isZh || isAr ? "-0.035em" : "-0.04em",
+                      "var(--text-card-title)",
+                    letterSpacing: 0,
                     textTransform,
                     overflowWrap: "break-word",
                   }}
@@ -377,9 +363,7 @@ const HumanoidRobotPage: React.FC = () => {
                 <p
                   className="max-w-4xl leading-relaxed text-white/85"
                   style={{
-                    fontSize: isEs
-                      ? "clamp(0.95rem,1.12vw,1.38rem)"
-                      : "clamp(1rem,1.25vw,1.6rem)",
+                    fontSize: "var(--text-body)",
                   }}
                 >
                   {getLabel(
@@ -448,13 +432,9 @@ const HumanoidRobotPage: React.FC = () => {
                 className="mx-auto max-w-[1500px] font-semibold text-black"
                 style={{
                   fontSize:
-                    isZh || isAr
-                      ? "clamp(2rem, 3vw, 4rem)"
-                      : isEs
-                      ? "clamp(1.9rem, 2.8vw, 3.8rem)"
-                      : "clamp(2rem, 3.2vw, 4.2rem)",
-                  lineHeight: 1.08,
-                  letterSpacing: isZh || isAr ? "-0.03em" : "-0.035em",
+                    "var(--text-section)",
+                  lineHeight: "var(--leading-heading)",
+                  letterSpacing: 0,
                   textTransform,
                   overflowWrap: "break-word",
                 }}
@@ -493,15 +473,11 @@ const HumanoidRobotPage: React.FC = () => {
                 }`}
               >
                 <h3
-                  className="mb-4 font-semibold leading-tight tracking-tight text-white"
+                  className="mb-4 font-semibold leading-tight tracking-normal text-white"
                   style={{
                     fontSize:
-                      isZh || isAr
-                        ? "clamp(2.2rem,3.6vw,5.2rem)"
-                        : isEs
-                        ? "clamp(2rem,3.4vw,5rem)"
-                        : "clamp(2.4rem,4vw,5.8rem)",
-                    letterSpacing: isZh || isAr ? "-0.035em" : "-0.04em",
+                      "var(--text-card-title)",
+                    letterSpacing: 0,
                     textTransform,
                     overflowWrap: "break-word",
                   }}
@@ -517,9 +493,7 @@ const HumanoidRobotPage: React.FC = () => {
                 <p
                   className="max-w-4xl leading-relaxed text-white/85"
                   style={{
-                    fontSize: isEs
-                      ? "clamp(0.95rem,1.12vw,1.38rem)"
-                      : "clamp(1rem,1.25vw,1.6rem)",
+                    fontSize: "var(--text-body)",
                   }}
                 >
                   {getLabel(
@@ -584,15 +558,11 @@ const HumanoidRobotPage: React.FC = () => {
         <section className="bg-[#050505] px-4 py-20 sm:px-6 lg:px-8 xl:px-10">
           <div className="mx-auto flex w-full max-w-[1800px] flex-col items-center text-center">
             <h2
-              className="mb-7 max-w-[1500px] font-semibold leading-[1.08] tracking-tight text-white"
+              className="mb-7 max-w-[1500px] font-semibold leading-[1.08] tracking-normal text-white"
               style={{
                 fontSize:
-                  isZh || isAr
-                    ? "clamp(2.1rem,3.6vw,5rem)"
-                    : isEs
-                    ? "clamp(2rem,3.5vw,5rem)"
-                    : "clamp(2.2rem,4vw,5.5rem)",
-                letterSpacing: isZh || isAr ? "-0.04em" : "-0.045em",
+                  "var(--text-section)",
+                letterSpacing: 0,
                 textTransform,
                 overflowWrap: "break-word",
               }}
@@ -610,9 +580,7 @@ const HumanoidRobotPage: React.FC = () => {
             <p
               className="max-w-[1500px] leading-relaxed text-white/65"
               style={{
-                fontSize: isEs
-                  ? "clamp(0.95rem,1.12vw,1.4rem)"
-                  : "clamp(1rem,1.25vw,1.6rem)",
+                fontSize: "var(--text-body)",
               }}
             >
               {getLabel(

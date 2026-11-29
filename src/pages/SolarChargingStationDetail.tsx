@@ -3,8 +3,7 @@ import Footer from "../components/Footer";
 import { useLanguage } from "../i18n/LanguageContext";
 import { translateVi } from "../i18n/vietnameseFallback";
 
-const FONT_FAMILY =
-  "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+import { FONT_FAMILY } from "../lib/typography";
 
 const useWindowWidth = () => {
   const [width, setWidth] = React.useState(
@@ -55,7 +54,7 @@ const SolarStorageChargingStation: React.FC = () => {
   };
 
   const textTransform =
-    isZh || isAr ? ("none" as const) : ("uppercase" as const);
+    "none" as const;
 
   const titleLetterSpacing = isZh || isAr ? "-0.04em" : "-0.055em";
   const smallLetterSpacing = isZh || isAr ? "0.04em" : isEs ? "0.08em" : "0.12em";
@@ -452,18 +451,10 @@ const SolarStorageChargingStation: React.FC = () => {
       margin: 0,
       maxWidth: isEs ? "1500px" : "1400px",
       color: "#ffffff",
-      fontSize: isMobile
-        ? "clamp(38px, 11vw, 68px)"
-        : isTablet
-        ? "clamp(56px, 8vw, 86px)"
-        : isZh || isAr
-        ? "clamp(58px, 5vw, 100px)"
-        : isEs
-        ? "clamp(52px, 4.5vw, 92px)"
-        : "clamp(60px, 5.2vw, 108px)",
+      fontSize: "var(--text-hero)",
       lineHeight: 1.02,
       fontWeight: 600,
-      letterSpacing: titleLetterSpacing,
+      letterSpacing: 0,
       overflowWrap: "break-word",
     },
 
@@ -476,14 +467,10 @@ const SolarStorageChargingStation: React.FC = () => {
       margin: isMobile ? "26px 0 0" : "34px 0 0",
       maxWidth: isMobile ? "92vw" : isEs ? "980px" : "900px",
       color: "rgba(255,255,255,0.84)",
-      fontSize: isMobile
-        ? "clamp(18px, 4.8vw, 24px)"
-        : isEs
-        ? "clamp(18px, 1.35vw, 27px)"
-        : "clamp(20px, 1.55vw, 31px)",
+      fontSize: "var(--text-lead)",
       lineHeight: 1.58,
       fontWeight: 400,
-      letterSpacing: isZh || isAr ? "0.01em" : "-0.01em",
+      letterSpacing: 0,
     },
 
     main: {
@@ -503,16 +490,10 @@ const SolarStorageChargingStation: React.FC = () => {
     sectionLabel: {
       margin: "0 0 clamp(24px, 2vw, 34px)",
       color: "#cb8d63",
-      fontSize: isMobile
-        ? "clamp(18px, 4.6vw, 24px)"
-        : isTablet
-        ? "clamp(20px, 2.2vw, 28px)"
-        : isEs
-        ? "clamp(18px, 1.25vw, 28px)"
-        : "clamp(22px, 1.45vw, 32px)",
+      fontSize: "var(--text-label)",
       lineHeight: 1.15,
       fontWeight: 600,
-      letterSpacing: smallLetterSpacing,
+      letterSpacing: 0,
       textTransform,
     },
 
@@ -540,16 +521,10 @@ const SolarStorageChargingStation: React.FC = () => {
     keyNumber: {
       margin: "0 0 14px",
       color: "#ffffff",
-      fontSize: isMobile
-        ? "clamp(32px, 8vw, 52px)"
-        : isZh || isAr
-        ? "clamp(34px, 3.2vw, 66px)"
-        : isEs
-        ? "clamp(32px, 3vw, 62px)"
-        : "clamp(38px, 3.8vw, 76px)",
+      fontSize: "var(--text-metric)",
       lineHeight: isZh || isAr ? 1.12 : 1,
       fontWeight: 600,
-      letterSpacing: isZh || isAr ? "-0.025em" : "-0.045em",
+      letterSpacing: 0,
       whiteSpace: "normal",
       wordBreak: "keep-all",
       overflowWrap: "break-word",
@@ -559,11 +534,7 @@ const SolarStorageChargingStation: React.FC = () => {
       margin: 0,
       maxWidth: "280px",
       color: "rgba(255,255,255,0.68)",
-      fontSize: isMobile
-        ? "clamp(14px, 3.4vw, 17px)"
-        : isEs
-        ? "clamp(14px, 0.95vw, 19px)"
-        : "clamp(16px, 1.05vw, 22px)",
+      fontSize: "var(--text-label)",
       lineHeight: 1.45,
       fontWeight: 400,
     },
@@ -608,11 +579,7 @@ const SolarStorageChargingStation: React.FC = () => {
         : isRtl
         ? "18px 0 0 22px"
         : "18px 22px 0 0",
-      fontSize: isMobile
-        ? "clamp(14px, 3.4vw, 17px)"
-        : isEs
-        ? "clamp(13px, 0.85vw, 17px)"
-        : "clamp(14px, 0.95vw, 18px)",
+      fontSize: "var(--text-label)",
       lineHeight: 1.38,
       fontWeight: 400,
     },
@@ -621,11 +588,7 @@ const SolarStorageChargingStation: React.FC = () => {
       margin: isMobile ? "32px 0 0" : "42px 0 0",
       maxWidth: "1280px",
       color: "rgba(255,255,255,0.74)",
-      fontSize: isMobile
-        ? "clamp(16px, 4vw, 20px)"
-        : isEs
-        ? "clamp(16px, 1.05vw, 21px)"
-        : "clamp(18px, 1.15vw, 24px)",
+      fontSize: "var(--text-label)",
       lineHeight: 1.68,
       fontWeight: 400,
     },
@@ -644,18 +607,10 @@ const SolarStorageChargingStation: React.FC = () => {
     sectionTitle: {
       margin: 0,
       color: "#ffffff",
-      fontSize: isMobile
-        ? "clamp(34px, 9vw, 54px)"
-        : isTablet
-        ? "clamp(46px, 6vw, 72px)"
-        : isZh || isAr
-        ? "clamp(42px, 4.2vw, 82px)"
-        : isEs
-        ? "clamp(38px, 3.8vw, 76px)"
-        : "clamp(46px, 4.8vw, 92px)",
+      fontSize: "var(--text-section)",
       lineHeight: 1.04,
       fontWeight: 600,
-      letterSpacing: isZh || isAr ? "-0.04em" : "-0.055em",
+      letterSpacing: 0,
       overflowWrap: "break-word",
     },
 
@@ -685,11 +640,7 @@ const SolarStorageChargingStation: React.FC = () => {
 
     parameterLabel: {
       color: "#d7b46a",
-      fontSize: isMobile
-        ? "clamp(15px, 3.6vw, 18px)"
-        : isEs
-        ? "clamp(15px, 1vw, 21px)"
-        : "clamp(17px, 1.15vw, 24px)",
+      fontSize: "var(--text-label)",
       lineHeight: 1.45,
       fontWeight: 600,
       overflowWrap: "break-word",
@@ -697,11 +648,7 @@ const SolarStorageChargingStation: React.FC = () => {
 
     parameterValue: {
       color: "rgba(255,255,255,0.78)",
-      fontSize: isMobile
-        ? "clamp(15px, 3.6vw, 18px)"
-        : isEs
-        ? "clamp(15px, 1.05vw, 21px)"
-        : "clamp(17px, 1.18vw, 24px)",
+      fontSize: "var(--text-label)",
       lineHeight: 1.68,
       fontWeight: 400,
       overflowWrap: "break-word",
@@ -724,11 +671,7 @@ const SolarStorageChargingStation: React.FC = () => {
     paragraph: {
       margin: "28px 0 0",
       color: "rgba(255,255,255,0.7)",
-      fontSize: isMobile
-        ? "clamp(16px, 4vw, 20px)"
-        : isEs
-        ? "clamp(16px, 1.08vw, 22px)"
-        : "clamp(18px, 1.22vw, 25px)",
+      fontSize: "var(--text-body)",
       lineHeight: 1.72,
       fontWeight: 400,
     },
@@ -782,9 +725,7 @@ const SolarStorageChargingStation: React.FC = () => {
       display: "block",
       marginBottom: isMobile ? "28px" : "42px",
       color: "#dadee5",
-      fontSize: isMobile
-        ? "clamp(15px, 3.6vw, 18px)"
-        : "clamp(16px, 1vw, 20px)",
+      fontSize: "var(--text-label)",
       lineHeight: 1,
       fontWeight: 600,
     },
@@ -792,27 +733,17 @@ const SolarStorageChargingStation: React.FC = () => {
     moduleTitle: {
       margin: "0 0 18px",
       color: "#ffffff",
-      fontSize: isMobile
-        ? "clamp(24px, 6vw, 34px)"
-        : isZh || isAr
-        ? "clamp(22px, 1.65vw, 34px)"
-        : isEs
-        ? "clamp(20px, 1.5vw, 30px)"
-        : "clamp(24px, 1.8vw, 36px)",
+      fontSize: "var(--text-card-title)",
       lineHeight: 1.14,
       fontWeight: 600,
-      letterSpacing: isZh || isAr ? "-0.025em" : "-0.035em",
+      letterSpacing: 0,
       overflowWrap: "break-word",
     },
 
     moduleText: {
       margin: 0,
       color: "rgba(255,255,255,0.66)",
-      fontSize: isMobile
-        ? "clamp(15px, 3.7vw, 18px)"
-        : isEs
-        ? "clamp(14px, 0.95vw, 18px)"
-        : "clamp(16px, 1.02vw, 20px)",
+      fontSize: "var(--text-body)",
       lineHeight: 1.65,
       fontWeight: 400,
     },

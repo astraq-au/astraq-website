@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./typography.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -9,10 +10,11 @@
  * Primary BG: #050505 (near-black)
  * Text: #FFFFFF / #888888
  * Accent: #4A9EFF (cold blue glow)
- * Typography: Rajdhani (headings) + DM Sans (body)
+ * Typography: local Roboto with multilingual fallbacks and a shared type scale
  */
 
 @theme inline {
+  --font-sans: var(--font-site);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -93,14 +95,14 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: 'DM Sans', sans-serif;
+    font-family: var(--font-site);
     background-color: #050505;
     color: #ffffff;
   }
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Rajdhani', sans-serif;
-    font-weight: 700;
-    letter-spacing: 0.02em;
+    font-family: inherit;
+    font-weight: 600;
+    letter-spacing: 0;
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
@@ -146,10 +148,10 @@
 
   /* Astraq custom utilities */
   .label-tag {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.7rem;
+    font-family: var(--font-site);
+    font-size: var(--text-label);
     font-weight: 500;
-    letter-spacing: 0.2em;
+    letter-spacing: 0;
     text-transform: uppercase;
     color: #C9A46A;
   }
@@ -168,12 +170,12 @@
     border: 1px solid rgba(255,255,255,0.3);
     background: transparent;
     color: #ffffff;
-    font-family: 'Rajdhani', sans-serif;
+    font-family: var(--font-site);
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: 0;
     text-transform: uppercase;
     padding: clamp(0.75rem, 1vw, 1rem) clamp(1.5rem, 2.5vw, 2.5rem);
-    font-size: clamp(0.75rem, 0.8vw, 0.95rem);
+    font-size: var(--text-control);
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
@@ -203,12 +205,12 @@
     border: 1px solid rgba(74, 158, 255, 0.5);
     background: rgba(74, 158, 255, 0.1);
     color: #ffffff;
-    font-family: 'Rajdhani', sans-serif;
+    font-family: var(--font-site);
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: 0;
     text-transform: uppercase;
     padding: clamp(0.75rem, 1vw, 1rem) clamp(1.5rem, 2.5vw, 2.5rem);
-    font-size: clamp(0.75rem, 0.8vw, 0.95rem);
+    font-size: var(--text-control);
     transition: all 0.3s ease;
   }
 

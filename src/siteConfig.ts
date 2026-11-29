@@ -1,8 +1,8 @@
 export const COOKIE_NAME = "app_session_id";
 export const ONE_YEAR_MS = 1000 * 60 * 60 * 24 * 365;
 
-// Re-enable previously public AI content by setting this to true before rebuilding.
-export const SHOW_AI_CONTENT = false;
+// Controls AI pages, navigation, content and public assets across the site.
+export const SHOW_AI_CONTENT = true;
 
 const AI_ASSETS = [
   "about-bg.png",

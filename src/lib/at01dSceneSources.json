@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "vehicle": {
+    "model": "ASTRAQ AT01D 8x4",
+    "sources": [
+      "client/public/images/trucks/at01d-front-real.jpg",
+      "client/public/images/trucks/at01d-chassis-real.jpg"
+    ],
+    "treatment": "Built-in image_gen photo editing based on complete real-vehicle photos, with environment replacement and photographic lighting harmonization. These are edited promotional images, not unmodified documentary photographs. Original camera frames, specification documents and menu cutouts remain unchanged."
+  },
+  "references": {
+    "hero": "client/public/diesel2-hero-road.png",
+    "product": "client/public/diesel-primemover-truck.png"
+  },
+  "prompts": {
+    "hero": "PHOTO EDIT, not a new vehicle rendering. Image 1 is the exact real ASTRAQ AT01D 8x4 cab/chassis to preserve. Image 2 is ONLY the desired environmental photography style; DO NOT use its different truck. Deliver one finished 2.35:1 WIDE website hero photograph, no lettering or graphic overlays. Retain the photographed cab shape, black sun visor, mirrors, windshield, chrome horizontal grille with its round A emblem, protected headlights, black bumper, the two front steering axles and two rear axles, and the bare chassis state. No mixer drum, trailer, extra wheels, modernized cab, fake ASTRAQ words or replacement truck. The real vehicle from image 1 must remain recognizably and geometrically the same photographic object. Replace the factory trees and building surroundings with a believable broad Australian regional freight access road and distant low eucalyptus-covered hills, restrained dry grass verges and pale cool morning sky, corresponding closely to image 2's natural road photography. Keep the truck stationary, front three-quarter view as photographed, completely visible on the RIGHT HALF, about 43 percent of image height with tires grounded around 84 percent image height. Camera/pavement perspective must agree with the original truck. Preserve believable tire contact, ambient occlusion, naturally soft shadows and optical edges; unify ground, reflected light and subtle photographic grain across the entire image. The LEFT HALF is quiet distant landscape/road for webpage headings, NOT a white blank panel. Image 2's soft atmospheric depth and slightly defocused roadside terrain, with sharp actual truck details; muted silver-grey and natural blue-grey, no saturated blue tint, no CGI, no cutout/sticker appearance, no unnaturally clean showroom, no floating wheels, no added bright glow. Do not bake in a white haze layer: webpage overlays are added separately. Documentary commercial automotive photo with restrained shallow background focus. Make the scene and subject look captured by the same camera.",
+    "product": "Edit the real vehicle PHOTO in image 1; image 2 is ONLY a background/lighting/photographic style reference, NOT a source truck to copy. Finished landscape 4:3 commercial vehicle photograph, no text overlays. Keep the exact real ASTRAQ AT01D 8x4 chassis: its existing photographed cab, black sun visor, mirrors, chrome grille and round A emblem, protected headlights, wheels, all FOUR axles, original wheelbase and exposed ladder chassis. Preserve the source's front-left elevated three-quarter view, proportions, direction and cab details; no mixer body, no trailer, no new cab, no added wheels or equipment. Retain the actual truck and its natural near-ground contact shadows and believable pavement beneath the tires. Replace the surrounding plain concrete yard with a credible freight terminal matching image 2's photographic atmosphere: slightly weathered grey pavement, warehouse and a few muted containers far behind, gentle natural late-afternoon daylight with a pale clouded sky visible only where geometrically plausible in the distant upper edge. Keep the vehicle fully inside the image with comfortable margin at all sides, occupying about 78 percent of frame width, not cropped. Background should be optically softer than the vehicle and recede with natural depth. Moderate restrained warm-neutral highlights, cool charcoal shadows, authentic material texture and subtle sensor grain, same premium documentary photo character as image 2. Integrate environment lighting, reflections, soft natural tire shadows and edge focus across the whole photograph, avoiding the look of a pasted cutout. No detached oval shadows, no floating tires, no uniform CG studio lighting, no glossy fake paint, no artificial blue tint, no sci-fi, no bright neon, no blur over the truck, no white vignette/haze baked into the photo. Keep the real vehicle hardware faithful to image 1.",
+    "heroReframe": "Reframe this exact edited promotional photograph; preserve the same real-source ASTRAQ AT01D 8x4 truck identity and every truck detail, all four axles, no equipment changes. Keep the panorama aspect ratio 2.3:1 and the same country-road background, optical background softness and natural neutral morning light. The ONLY substantial change is camera framing: ZOOM OUT so the whole truck is about 30 percent SMALLER in width AND height within the same overall image, retaining the same perspective. Place the truck's full visible bounding box approximately at x=57% to 80% of image width and y=36% to 81% of image height. This means the entire truck occupies only 45 percent of image height, not 65 percent. Extend the road, verge and landscape naturally around it, with physically correct pavement perspective, shadows and tire contact. Keep ample quiet landscape in the left half for dark webpage titles. Keep real chrome grille with round A emblem, protected headlights, white cab, black visor, exact photographed cab design and exposed 8x4 chassis, no mixer drum or trailer. Do not substitute a different vehicle. Do not add text, watermarks, white haze or UI. Retain credible in-camera automotive photography rather than pasted compositing."
+  },
+  "outputs": [
+    {
+      "file": "client/public/images/trucks/at01d-hero-road-v2.webp",
+      "width": 1900,
+      "height": 828
+    },
+    {
+      "file": "client/public/images/trucks/at01d-chassis-port-v2.webp",
+      "width": 1448,
+      "height": 1086
+    }
+  ],
+  "presentation": "Both diesel detail pages use DieselTruckMedia.tsx and DieselTruckMedia.css for the same photographic hero overlays, responsive framing, 4:3 product-photo frame and 700ms 1.05x hover zoom with reduced-motion support.",
+  "supersedes": "Version 1 cutout-and-background composites are no longer used by the detail page.",
+  "scope": "Local client folder only. AT01D and DPM1 detail-page presentation; no parameter, PDF, menu-image or homepage-product-image changes."
+}

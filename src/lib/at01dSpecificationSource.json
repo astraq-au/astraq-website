@@ -1,0 +1,34 @@
+{
+  "model": "AT01D",
+  "supplierPlatform": "DYX5310",
+  "sourceFile": "澳大利亚8X4搅拌车底盘报价 2026.7.17.xlsx",
+  "sourceSheet": "报价",
+  "sourceDate": "2026-07-17",
+  "basis": "Internal source record. User-confirmed source; N8V X11 configuration and annotated comparison figures are not used. Chassis kerb weight is superseded by direct user confirmation for the currently pictured AT01D cab and chassis.",
+  "specifications": {
+    "drive": { "value": "8x4", "cell": "C34" },
+    "engine": { "value": "Cummins L9EVIE360", "cell": "C18" },
+    "displacementLitres": { "value": 8.9, "cell": "C21" },
+    "powerKw": { "value": 265, "cell": "C23" },
+    "powerRpm": { "value": 1900, "cell": "C24" },
+    "torqueNm": { "value": 1700, "cell": "C25" },
+    "torqueRpm": { "value": [1100, 1500], "cell": "C25" },
+    "gvmKg": { "value": 32000, "cell": "C10" },
+    "kerbWeightKg": { "value": 8790, "source": "Direct user confirmation for the currently pictured AT01D 8x4 cab and chassis", "confirmedOn": "2026-11-27", "supersedes": "8900 kg estimated" },
+    "dimensionsMm": { "value": [8615, 2500, 3200], "cell": "C3" },
+    "wheelbaseMm": { "value": [1800, 3000, 1350], "cell": "C5" },
+    "wheelTrackMm": { "value": [2030, 2030, 1860, 1860], "cell": "C6" },
+    "transmission": { "value": "FAST F12JZ20A AMT, 12 forward / 2 reverse", "cell": "C27" },
+    "fuelTankLitres": { "value": 250, "cell": "C39" },
+    "emissions": { "value": "Euro VI", "cell": "C26" },
+    "safety": { "value": ["ABS", "ESC", "AEBS", "LDWS", "FCW"], "cell": "C37" },
+    "waterTankClearSpaceMm": { "value": 2000, "cell": "C35", "qualification": "Specified installation requirement, not a measured clearance." }
+  },
+  "qualifications": [
+    "Quotation data is not proof of completed ADR certification or final delivered specification.",
+    "The quoted turning figure is not published as a radius or diameter because the source wording is ambiguous.",
+    "The existing chassis drawing uses dimensions that differ from the selected quotation and is omitted from the revised specification.",
+    "No EBS, blind-spot monitoring, reversing camera, MP5, key count or gearbox ratio is asserted from this quotation.",
+    "Prices, commercial terms and development costs are not included in public documents."
+  ]
+}

@@ -1,3 +1,4 @@
+import { ProductNavigation, ProductSpecifications, ProductName, productLabels } from "../components/ProductInformation";
 /**
  * ElectricLightTruckDetail Page
  * ASTRAQ EL1 Battery-Electric Light Truck
@@ -9,8 +10,7 @@ import Footer from "../components/Footer";
 import { useLanguage } from "../i18n/LanguageContext";
 import { translateVi } from "../i18n/vietnameseFallback";
 
-const FONT_FAMILY =
-  "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+import { FONT_FAMILY } from "../lib/typography";
 
 const HERO_BG = "/elelctric2-hero-road.png";
 const SPEC_PDF = "/specifications/electric-light-specification.pdf";
@@ -592,7 +592,7 @@ export default function ElectricLightTruckDetail() {
   };
 
   const textTransform =
-    isZh || isAr ? ("none" as const) : ("uppercase" as const);
+    "none" as const;
 
   const titleLetterSpacing = isZh || isAr ? "-0.035em" : "-0.055em";
   const smallLetterSpacing = isZh || isAr ? "0.04em" : isEs ? "0.035em" : "0.06em";
@@ -609,7 +609,7 @@ export default function ElectricLightTruckDetail() {
       }}
     >
       {/* Hero Banner */}
-      <section
+      <section id="overview"
         className="relative overflow-hidden flex items-center"
         style={{
           minHeight: "clamp(620px, 58vw, 1080px)",
@@ -696,11 +696,9 @@ export default function ElectricLightTruckDetail() {
                 color: COLORS.accentLight,
                 fontFamily: FONT_FAMILY,
                 fontWeight: 600,
-                letterSpacing: smallLetterSpacing,
+                letterSpacing: 0,
                 textTransform,
-                fontSize: isEs
-                  ? "clamp(0.78rem, 0.8vw, 1rem)"
-                  : "clamp(0.9rem, 0.9vw, 1.18rem)",
+                fontSize: "var(--text-caption)",
                 lineHeight: 1.25,
               }}
             >
@@ -727,15 +725,11 @@ export default function ElectricLightTruckDetail() {
             <h1
               style={{
                 fontFamily: FONT_FAMILY,
-                fontWeight: 600,
+                fontWeight: 700,
                 fontSize:
-                  isZh || isAr
-                    ? "clamp(2.8rem, 5vw, 7.4rem)"
-                    : isEs
-                    ? "clamp(2.7rem, 4.7vw, 7rem)"
-                    : "clamp(3rem, 5.3vw, 8.4rem)",
-                lineHeight: 1.02,
-                letterSpacing: titleLetterSpacing,
+                  "var(--text-hero)",
+                lineHeight: "var(--leading-heading)",
+                letterSpacing: 0,
                 textTransform,
                 color: COLORS.textMain,
                 marginTop: 0,
@@ -743,14 +737,14 @@ export default function ElectricLightTruckDetail() {
                 textShadow: "0 18px 52px rgba(0,0,0,0.60)",
               }}
             >
-              {getLabel(
+              {<ProductName text={getLabel(
                 "EL1 Electric City Cab",
                 "EL1 城市纯电轻卡",
                 "EL1 cabina urbana eléctrica",
                 "EL1 كابينة حضرية كهربائية",
                 "EL1 cabine urbaine électrique",
                 "EL1 cabine urbana elétrica"
-              )}
+              )} />}
             </h1>
 
             <p
@@ -758,13 +752,9 @@ export default function ElectricLightTruckDetail() {
                 fontFamily: FONT_FAMILY,
                 fontWeight: 600,
                 fontSize:
-                  isZh || isAr
-                    ? "clamp(1.55rem, 2.7vw, 4rem)"
-                    : isEs
-                    ? "clamp(1.45rem, 2.55vw, 3.8rem)"
-                    : "clamp(1.7rem, 3vw, 4.6rem)",
-                lineHeight: 1.08,
-                letterSpacing: "-0.025em",
+                  "var(--text-lead)",
+                lineHeight: "var(--leading-body)",
+                letterSpacing: 0,
                 textTransform,
                 color: COLORS.textSoft,
                 marginBottom: "clamp(2rem, 3vw, 3.8rem)",
@@ -782,43 +772,7 @@ export default function ElectricLightTruckDetail() {
             </p>
 
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5">
-              <a
-                href={SPEC_PDF}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center"
-                style={{
-                  width: isEs
-                    ? "clamp(240px, 16vw, 340px)"
-                    : "clamp(220px, 14vw, 310px)",
-                  height: "clamp(56px, 3.6vw, 76px)",
-                  color: COLORS.textMain,
-                  background:
-                    "linear-gradient(90deg, rgba(0,174,239,0.16) 0%, rgba(255,255,255,0.06) 100%)",
-                  fontFamily: FONT_FAMILY,
-                  fontWeight: 600,
-                  fontSize: isEs
-                    ? "clamp(0.78rem, 0.8vw, 1rem)"
-                    : "clamp(0.9rem, 0.9vw, 1.12rem)",
-                  letterSpacing: smallLetterSpacing,
-                  textTransform,
-                  textDecoration: "none",
-                  transition: "all 0.3s ease",
-                  boxShadow: "0 18px 48px rgba(0,174,239,0.18)",
-                  backdropFilter: "blur(12px)",
-                  whiteSpace: "nowrap",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background =
-                    "linear-gradient(90deg, rgba(0,174,239,0.28) 0%, rgba(255,255,255,0.10) 100%)";
-                  e.currentTarget.style.transform = "translateY(-2px)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background =
-                    "linear-gradient(90deg, rgba(0,174,239,0.16) 0%, rgba(255,255,255,0.06) 100%)";
-                  e.currentTarget.style.transform = "translateY(0)";
-                }}
-              >
+              <a href={SPEC_PDF} target="_blank" rel="noreferrer" className="product-action">
                 {getLabel(
                   "View Specification",
                   "查看参数",
@@ -829,40 +783,15 @@ export default function ElectricLightTruckDetail() {
                 )}
               </a>
 
-              <a
-                href="/store"
-                className="inline-flex items-center justify-center"
-                style={{
-                  width: "clamp(190px, 12vw, 260px)",
-                  height: "clamp(56px, 3.6vw, 76px)",
-                  color: "#06111F",
-                  background:
-                    "linear-gradient(90deg, #00AEEF 0%, #7CFFCB 100%)",
-                  fontFamily: FONT_FAMILY,
-                  fontWeight: 600,
-                  fontSize: "clamp(0.9rem, 0.9vw, 1.12rem)",
-                  letterSpacing: smallLetterSpacing,
-                  textTransform,
-                  textDecoration: "none",
-                  transition: "all 0.3s ease",
-                  boxShadow: "0 18px 56px rgba(0,174,239,0.34)",
-                  whiteSpace: "nowrap",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.filter = "brightness(1.14)";
-                  e.currentTarget.style.transform = "translateY(-2px)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.filter = "brightness(1)";
-                  e.currentTarget.style.transform = "translateY(0)";
-                }}
-              >
-                {getLabel("Buy Now", "立即购买", "Comprar ahora", "اشتر الآن", "Acheter", "Comprar agora")}
+              <a href="/store" className="product-action product-action-primary">
+                {productLabels[language].enquire}
               </a>
             </div>
           </div>
         </div>
       </section>
+
+      <ProductNavigation model="EL1" pdf={SPEC_PDF} />
 
       {/* Key Highlights */}
       <section
@@ -901,12 +830,10 @@ export default function ElectricLightTruckDetail() {
                     fontFamily: FONT_FAMILY,
                     fontWeight: 600,
                     fontSize:
-                      isZh || isAr
-                        ? "clamp(2.25rem, 3.6vw, 5.2rem)"
-                        : "clamp(2.5rem, 4.2vw, 6rem)",
+                      "var(--text-metric)",
                     lineHeight: 1,
                     color: COLORS.textMain,
-                    letterSpacing: isZh || isAr ? "-0.025em" : "-0.045em",
+                    letterSpacing: 0,
                     whiteSpace: "nowrap",
                     textShadow: "0 0 26px rgba(0,174,239,0.24)",
                   }}
@@ -925,10 +852,8 @@ export default function ElectricLightTruckDetail() {
                   style={{
                     fontFamily: FONT_FAMILY,
                     fontWeight: 600,
-                    fontSize: isEs
-                      ? "clamp(0.76rem, 0.78vw, 0.98rem)"
-                      : "clamp(0.85rem, 0.9vw, 1.16rem)",
-                    letterSpacing: smallLetterSpacing,
+                    fontSize: "var(--text-caption)",
+                    letterSpacing: 0,
                     textTransform,
                     color: COLORS.accentLight,
                     marginTop: "0.85rem",
@@ -978,10 +903,8 @@ export default function ElectricLightTruckDetail() {
                   style={{
                     fontFamily: FONT_FAMILY,
                     fontWeight: 600,
-                    fontSize: isEs
-                      ? "clamp(0.86rem, 0.88vw, 1.1rem)"
-                      : "clamp(1.05rem, 1.1vw, 1.45rem)",
-                    letterSpacing: smallLetterSpacing,
+                    fontSize: "var(--text-caption)",
+                    letterSpacing: 0,
                     textTransform,
                     color: COLORS.accentLight,
                   }}
@@ -995,13 +918,9 @@ export default function ElectricLightTruckDetail() {
                   fontFamily: FONT_FAMILY,
                   fontWeight: 600,
                   fontSize:
-                    isZh || isAr
-                      ? "clamp(2.35rem, 3.5vw, 5.1rem)"
-                      : isEs
-                      ? "clamp(2.25rem, 3.3vw, 5rem)"
-                      : "clamp(2.5rem, 3.8vw, 5.6rem)",
-                  lineHeight: 1.04,
-                  letterSpacing: isZh || isAr ? "-0.035em" : "-0.045em",
+                    "var(--text-section)",
+                  lineHeight: "var(--leading-heading)",
+                  letterSpacing: 0,
                   textTransform,
                   color: COLORS.textMain,
                   margin: 0,
@@ -1024,10 +943,8 @@ export default function ElectricLightTruckDetail() {
                   maxWidth: "clamp(520px, 42vw, 760px)",
                   fontFamily: FONT_FAMILY,
                   fontWeight: 400,
-                  fontSize: isEs
-                    ? "clamp(1.05rem, 1.08vw, 1.38rem)"
-                    : "clamp(1.15rem, 1.22vw, 1.58rem)",
-                  lineHeight: 1.6,
+                  fontSize: "var(--text-body)",
+                  lineHeight: "var(--leading-body)",
                   color: COLORS.textSoft,
                   marginTop: "clamp(1.4rem, 2vw, 2.4rem)",
                 }}
@@ -1086,9 +1003,7 @@ export default function ElectricLightTruckDetail() {
                     style={{
                       fontFamily: FONT_FAMILY,
                       fontWeight: 400,
-                      fontSize: isEs
-                        ? "clamp(0.98rem, 1vw, 1.25rem)"
-                        : "clamp(1.05rem, 1.06vw, 1.35rem)",
+                      fontSize: "var(--text-label)",
                       lineHeight: 1.5,
                       color: COLORS.textSoft,
                     }}
@@ -1136,10 +1051,8 @@ export default function ElectricLightTruckDetail() {
                   style={{
                     fontFamily: FONT_FAMILY,
                     fontWeight: 600,
-                    fontSize: isEs
-                      ? "clamp(0.86rem, 0.88vw, 1.1rem)"
-                      : "clamp(1.05rem, 1.1vw, 1.45rem)",
-                    letterSpacing: smallLetterSpacing,
+                    fontSize: "var(--text-caption)",
+                    letterSpacing: 0,
                     textTransform,
                     color: COLORS.accentLight,
                   }}
@@ -1153,13 +1066,9 @@ export default function ElectricLightTruckDetail() {
                   fontFamily: FONT_FAMILY,
                   fontWeight: 600,
                   fontSize:
-                    isZh || isAr
-                      ? "clamp(2.35rem, 3.4vw, 5rem)"
-                      : isEs
-                      ? "clamp(2.25rem, 3.2vw, 4.8rem)"
-                      : "clamp(2.5rem, 3.6vw, 5.4rem)",
-                  lineHeight: 1.04,
-                  letterSpacing: isZh || isAr ? "-0.035em" : "-0.045em",
+                    "var(--text-section)",
+                  lineHeight: "var(--leading-heading)",
+                  letterSpacing: 0,
                   textTransform,
                   color: COLORS.textMain,
                   marginBottom: "clamp(1.5rem, 2vw, 2.4rem)",
@@ -1181,10 +1090,8 @@ export default function ElectricLightTruckDetail() {
                   maxWidth: "clamp(520px, 42vw, 760px)",
                   fontFamily: FONT_FAMILY,
                   fontWeight: 400,
-                  fontSize: isEs
-                    ? "clamp(1.05rem, 1.08vw, 1.38rem)"
-                    : "clamp(1.15rem, 1.2vw, 1.58rem)",
-                  lineHeight: 1.6,
+                  fontSize: "var(--text-body)",
+                  lineHeight: "var(--leading-body)",
                   color: COLORS.textSoft,
                 }}
               >
@@ -1199,116 +1106,24 @@ export default function ElectricLightTruckDetail() {
               </p>
             </div>
 
-            <div
-              style={{
-                padding: "clamp(1.4rem, 2.1vw, 2.8rem)",
-                background:
-                  "linear-gradient(180deg, rgba(255,255,255,0.075) 0%, rgba(255,255,255,0.026) 100%)",
-                boxShadow:
-                  "0 30px 80px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.08)",
-                backdropFilter: "blur(14px)",
-              }}
-            >
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-                  gap: "clamp(0.9rem, 1.2vw, 1.4rem)",
-                }}
-              >
-                {quickSpecs.map((spec) => (
-                  <div
-                    key={spec.label}
-                    style={{
-                      padding: "clamp(1rem, 1.25vw, 1.55rem)",
-                      background:
-                        "linear-gradient(180deg, rgba(0,174,239,0.08) 0%, rgba(255,255,255,0.035) 100%)",
-                      minWidth: 0,
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontFamily: FONT_FAMILY,
-                        fontWeight: 600,
-                        fontSize: isEs
-                          ? "clamp(0.72rem, 0.74vw, 0.92rem)"
-                          : "clamp(0.86rem, 0.9vw, 1.08rem)",
-                        letterSpacing: smallLetterSpacing,
-                        textTransform,
-                        color: COLORS.accentLight,
-                        marginBottom: "clamp(0.45rem, 0.5vw, 0.65rem)",
-                        lineHeight: 1.25,
-                        overflowWrap: "break-word",
-                      }}
-                    >
-                      {getLabel(
+            <div className="product-specification-panel">
+              <ProductSpecifications dark rows={quickSpecs.map(spec => ({label: getLabel(
                         spec.label,
                         spec.zhLabel,
                         spec.esLabel,
                         spec.arLabel,
                         spec.frLabel,
                         spec.ptLabel
-                      )}
-                    </div>
-
-                    <div
-                      style={{
-                        fontFamily: FONT_FAMILY,
-                        fontWeight: 400,
-                        fontSize: isEs
-                          ? "clamp(1rem, 1vw, 1.28rem)"
-                          : "clamp(1.15rem, 1.16vw, 1.48rem)",
-                        lineHeight: 1.38,
-                        color: COLORS.textMain,
-                        wordBreak: "break-word",
-                      }}
-                    >
-                      {getLabel(
+                      ), value: getLabel(
                         spec.value,
                         spec.zhValue,
                         spec.esValue,
                         spec.arValue,
                         spec.frValue,
                         spec.ptValue
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
+                      )}))} />
 
-              <a
-                href={SPEC_PDF}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center"
-                style={{
-                  marginTop: "clamp(1.2rem, 1.8vw, 2.2rem)",
-                  width: "100%",
-                  height: "clamp(54px, 3.3vw, 70px)",
-                  color: COLORS.textMain,
-                  background:
-                    "linear-gradient(90deg, rgba(0,174,239,0.24) 0%, rgba(124,255,203,0.12) 100%)",
-                  fontFamily: FONT_FAMILY,
-                  fontWeight: 600,
-                  fontSize: isEs
-                    ? "clamp(0.78rem, 0.8vw, 0.98rem)"
-                    : "clamp(0.82rem, 0.86vw, 1.05rem)",
-                  letterSpacing: smallLetterSpacing,
-                  textTransform,
-                  textDecoration: "none",
-                  transition: "all 0.3s ease",
-                  boxShadow: "0 16px 46px rgba(0,174,239,0.18)",
-                  whiteSpace: "nowrap",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.filter = "brightness(1.16)";
-                  e.currentTarget.style.transform = "translateY(-2px)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.filter = "brightness(1)";
-                  e.currentTarget.style.transform = "translateY(0)";
-                }}
-              >
+              <a href={SPEC_PDF} target="_blank" rel="noreferrer" className="product-action">
                 {getLabel(
                   "View Specification",
                   "查看参数",
@@ -1347,10 +1162,8 @@ export default function ElectricLightTruckDetail() {
                 style={{
                   fontFamily: FONT_FAMILY,
                   fontWeight: 600,
-                  fontSize: isEs
-                    ? "clamp(0.82rem, 0.84vw, 1.05rem)"
-                    : "clamp(1.05rem, 1.1vw, 1.45rem)",
-                  letterSpacing: smallLetterSpacing,
+                  fontSize: "var(--text-caption)",
+                  letterSpacing: 0,
                   textTransform,
                   color: COLORS.accentLight,
                   lineHeight: 1.25,
@@ -1381,13 +1194,9 @@ export default function ElectricLightTruckDetail() {
                 fontFamily: FONT_FAMILY,
                 fontWeight: 600,
                 fontSize:
-                  isZh || isAr
-                    ? "clamp(2.3rem, 3.1vw, 4.4rem)"
-                    : isEs
-                    ? "clamp(2.15rem, 3vw, 4.4rem)"
-                    : "clamp(2.4rem, 3.3vw, 4.8rem)",
-                lineHeight: 1.04,
-                letterSpacing: isZh || isAr ? "-0.035em" : "-0.045em",
+                  "var(--text-section)",
+                lineHeight: "var(--leading-heading)",
+                letterSpacing: 0,
                 textTransform,
                 color: COLORS.textMain,
                 margin: 0,
@@ -1436,8 +1245,8 @@ export default function ElectricLightTruckDetail() {
                   style={{
                     fontFamily: FONT_FAMILY,
                     fontWeight: 600,
-                    fontSize: "clamp(1.35rem, 1.35vw, 1.9rem)",
-                    letterSpacing: isZh || isAr ? "-0.01em" : "-0.02em",
+                    fontSize: "var(--text-lead)",
+                    letterSpacing: 0,
                     textTransform,
                     color: COLORS.textMain,
                     marginBottom: "0.55rem",
@@ -1457,9 +1266,7 @@ export default function ElectricLightTruckDetail() {
                   style={{
                     fontFamily: FONT_FAMILY,
                     fontWeight: 400,
-                    fontSize: isEs
-                      ? "clamp(0.92rem, 0.94vw, 1.12rem)"
-                      : "clamp(1rem, 1vw, 1.24rem)",
+                    fontSize: "var(--text-label)",
                     lineHeight: 1.5,
                     color: COLORS.textSoft,
                     overflowWrap: "break-word",
@@ -1507,10 +1314,8 @@ export default function ElectricLightTruckDetail() {
                   style={{
                     fontFamily: FONT_FAMILY,
                     fontWeight: 600,
-                    fontSize: isEs
-                      ? "clamp(0.86rem, 0.88vw, 1.1rem)"
-                      : "clamp(1.05rem, 1.1vw, 1.45rem)",
-                    letterSpacing: smallLetterSpacing,
+                    fontSize: "var(--text-caption)",
+                    letterSpacing: 0,
                     textTransform,
                     color: COLORS.accentLight,
                   }}
@@ -1524,13 +1329,9 @@ export default function ElectricLightTruckDetail() {
                   fontFamily: FONT_FAMILY,
                   fontWeight: 600,
                   fontSize:
-                    isZh || isAr
-                      ? "clamp(2.35rem, 3.4vw, 5rem)"
-                      : isEs
-                      ? "clamp(2.25rem, 3.2vw, 4.8rem)"
-                      : "clamp(2.5rem, 3.6vw, 5.4rem)",
-                  lineHeight: 1.04,
-                  letterSpacing: isZh || isAr ? "-0.035em" : "-0.045em",
+                    "var(--text-section)",
+                  lineHeight: "var(--leading-heading)",
+                  letterSpacing: 0,
                   textTransform,
                   color: COLORS.textMain,
                   marginBottom: "clamp(1.6rem, 2vw, 2.6rem)",
@@ -1552,10 +1353,8 @@ export default function ElectricLightTruckDetail() {
                   maxWidth: "clamp(520px, 42vw, 760px)",
                   fontFamily: FONT_FAMILY,
                   fontWeight: 400,
-                  fontSize: isEs
-                    ? "clamp(1.08rem, 1.1vw, 1.42rem)"
-                    : "clamp(1.2rem, 1.25vw, 1.65rem)",
-                  lineHeight: 1.55,
+                  fontSize: "var(--text-body)",
+                  lineHeight: "var(--leading-body)",
                   color: COLORS.textSoft,
                   marginBottom: "clamp(2.2rem, 3vw, 3.8rem)",
                 }}
@@ -1613,10 +1412,8 @@ export default function ElectricLightTruckDetail() {
                     style={{
                       fontFamily: FONT_FAMILY,
                       fontWeight: 600,
-                      fontSize: isEs
-                        ? "clamp(1.05rem, 1.08vw, 1.38rem)"
-                        : "clamp(1.2rem, 1.25vw, 1.7rem)",
-                      letterSpacing: isZh || isAr ? "-0.01em" : "-0.02em",
+                      fontSize: "var(--text-body)",
+                      letterSpacing: 0,
                       textTransform,
                       color: COLORS.textMain,
                       marginBottom: "0.55rem",
@@ -1637,9 +1434,7 @@ export default function ElectricLightTruckDetail() {
                     style={{
                       fontFamily: FONT_FAMILY,
                       fontWeight: 600,
-                      fontSize: isEs
-                        ? "clamp(1rem, 1.02vw, 1.32rem)"
-                        : "clamp(1.1rem, 1.15vw, 1.5rem)",
+                      fontSize: "var(--text-label)",
                       color: COLORS.accentLight,
                       marginBottom: "0.55rem",
                       overflowWrap: "break-word",
@@ -1659,9 +1454,7 @@ export default function ElectricLightTruckDetail() {
                     style={{
                       fontFamily: FONT_FAMILY,
                       fontWeight: 400,
-                      fontSize: isEs
-                        ? "clamp(0.92rem, 0.94vw, 1.12rem)"
-                        : "clamp(0.98rem, 1vw, 1.24rem)",
+                      fontSize: "var(--text-label)",
                       lineHeight: 1.5,
                       color: COLORS.textSoft,
                       overflowWrap: "break-word",
@@ -1710,10 +1503,8 @@ export default function ElectricLightTruckDetail() {
                   style={{
                     fontFamily: FONT_FAMILY,
                     fontWeight: 600,
-                    fontSize: isEs
-                      ? "clamp(0.86rem, 0.88vw, 1.1rem)"
-                      : "clamp(1.05rem, 1.1vw, 1.45rem)",
-                    letterSpacing: smallLetterSpacing,
+                    fontSize: "var(--text-caption)",
+                    letterSpacing: 0,
                     textTransform,
                     color: COLORS.accentLight,
                   }}
@@ -1727,13 +1518,9 @@ export default function ElectricLightTruckDetail() {
                   fontFamily: FONT_FAMILY,
                   fontWeight: 600,
                   fontSize:
-                    isZh || isAr
-                      ? "clamp(2.35rem, 3.4vw, 5rem)"
-                      : isEs
-                      ? "clamp(2.2rem, 3.1vw, 4.7rem)"
-                      : "clamp(2.5rem, 3.6vw, 5.4rem)",
-                  lineHeight: 1.04,
-                  letterSpacing: isZh || isAr ? "-0.035em" : "-0.045em",
+                    "var(--text-section)",
+                  lineHeight: "var(--leading-heading)",
+                  letterSpacing: 0,
                   textTransform,
                   color: COLORS.textMain,
                   marginBottom: "clamp(1.6rem, 2vw, 2.6rem)",
@@ -1755,10 +1542,8 @@ export default function ElectricLightTruckDetail() {
                   maxWidth: "clamp(520px, 42vw, 760px)",
                   fontFamily: FONT_FAMILY,
                   fontWeight: 400,
-                  fontSize: isEs
-                    ? "clamp(1.08rem, 1.1vw, 1.42rem)"
-                    : "clamp(1.2rem, 1.25vw, 1.65rem)",
-                  lineHeight: 1.55,
+                  fontSize: "var(--text-body)",
+                  lineHeight: "var(--leading-body)",
                   color: COLORS.textSoft,
                 }}
               >
@@ -1795,10 +1580,8 @@ export default function ElectricLightTruckDetail() {
                     style={{
                       fontFamily: FONT_FAMILY,
                       fontWeight: 600,
-                      fontSize: isEs
-                        ? "clamp(1.08rem, 1.12vw, 1.45rem)"
-                        : "clamp(1.25rem, 1.3vw, 1.75rem)",
-                      letterSpacing: isZh || isAr ? "-0.01em" : "-0.02em",
+                      fontSize: "var(--text-body)",
+                      letterSpacing: 0,
                       textTransform,
                       color: COLORS.textMain,
                       marginBottom: "0.65rem",
@@ -1819,9 +1602,7 @@ export default function ElectricLightTruckDetail() {
                     style={{
                       fontFamily: FONT_FAMILY,
                       fontWeight: 400,
-                      fontSize: isEs
-                        ? "clamp(0.94rem, 0.96vw, 1.16rem)"
-                        : "clamp(1rem, 1.02vw, 1.28rem)",
+                      fontSize: "var(--text-label)",
                       lineHeight: 1.5,
                       color: COLORS.textSoft,
                       overflowWrap: "break-word",
@@ -1839,35 +1620,8 @@ export default function ElectricLightTruckDetail() {
                 </div>
               ))}
 
-              <a
-                href="/store"
-                className="inline-flex items-center justify-center sm:col-span-2"
-                style={{
-                  marginTop: "clamp(0.5rem, 1vw, 1rem)",
-                  height: "clamp(58px, 3.5vw, 76px)",
-                  color: "#06111F",
-                  background:
-                    "linear-gradient(90deg, #00AEEF 0%, #7CFFCB 100%)",
-                  fontFamily: FONT_FAMILY,
-                  fontWeight: 600,
-                  fontSize: "clamp(0.9rem, 0.9vw, 1.12rem)",
-                  letterSpacing: smallLetterSpacing,
-                  textTransform,
-                  textDecoration: "none",
-                  transition: "all 0.3s ease",
-                  boxShadow: "0 18px 56px rgba(0,174,239,0.30)",
-                  whiteSpace: "nowrap",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.filter = "brightness(1.14)";
-                  e.currentTarget.style.transform = "translateY(-2px)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.filter = "brightness(1)";
-                  e.currentTarget.style.transform = "translateY(0)";
-                }}
-              >
-                {getLabel("Buy Now", "立即购买", "Comprar ahora", "اشتر الآن", "Acheter", "Comprar agora")}
+              <a href="/store" className="product-action product-action-primary">
+                {productLabels[language].enquire}
               </a>
             </div>
           </div>

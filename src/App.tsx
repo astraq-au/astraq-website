@@ -13,11 +13,12 @@ import ElectricTruckDetail from "./pages/ElectricTruckDetail";
 import ElectricTruck2Detail from "./pages/ElectricTruck2Detail";
 import SolarChargingStationDetail from "./pages/SolarChargingStationDetail";
 import HumanoidRobotDetail from "./pages/HumanoidRobotDetail";
-// import MassageRobotPage from "./pages/MassageRobotPage";
+import MassageRobotPage from "./pages/MassageRobotPage";
 import Navbar from "./components/Navbar";
 import About from "./pages/About";
 import Store from "./pages/Store";
 import News from "./pages/News";
+import { FONT_FAMILY } from "./lib/typography";
 
 function Router() {
   return (
@@ -46,15 +47,12 @@ function Router() {
           />
         )}
 
-        {/* AI massage robot page temporarily hidden */}
-        {/* 
-<Route
-  path="/products/massage-robot"
-  component={MassageRobotPage}
-/>
-
-<Route path="/massage-ai" component={MassageRobotPage} />
-*/}
+        {SHOW_AI_CONTENT && (
+          <Route path="/products/massage-robot" component={MassageRobotPage} />
+        )}
+        {SHOW_AI_CONTENT && (
+          <Route path="/massage-ai" component={MassageRobotPage} />
+        )}
 
         <Route path="/about" component={About} />
         <Route path="/store" component={Store} />
@@ -81,7 +79,7 @@ function App() {
                   background: "#111111",
                   border: "1px solid rgba(255,255,255,0.08)",
                   color: "#ffffff",
-                  fontFamily: "'DM Sans', sans-serif",
+                  fontFamily: FONT_FAMILY,
                 },
               }}
             />

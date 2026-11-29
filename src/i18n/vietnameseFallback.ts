@@ -118,7 +118,7 @@ const dictionary: Record<string, string> = {
   "Diesel Prime Mover": "Đầu kéo diesel",
   "Electric Prime Mover": "Đầu kéo điện",
   "Electric Light Truck": "Xe tải nhẹ điện",
-  "DM1 8×4 Mixer": "Xe trộn DM1 8×4",
+  "AT01D 8×4 Mixer": "Xe trộn AT01D 8×4",
   "DPM1 6×4 Prime Mover": "Đầu kéo DPM1 6×4",
   "EPM1 6×4 Electric Prime Mover": "Đầu kéo điện EPM1 6×4",
   "EL1 Electric City Cab": "Cabin đô thị điện EL1",
@@ -253,6 +253,8 @@ const dictionary: Record<string, string> = {
   "Calibrated for smooth launch and low-speed delivery duty cycles.":
     "Được hiệu chỉnh để khởi hành mượt và phù hợp chu kỳ giao hàng tốc độ thấp.",
   "Certified GVM": "GVM được chứng nhận",
+  "Gross Vehicle Mass": "Khối lượng toàn bộ xe",
+  "Displacement": "Dung tích động cơ",
   "City Cab": "Cabin đô thị",
   "Clean body design and ASTRAQ visual identity for commercial electric fleets.":
     "Thiết kế thân xe gọn gàng và nhận diện ASTRAQ cho đội xe điện thương mại.",

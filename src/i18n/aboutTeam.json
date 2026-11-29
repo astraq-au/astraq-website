@@ -29,26 +29,39 @@
     "name": "Kevin Mu",
     "imageKey": "Kevin",
     "profiles": {
-      "en": { "role": "Chief Strategy Officer", "bio": "30 years in marketing, specialising in business models and brand strategy." },
-      "zh": { "role": "首席战略官", "bio": "专注商业模式与品牌战略，拥有30年营销经验。" },
-      "es": { "role": "Director de estrategia", "bio": "30 años en marketing, especializado en modelos de negocio y estrategia de marca." },
-      "ar": { "role": "الرئيس التنفيذي للاستراتيجية", "bio": "خبرة 30 عامًا في التسويق، مع التركيز على نماذج الأعمال واستراتيجية العلامة التجارية." },
-      "fr": { "role": "Directeur de la stratégie", "bio": "30 ans en marketing, spécialisé en modèles économiques et stratégie de marque." },
-      "pt": { "role": "Diretor de estratégia", "bio": "30 anos em marketing, com foco em modelos de negócios e estratégia de marca." },
-      "vi": { "role": "Giám đốc chiến lược", "bio": "30 năm kinh nghiệm marketing, chuyên về mô hình kinh doanh và chiến lược thương hiệu." }
+      "en": { "role": "Chief Strategy Officer", "education": "Tsinghua University\nDepartment of Engineering Physics", "bio": "30 years in marketing, specialising in business models and brand strategy." },
+      "zh": { "role": "首席战略官", "education": "清华大学\n工程物理系", "bio": "专注商业模式与品牌战略，拥有30年营销经验。" },
+      "es": { "role": "Director de estrategia", "education": "Universidad Tsinghua\nDepartamento de Física de la Ingeniería", "bio": "30 años en marketing, especializado en modelos de negocio y estrategia de marca." },
+      "ar": { "role": "الرئيس التنفيذي للاستراتيجية", "education": "جامعة تسينغهوا\nقسم الفيزياء الهندسية", "bio": "خبرة 30 عامًا في التسويق، مع التركيز على نماذج الأعمال واستراتيجية العلامة التجارية." },
+      "fr": { "role": "Directeur de la stratégie", "education": "Université Tsinghua\nDépartement de physique de l’ingénieur", "bio": "30 ans en marketing, spécialisé en modèles économiques et stratégie de marque." },
+      "pt": { "role": "Diretor de estratégia", "education": "Universidade Tsinghua\nDepartamento de Física de Engenharia", "bio": "30 anos em marketing, com foco em modelos de negócios e estratégia de marca." },
+      "vi": { "role": "Giám đốc chiến lược", "education": "Đại học Thanh Hoa\nKhoa Vật lý Kỹ thuật", "bio": "30 năm kinh nghiệm marketing, chuyên về mô hình kinh doanh và chiến lược thương hiệu." }
     }
   },
   {
     "name": "Wei Zhang",
     "imageKey": "Wei",
     "profiles": {
-      "en": { "role": "CTO", "bio": "Doctor of Mechanical Engineering leading practical product innovation." },
-      "zh": { "role": "首席技术官", "bio": "机械工程博士，推动务实的产品创新。" },
-      "es": { "role": "CTO", "bio": "Doctor en Ingeniería Mecánica, liderando la innovación práctica de productos." },
-      "ar": { "role": "الرئيس التنفيذي للتكنولوجيا", "bio": "دكتور في الهندسة الميكانيكية يقود الابتكار العملي في المنتجات." },
-      "fr": { "role": "Directeur technique", "bio": "Docteur en génie mécanique, il pilote l’innovation produit axée sur les usages." },
-      "pt": { "role": "Diretor de tecnologia", "bio": "Doutor em engenharia mecânica, lidera a inovação de produtos com foco na aplicação prática." },
-      "vi": { "role": "Giám đốc công nghệ", "bio": "Tiến sĩ kỹ thuật cơ khí, dẫn dắt đổi mới sản phẩm theo hướng thực tiễn." }
+      "en": { "role": "CTO", "education": "Harbin Institute of Technology\nSchool of Energy Science and Engineering", "bio": "Doctor of Mechanical Engineering leading practical product innovation." },
+      "zh": { "role": "首席技术官", "education": "哈尔滨工业大学\n能源科学与工程学院", "bio": "机械工程博士，推动务实的产品创新。" },
+      "es": { "role": "CTO", "education": "Instituto de Tecnología de Harbin\nEscuela de Ciencia e Ingeniería de la Energía", "bio": "Doctor en Ingeniería Mecánica, liderando la innovación práctica de productos." },
+      "ar": { "role": "الرئيس التنفيذي للتكنولوجيا", "education": "معهد هاربين للتكنولوجيا\nكلية علوم وهندسة الطاقة", "bio": "دكتور في الهندسة الميكانيكية يقود الابتكار العملي في المنتجات." },
+      "fr": { "role": "Directeur technique", "education": "Institut de technologie de Harbin\nÉcole des sciences et de l’ingénierie de l’énergie", "bio": "Docteur en génie mécanique, il pilote l’innovation produit axée sur les usages." },
+      "pt": { "role": "Diretor de tecnologia", "education": "Instituto de Tecnologia de Harbin\nEscola de Ciência e Engenharia da Energia", "bio": "Doutor em engenharia mecânica, lidera a inovação de produtos com foco na aplicação prática." },
+      "vi": { "role": "Giám đốc công nghệ", "education": "Học viện Công nghệ Cáp Nhĩ Tân\nTrường Khoa học và Kỹ thuật Năng lượng", "bio": "Tiến sĩ kỹ thuật cơ khí, dẫn dắt đổi mới sản phẩm theo hướng thực tiễn." }
+    }
+  },
+  {
+    "name": "Flynn Sun",
+    "imageKey": "Flynn",
+    "profiles": {
+      "en": { "role": "Co-Founder & Chief Capital Officer", "education": "University of Melbourne\nMaster of Finance", "bio": "Over 10 years of experience in financial services and capital markets. Leads ASTRAQ’s capital strategy and financial services development." },
+      "zh": { "role": "联合创始人兼首席资本官", "education": "墨尔本大学\n金融硕士", "bio": "拥有逾10年金融服务与资本市场经验。负责 ASTRAQ 的资本战略与金融服务业务发展。" },
+      "es": { "role": "Cofundador y director de capital", "education": "Universidad de Melbourne\nMáster en Finanzas", "bio": "Cuenta con más de 10 años de experiencia en servicios financieros y mercados de capitales. Dirige la estrategia de capital y el desarrollo de servicios financieros de ASTRAQ." },
+      "ar": { "role": "مؤسس مشارك والرئيس التنفيذي لشؤون رأس المال", "education": "جامعة ملبورن\nماجستير في التمويل", "bio": "يتمتع بخبرة تزيد على 10 سنوات في الخدمات المالية وأسواق رأس المال. يقود استراتيجية رأس المال وتطوير الخدمات المالية في ASTRAQ." },
+      "fr": { "role": "Cofondateur et directeur du capital", "education": "Université de Melbourne\nMaster en finance", "bio": "Plus de 10 ans d’expérience dans les services financiers et les marchés de capitaux. Il pilote la stratégie de capital et le développement des services financiers d’ASTRAQ." },
+      "pt": { "role": "Cofundador e diretor de capital", "education": "Universidade de Melbourne\nMestrado em Finanças", "bio": "Possui mais de 10 anos de experiência em serviços financeiros e mercados de capitais. Lidera a estratégia de capital e o desenvolvimento dos serviços financeiros da ASTRAQ." },
+      "vi": { "role": "Đồng sáng lập kiêm Giám đốc vốn", "education": "Đại học Melbourne\nThạc sĩ Tài chính", "bio": "Có hơn 10 năm kinh nghiệm trong lĩnh vực dịch vụ tài chính và thị trường vốn. Dẫn dắt chiến lược vốn và phát triển dịch vụ tài chính của ASTRAQ." }
     }
   },
   {

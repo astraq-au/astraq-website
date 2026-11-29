@@ -1,3 +1,4 @@
+import { ProductNavigation, ProductSpecifications, ProductName, productLabels } from "../components/ProductInformation";
 /**
  * DieselTruckDetail Page
  * ASTRAQ Diesel Mixer Truck — Light Homepage Matched Style
@@ -5,15 +6,14 @@
  */
 
 import Footer from "../components/Footer";
+import { DieselHeroMedia, DieselProductPhoto } from "../components/DieselTruckMedia";
 import { useLanguage } from "../i18n/LanguageContext";
 import { translateVi } from "../i18n/vietnameseFallback";
+import { AT01D_MEDIA } from "../lib/at01dMedia";
 
-const FONT_FAMILY =
-  "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+import { FONT_FAMILY } from "../lib/typography";
 
-const MIXER_DUTY_IMAGE = "/diesel-mixer-truck.png";
-const SPEC_PDF = "/specifications/diesel-mixer-specification.pdf";
-const HERO_BG = "/diesel-hero-road.png";
+const SPEC_PDF = "/specifications/AT01D-specification.pdf";
 
 const COLORS = {
   pageBg: "#F5F7FA",
@@ -56,12 +56,12 @@ const keyHighlights = [
     arValue: "32 طن",
     frValue: "32 t",
     ptValue: "32 t",
-    label: "Certified GVM",
-    zhLabel: "认证最大总质量",
-    esLabel: "GVM certificado",
-    arLabel: "الوزن الإجمالي المعتمد",
-    frLabel: "GVM certifié",
-    ptLabel: "GVM certificado",
+    label: "Gross Vehicle Mass",
+    zhLabel: "车辆总质量",
+    esLabel: "Masa bruta del vehículo",
+    arLabel: "الوزن الإجمالي للمركبة",
+    frLabel: "Masse totale du véhicule",
+    ptLabel: "Massa bruta do veículo",
   },
   {
     value: "265 KW",
@@ -105,14 +105,40 @@ const quickSpecs = [
     arValue: "كابينة وشاسيه شاحنة خلط الخرسانة",
   },
   {
+    label: "Kerb Weight",
+    zhLabel: "整备质量",
+    esLabel: "Masa en vacío",
+    arLabel: "الوزن الفارغ",
+    frLabel: "Poids à vide",
+    ptLabel: "Peso em ordem de marcha",
+    viLabel: "Khối lượng không tải",
+    value: "8,790 kg",
+    zhValue: "8,790 kg",
+    esValue: "8,790 kg",
+    arValue: "8,790 كجم",
+    frValue: "8,790 kg",
+    ptValue: "8,790 kg",
+    viValue: "8,790 kg",
+  },
+  {
     label: "Engine",
     zhLabel: "发动机",
     esLabel: "Motor",
     arLabel: "المحرك",
-    value: "Cummins X11EVIE360",
-    zhValue: "康明斯 X11EVIE360",
-    esValue: "Cummins X11EVIE360",
-    arValue: "كمنز X11EVIE360",
+    value: "Cummins L9EVIE360",
+    zhValue: "康明斯 L9EVIE360",
+    esValue: "Cummins L9EVIE360",
+    arValue: "كمنز L9EVIE360",
+  },
+  {
+    label: "Displacement",
+    zhLabel: "发动机排量",
+    esLabel: "Cilindrada",
+    arLabel: "سعة المحرك",
+    value: "8.9 L",
+    zhValue: "8.9 升",
+    esValue: "8.9 L",
+    arValue: "8.9 لتر",
   },
   {
     label: "Power",
@@ -129,20 +155,20 @@ const quickSpecs = [
     zhLabel: "最大扭矩",
     esLabel: "Par máximo",
     arLabel: "العزم",
-    value: "1800 N·m @ 1000–1400 rpm",
-    zhValue: "1800 N·m @ 1000–1400 rpm",
-    esValue: "1800 N·m @ 1000–1400 rpm",
-    arValue: "1800 نيوتن·متر @ 1000–1400 دورة/دقيقة",
+    value: "1700 N·m @ 1100–1500 rpm",
+    zhValue: "1700 N·m @ 1100–1500 rpm",
+    esValue: "1700 N·m @ 1100–1500 rpm",
+    arValue: "1700 نيوتن·متر @ 1100–1500 دورة/دقيقة",
   },
   {
     label: "Gearbox",
     zhLabel: "变速箱",
     esLabel: "Caja de cambios",
     arLabel: "علبة التروس",
-    value: "AMT 12-speed",
-    zhValue: "12挡 AMT 自动变速箱",
-    esValue: "AMT de 12 marchas",
-    arValue: "AMT بـ 12 سرعة",
+    value: "FAST F12JZ20A · 12-speed AMT",
+    zhValue: "法士特 F12JZ20A · 12挡 AMT",
+    esValue: "FAST F12JZ20A · AMT de 12 marchas",
+    arValue: "FAST F12JZ20A · AMT بـ 12 سرعة",
   },
   {
     label: "Wheelbase",
@@ -159,29 +185,39 @@ const quickSpecs = [
     zhLabel: "整车尺寸",
     esLabel: "Dimensiones",
     arLabel: "الأبعاد",
-    value: "8615 × 2518 × 3120 mm",
-    zhValue: "8615 × 2518 × 3120 mm",
-    esValue: "8615 × 2518 × 3120 mm",
-    arValue: "8615 × 2518 × 3120 مم",
+    value: "8615 × 2500 × 3200 mm",
+    zhValue: "8615 × 2500 × 3200 mm",
+    esValue: "8615 × 2500 × 3200 mm",
+    arValue: "8615 × 2500 × 3200 مم",
   },
   {
     label: "Cabin",
     zhLabel: "驾驶室",
     esLabel: "Cabina",
     arLabel: "الكابينة",
-    value: "Short sleeper cab",
-    zhValue: "短卧铺驾驶室",
-    esValue: "Cabina dormitorio corta",
-    arValue: "كابينة قصيرة مزودة بسرير",
+    value: "Right-hand drive · Flat roof · 1 bed",
+    zhValue: "右舵 · 平顶 · 单卧铺",
+    esValue: "Volante a la derecha · Techo plano · 1 litera",
+    arValue: "مقود يمين · سقف مسطح · سرير واحد",
+  },
+  {
+    label: "Fuel Tank",
+    zhLabel: "燃油箱容积",
+    esLabel: "Depósito de combustible",
+    arLabel: "خزان الوقود",
+    value: "250 L",
+    zhValue: "250 升",
+    esValue: "250 L",
+    arValue: "250 لتر",
   },
 ];
 
 const safetyFeatures = [
   {
-    value: "EBS + ESC",
-    zhValue: "EBS 电子制动 + ESC 车身稳定",
-    esValue: "EBS + ESC",
-    arValue: "EBS + ESC",
+    value: "ABS + ESC",
+    zhValue: "ABS 防抱死制动 + ESC 车身稳定",
+    esValue: "ABS + ESC",
+    arValue: "ABS + ESC",
   },
   {
     value: "AEBS",
@@ -196,22 +232,10 @@ const safetyFeatures = [
     arValue: "LDWS",
   },
   {
-    value: "FCWS",
-    zhValue: "FCWS 前碰撞预警",
-    esValue: "FCWS",
-    arValue: "FCWS",
-  },
-  {
-    value: "Reverse Camera",
-    zhValue: "倒车影像",
-    esValue: "Cámara de reversa",
-    arValue: "كاميرا خلفية",
-  },
-  {
-    value: "Blind Spot Monitoring",
-    zhValue: "盲区监测",
-    esValue: "Monitoreo de punto ciego",
-    arValue: "مراقبة النقاط العمياء",
+    value: "FCW",
+    zhValue: "FCW 前碰撞预警",
+    esValue: "FCW",
+    arValue: "FCW",
   },
 ];
 
@@ -245,16 +269,14 @@ export default function DieselTruckDetail() {
   };
 
   const textTransform =
-    isZh || isAr ? ("none" as const) : ("uppercase" as const);
+    "none" as const;
 
   const buttonLetterSpacing = isZh || isAr ? "0.04em" : isEs ? "0.035em" : "0.06em";
-
-  const titleLetterSpacing = isZh || isAr ? "-0.035em" : "-0.055em";
 
   return (
     <main
       dir={isRtl ? "rtl" : "ltr"}
-      className="min-h-screen"
+      className="diesel-detail-page min-h-screen"
       style={{
         background: COLORS.pageBg,
         color: COLORS.textMain,
@@ -262,103 +284,47 @@ export default function DieselTruckDetail() {
       }}
     >
       {/* Hero Banner */}
-      <section
-        className="relative overflow-hidden flex items-center"
+      <section id="overview"
+        dir={isRtl ? "rtl" : "ltr"}
+        className="diesel-truck-hero relative overflow-hidden flex items-center"
         style={{
-          minHeight: "clamp(520px, 52vw, 940px)",
-          paddingTop: "clamp(6rem, 8vw, 11rem)",
-          paddingBottom: "clamp(5rem, 7vw, 10rem)",
           background: COLORS.sectionBg,
         }}
       >
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: `url(${HERO_BG})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center 58%",
-            backgroundRepeat: "no-repeat",
-            transform: "scale(1.04)",
-          }}
-        />
+        <DieselHeroMedia src={AT01D_MEDIA.heroScene} alt={AT01D_MEDIA.alt} width={1900} height={828} />
 
-        <div
-          className="absolute inset-0"
-          style={{
-            background: isRtl
-              ? "linear-gradient(270deg, rgba(245,247,250,0.78) 0%, rgba(245,247,250,0.42) 46%, rgba(245,247,250,0.58) 100%)"
-              : "linear-gradient(90deg, rgba(245,247,250,0.78) 0%, rgba(245,247,250,0.42) 46%, rgba(245,247,250,0.58) 100%)",
-          }}
-        />
-
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(to bottom, rgba(245,247,250,0.02) 0%, rgba(245,247,250,0.08) 58%, rgba(245,247,250,0.92) 100%)",
-          }}
-        />
-
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "linear-gradient(to bottom, rgba(6,16,29,0.52) 0%, rgba(6,16,29,0.28) 12%, rgba(6,16,29,0.00) 28%)",
-          }}
-        />
-
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse at 72% 42%, rgba(22,119,168,0.16) 0%, rgba(22,119,168,0.06) 30%, transparent 60%)",
-          }}
-        />
-
-        <div className="relative z-10 w-full max-w-[96vw] 2xl:max-w-[1900px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 2xl:px-28">
+        <div className="diesel-hero-copy relative z-10 w-full max-w-[96vw] 2xl:max-w-[1900px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 2xl:px-28">
           <h1
+            className="diesel-hero-title"
             style={{
               fontFamily: FONT_FAMILY,
-              fontWeight: 600,
-              fontSize:
-                isZh || isAr
-                  ? "clamp(3rem, 6vw, 9rem)"
-                  : isEs
-                  ? "clamp(3.2rem, 6.2vw, 9rem)"
-                  : "clamp(3.8rem, 7.2vw, 10.5rem)",
-              lineHeight: 1,
-              letterSpacing: titleLetterSpacing,
+              fontWeight: 700,
+              lineHeight: "var(--leading-heading)",
+              letterSpacing: 0,
               textTransform,
               color: COLORS.textMain,
-              maxWidth:
-                isZh || isAr
-                  ? "clamp(820px, 62vw, 1380px)"
-                  : "clamp(780px, 58vw, 1280px)",
               marginTop: "clamp(0.5rem, 1vw, 1rem)",
               marginBottom: "clamp(1.3rem, 2vw, 2.6rem)",
               textShadow: "0 12px 32px rgba(255,255,255,0.45)",
             }}
           >
-            {getLabel(
-              "DM1 8×4 Mixer",
-              "DM1 8×4 柴油搅拌车",
-              "DM1 hormigonera 8×4",
-              "DM1 شاحنة خلط 8×4",
-              "DM1 malaxeur 8×4",
-              "DM1 betoneira 8×4"
-            )}
+            {<ProductName text={getLabel(
+              "AT01D 8×4 Mixer",
+              "AT01D 8×4 柴油搅拌车",
+              "AT01D hormigonera 8×4",
+              "AT01D شاحنة خلط 8×4",
+              "AT01D malaxeur 8×4",
+              "AT01D betoneira 8×4"
+            )} />}
           </h1>
 
           <p
+            className="diesel-hero-subtitle"
             style={{
               fontFamily: FONT_FAMILY,
               fontWeight: 600,
-              fontSize:
-                isZh || isAr
-                  ? "clamp(2rem, 3.8vw, 5.6rem)"
-                  : "clamp(2.2rem, 4.2vw, 6.2rem)",
-              lineHeight: 1,
-              letterSpacing: isZh || isAr ? "-0.015em" : "-0.02em",
+              lineHeight: "var(--leading-body)",
+              letterSpacing: 0,
               textTransform,
               color: COLORS.textMain,
               marginBottom: "clamp(2rem, 3vw, 3.8rem)",
@@ -368,46 +334,12 @@ export default function DieselTruckDetail() {
           </p>
 
           <div
-            className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5"
+            className="diesel-hero-actions flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5"
             style={{
               marginTop: "clamp(1rem, 1.6vw, 2rem)",
             }}
           >
-            <a
-              href={SPEC_PDF}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center justify-center"
-              style={{
-                width: isEs ? "clamp(230px, 15vw, 320px)" : "clamp(210px, 13vw, 290px)",
-                height: "clamp(56px, 3.6vw, 76px)",
-                border: `1px solid ${COLORS.accentBorder}`,
-                color: COLORS.textMain,
-                background: "rgba(255,255,255,0.72)",
-                fontFamily: FONT_FAMILY,
-                fontWeight: 600,
-                fontSize: isEs
-                  ? "clamp(0.82rem, 0.82vw, 1rem)"
-                  : "clamp(0.9rem, 0.9vw, 1.12rem)",
-                letterSpacing: buttonLetterSpacing,
-                textTransform,
-                textDecoration: "none",
-                transition: "all 0.3s ease",
-                boxShadow: "0 18px 48px rgba(15,23,42,0.10)",
-                backdropFilter: "blur(10px)",
-                whiteSpace: "nowrap",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = COLORS.accent;
-                e.currentTarget.style.background = COLORS.accentSoft;
-                e.currentTarget.style.transform = "translateY(-2px)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = COLORS.accentBorder;
-                e.currentTarget.style.background = "rgba(255,255,255,0.72)";
-                e.currentTarget.style.transform = "translateY(0)";
-              }}
-            >
+            <a href={SPEC_PDF} target="_blank" rel="noreferrer" className="product-action">
               {getLabel(
                 "View Specification",
                 "查看参数",
@@ -418,41 +350,14 @@ export default function DieselTruckDetail() {
               )}
             </a>
 
-            <a
-              href="/store"
-              className="inline-flex items-center justify-center"
-              style={{
-                width: "clamp(190px, 12vw, 260px)",
-                height: "clamp(56px, 3.6vw, 76px)",
-                border: `1px solid ${COLORS.accent}`,
-                color: "#FFFFFF",
-                background: COLORS.accent,
-                fontFamily: FONT_FAMILY,
-                fontWeight: 600,
-                fontSize: "clamp(0.9rem, 0.9vw, 1.12rem)",
-                letterSpacing: buttonLetterSpacing,
-                textTransform,
-                textDecoration: "none",
-                transition: "all 0.3s ease",
-                boxShadow: "0 18px 48px rgba(22,119,168,0.24)",
-                whiteSpace: "nowrap",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = "#0F5F86";
-                e.currentTarget.style.borderColor = "#0F5F86";
-                e.currentTarget.style.transform = "translateY(-2px)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = COLORS.accent;
-                e.currentTarget.style.borderColor = COLORS.accent;
-                e.currentTarget.style.transform = "translateY(0)";
-              }}
-            >
-              {getLabel("Buy Now", "立即购买", "Comprar ahora", "اشتر الآن", "Acheter", "Comprar agora")}
+            <a href="/store" className="product-action product-action-primary">
+              {productLabels[language].enquire}
             </a>
           </div>
         </div>
       </section>
+
+      <ProductNavigation model="AT01D" pdf={SPEC_PDF} />
 
       {/* Key Highlights */}
       <section
@@ -464,7 +369,7 @@ export default function DieselTruckDetail() {
         }}
       >
         <div className="w-full max-w-[96vw] 2xl:max-w-[1900px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 2xl:px-28">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-0">
+          <div className="at01d-highlights diesel-highlights grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-0">
             {keyHighlights.map((item, index) => (
               <div
                 key={item.label}
@@ -488,16 +393,15 @@ export default function DieselTruckDetail() {
                 }}
               >
                 <div
+                  className="at01d-highlight-value diesel-highlight-value"
                   style={{
                     fontFamily: FONT_FAMILY,
                     fontWeight: 600,
                     fontSize:
-                      isZh || isAr
-                        ? "clamp(2.3rem, 3.4vw, 5rem)"
-                        : "clamp(2.6rem, 4vw, 5.8rem)",
+                      "var(--text-metric)",
                     lineHeight: 1,
                     color: COLORS.textMain,
-                    letterSpacing: isZh || isAr ? "-0.025em" : "-0.045em",
+                    letterSpacing: 0,
                     whiteSpace: "nowrap",
                   }}
                 >
@@ -512,13 +416,12 @@ export default function DieselTruckDetail() {
                 </div>
 
                 <div
+                  className="at01d-highlight-label diesel-highlight-label"
                   style={{
                     fontFamily: FONT_FAMILY,
                     fontWeight: 600,
-                    fontSize: isEs
-                      ? "clamp(0.72rem, 0.72vw, 0.92rem)"
-                      : "clamp(0.9rem, 0.9vw, 1.18rem)",
-                    letterSpacing: isZh || isAr ? "0.04em" : isEs ? "0.035em" : "0.08em",
+                    fontSize: "var(--text-caption)",
+                    letterSpacing: 0,
                     textTransform,
                     color: COLORS.accent,
                     marginTop: "0.75rem",
@@ -571,10 +474,8 @@ export default function DieselTruckDetail() {
                   style={{
                     fontFamily: FONT_FAMILY,
                     fontWeight: 600,
-                    fontSize: isEs
-                      ? "clamp(0.78rem, 0.78vw, 1rem)"
-                      : "clamp(1rem, 1.05vw, 1.35rem)",
-                    letterSpacing: buttonLetterSpacing,
+                    fontSize: "var(--text-caption)",
+                    letterSpacing: 0,
                     textTransform,
                     color: COLORS.accent,
                     lineHeight: 1.25,
@@ -596,13 +497,9 @@ export default function DieselTruckDetail() {
                   fontFamily: FONT_FAMILY,
                   fontWeight: 600,
                   fontSize:
-                    isZh || isAr
-                      ? "clamp(2.8rem, 4.4vw, 6.2rem)"
-                      : isEs
-                      ? "clamp(2.4rem, 3.6vw, 5.2rem)"
-                      : "clamp(2.9rem, 4.8vw, 7rem)",
-                  lineHeight: 1.04,
-                  letterSpacing: isZh || isAr ? "-0.035em" : "-0.045em",
+                    "var(--text-section)",
+                  lineHeight: "var(--leading-heading)",
+                  letterSpacing: 0,
                   textTransform,
                   color: COLORS.textMain,
                   marginBottom: "clamp(2.2rem, 3.2vw, 4rem)",
@@ -623,166 +520,29 @@ export default function DieselTruckDetail() {
                 </span>
               </h2>
 
-              <div
-                className="relative overflow-hidden"
-                style={{
-                  border: `1px solid ${COLORS.border}`,
-                  background: COLORS.cardBg,
-                  height: "clamp(460px, 38vw, 760px)",
-                  boxShadow: "0 28px 80px rgba(15,23,42,0.12)",
-                }}
-              >
-                <img
-                  src={MIXER_DUTY_IMAGE}
-                  alt="ASTRAQ diesel mixer truck"
-                  className="w-full h-full transition-transform duration-700 hover:scale-105"
-                  style={{
-                    display: "block",
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                  }}
-                />
-
-                <div
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background:
-                      "linear-gradient(to bottom, transparent 58%, rgba(245,247,250,0.48) 100%)",
-                  }}
-                />
-
-                <div
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background:
-                      "radial-gradient(ellipse at 65% 35%, rgba(22,119,168,0.10) 0%, transparent 42%)",
-                  }}
-                />
-              </div>
+              <DieselProductPhoto src={AT01D_MEDIA.chassisScene} alt={AT01D_MEDIA.alt} width={1448} height={1086} />
             </div>
 
-            <div
-              style={{
-                border: `1px solid ${COLORS.border}`,
-                background:
-                  "linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.78) 100%)",
-                padding: isEs
-                  ? "clamp(1.5rem, 2.2vw, 3rem)"
-                  : "clamp(2.2rem, 3.4vw, 4.6rem)",
-                height: "100%",
-                minHeight: "clamp(580px, 38vw, 820px)",
-                display: "flex",
-                flexDirection: "column",
-                boxShadow: "0 28px 80px rgba(15,23,42,0.10)",
-                backdropFilter: "blur(10px)",
-                minWidth: 0,
-              }}
-            >
-              <div
-                className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 2xl:gap-x-12"
-                style={{
-                  flex: 1,
-                  alignContent: "space-between",
-                  rowGap: isEs
-                    ? "clamp(1.3rem, 1.8vw, 2.4rem)"
-                    : "clamp(2rem, 2.5vw, 3.4rem)",
-                  minWidth: 0,
-                }}
-              >
-                {quickSpecs.map((spec) => (
-                  <div
-                    key={spec.label}
-                    style={{
-                      borderBottom: `1px solid ${COLORS.borderSoft}`,
-                      paddingBottom: "clamp(1.1rem, 1.3vw, 1.7rem)",
-                      minHeight: isEs
-                        ? "clamp(104px, 6vw, 148px)"
-                        : "clamp(94px, 5.4vw, 132px)",
-                      minWidth: 0,
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontFamily: FONT_FAMILY,
-                        fontWeight: 600,
-                        fontSize: isEs
-                          ? "clamp(0.72rem, 0.72vw, 0.95rem)"
-                          : "clamp(0.95rem, 0.95vw, 1.22rem)",
-                        letterSpacing: isZh || isAr ? "0.04em" : isEs ? "0.025em" : "0.06em",
-                        textTransform,
-                        color: COLORS.accent,
-                        marginBottom: "clamp(0.5rem, 0.65vw, 0.9rem)",
-                        lineHeight: 1.25,
-                        wordBreak: "normal",
-                        overflowWrap: "break-word",
-                      }}
-                    >
-                      {getLabel(
+            <div className="product-specification-panel">
+              <ProductSpecifications rows={quickSpecs.map(spec => ({label: getLabel(
                         spec.label,
                         spec.zhLabel,
                         spec.esLabel,
-                        spec.arLabel
-                      )}
-                    </div>
-
-                    <div
-                      style={{
-                        fontFamily: FONT_FAMILY,
-                        fontWeight: 400,
-                        fontSize: isEs
-                          ? "clamp(1rem, 1vw, 1.28rem)"
-                          : "clamp(1.25rem, 1.22vw, 1.65rem)",
-                        lineHeight: 1.4,
-                        color: COLORS.textMain,
-                        overflowWrap: "break-word",
-                      }}
-                    >
-                      {getLabel(
+                        spec.arLabel,
+                        spec.frLabel,
+                        spec.ptLabel,
+                        spec.viLabel
+                      ), value: getLabel(
                         spec.value,
                         spec.zhValue,
                         spec.esValue,
-                        spec.arValue
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
+                        spec.arValue,
+                        spec.frValue,
+                        spec.ptValue,
+                        spec.viValue
+                      )}))} />
 
-              <a
-                href={SPEC_PDF}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center justify-center mt-12"
-                style={{
-                  width: isEs ? "clamp(240px, 16vw, 330px)" : "clamp(230px, 14vw, 310px)",
-                  height: "clamp(60px, 3.9vw, 78px)",
-                  border: `1px solid ${COLORS.accentBorder}`,
-                  color: COLORS.textMain,
-                  background: "rgba(255,255,255,0.88)",
-                  fontFamily: FONT_FAMILY,
-                  fontWeight: 600,
-                  fontSize: isEs
-                    ? "clamp(0.78rem, 0.78vw, 0.98rem)"
-                    : "clamp(0.9rem, 0.9vw, 1.12rem)",
-                  letterSpacing: buttonLetterSpacing,
-                  textTransform,
-                  textDecoration: "none",
-                  transition: "all 0.3s ease",
-                  boxShadow: "0 14px 36px rgba(15,23,42,0.08)",
-                  whiteSpace: "nowrap",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = COLORS.accent;
-                  e.currentTarget.style.background = COLORS.accentSoft;
-                  e.currentTarget.style.transform = "translateY(-2px)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = COLORS.accentBorder;
-                  e.currentTarget.style.background = "rgba(255,255,255,0.88)";
-                  e.currentTarget.style.transform = "translateY(0)";
-                }}
-              >
+              <a href={SPEC_PDF} target="_blank" rel="noreferrer" className="product-action">
                 {getLabel(
                   "View Specification",
                   "查看参数",
@@ -827,10 +587,8 @@ export default function DieselTruckDetail() {
                   style={{
                     fontFamily: FONT_FAMILY,
                     fontWeight: 600,
-                    fontSize: isEs
-                      ? "clamp(0.82rem, 0.82vw, 1.05rem)"
-                      : "clamp(1rem, 1.05vw, 1.35rem)",
-                    letterSpacing: buttonLetterSpacing,
+                    fontSize: "var(--text-caption)",
+                    letterSpacing: 0,
                     textTransform,
                     color: COLORS.accent,
                     lineHeight: 1.25,
@@ -852,13 +610,9 @@ export default function DieselTruckDetail() {
                   fontFamily: FONT_FAMILY,
                   fontWeight: 600,
                   fontSize:
-                    isZh || isAr
-                      ? "clamp(2.6rem, 3.8vw, 5.4rem)"
-                      : isEs
-                      ? "clamp(2.4rem, 3.4vw, 5rem)"
-                      : "clamp(2.7rem, 4vw, 5.9rem)",
-                  lineHeight: 1.04,
-                  letterSpacing: isZh || isAr ? "-0.035em" : "-0.045em",
+                    "var(--text-section)",
+                  lineHeight: "var(--leading-heading)",
+                  letterSpacing: 0,
                   textTransform,
                   color: COLORS.textMain,
                   maxWidth: "none",
@@ -899,11 +653,9 @@ export default function DieselTruckDetail() {
                     style={{
                       fontFamily: FONT_FAMILY,
                       fontWeight: 600,
-                      fontSize: isEs
-                        ? "clamp(1rem, 1vw, 1.35rem)"
-                        : "clamp(1.15rem, 1.22vw, 1.65rem)",
+                      fontSize: "var(--text-label)",
                       lineHeight: 1.35,
-                      letterSpacing: isZh || isAr ? "0.02em" : isEs ? "0.01em" : "0.04em",
+                      letterSpacing: 0,
                       color: COLORS.textMain,
                       overflowWrap: "break-word",
                       wordBreak: "normal",
@@ -923,6 +675,16 @@ export default function DieselTruckDetail() {
         </div>
       </section>
 
+      <style>{`
+        @media (max-width: 480px) {
+          .at01d-highlights { column-gap: 16px; }
+          .at01d-highlight-value { font-size: 28px !important; line-height: 1.2 !important; white-space: normal !important; letter-spacing: 0; }
+          .at01d-highlight-label { font-size: 14px !important; letter-spacing: 0; }
+        }
+        @media (max-width: 360px) {
+          .at01d-highlight-value { font-size: 26px !important; }
+        }
+      `}</style>
       <Footer />
     </main>
   );

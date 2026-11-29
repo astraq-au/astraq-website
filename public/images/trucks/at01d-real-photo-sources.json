@@ -1,0 +1,26 @@
+{
+  "method": "Frames extracted from original camera footage with FFmpeg. No AI generation, vehicle changes, background replacement or color filters.",
+  "vehicleState": "AT01D 8x4 chassis before mixer-body installation",
+  "cutoutMethod": "Adobe Photoshop subject selection and background removal, followed by subject-aware cropping. Original photographed vehicle retained; no vehicle generation or background synthesis.",
+  "cutouts": [
+    { "file": "at01d-side-profile.png", "source": "news/video/jonhy/航拍/DJI_20261115144912_0395_D.MP4", "timestampSeconds": 4.4, "branding": "Existing ASTRAQ logo composited onto the photographed cab door; background removed with Adobe Photoshop; no vehicle generation.", "width": 2919, "height": 1642 },
+    { "file": "at01d-front-cutout.png", "original": "at01d-front-real.jpg", "width": 1833, "height": 1031 },
+    { "file": "at01d-chassis-cutout.png", "original": "at01d-chassis-real.jpg", "width": 1490, "height": 838 }
+  ],
+  "photos": [
+    {
+      "file": "at01d-front-real.jpg",
+      "source": "news/video/jonhy/航拍/DJI_20261115143952_0383_D.MP4",
+      "timestampSeconds": 11.395,
+      "width": 2400,
+      "height": 1350
+    },
+    {
+      "file": "at01d-chassis-real.jpg",
+      "source": "news/video/jonhy/航拍/DJI_20261115143651_0380_D.MP4",
+      "timestampSeconds": 8.31,
+      "width": 1920,
+      "height": 1080
+    }
+  ]
+}

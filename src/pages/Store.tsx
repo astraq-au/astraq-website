@@ -1,19 +1,51 @@
 /**
  * ASTRAQ Store Page
- * Design: Dark industrial style — warm dark background, white text, gold accent
+ * Design: Light grey-blue contact page with a responsive enquiry form
  * Content: Store enquiry form only
  * English / Chinese / Spanish / Arabic / French / Portuguese supported
  */
 
+import { useRef, useState, type FormEvent } from "react";
+import { ExternalLink, LoaderCircle, Mail, MapPin, Send } from "lucide-react";
 import Footer from "../components/Footer";
 import { SHOW_AI_CONTENT } from "../siteConfig";
 import { useLanguage } from "../i18n/LanguageContext";
 import { translateVi } from "../i18n/vietnameseFallback";
-
-const ACCENT_COLOR = "#C9A46A";
+import { EnquirySubmissionError, sendStoreEnquiry, STORE_ENQUIRY_EMAIL } from "../lib/storeEnquiry";
+import "./Store.css";
 
 export default function Store() {
   const { language } = useLanguage();
+  const [submissionStatus, setSubmissionStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [validationError, setValidationError] = useState(false);
+  const inFlight = useRef(false);
+  const isSubmitting = submissionStatus === "sending";
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (inFlight.current) return;
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+    const formData = new FormData(form);
+    inFlight.current = true;
+    setValidationError(false);
+    setSubmissionStatus("sending");
+
+    try {
+      await sendStoreEnquiry({
+        formData,
+        language,
+        pageUrl: `${window.location.origin}${window.location.pathname}`,
+      });
+      form.reset();
+      setSubmissionStatus("success");
+    } catch (error) {
+      setValidationError(error instanceof EnquirySubmissionError && error.code === "validation");
+      setSubmissionStatus("error");
+    } finally {
+      inFlight.current = false;
+    }
+  };
 
   const isZh = language === "zh";
   const isEs = language === "es";
@@ -41,92 +73,16 @@ export default function Store() {
     return en;
   };
 
-  const textTransform =
-    isZh || isAr ? ("none" as const) : ("uppercase" as const);
-
-  const titleLetterSpacing = isZh || isAr ? "-0.04em" : isEs ? "0.02em" : "0.05em";
-  const smallLetterSpacing = isZh || isAr ? "0.04em" : isEs ? "0.025em" : "0.03em";
-  const buttonLetterSpacing = isZh || isAr ? "0.04em" : isEs ? "0.04em" : "0.08em";
-
-  const inputStyle: React.CSSProperties = {
-    height: "58px",
-    padding: isRtl ? "0 1.1rem 0 1.1rem" : "0 1.1rem",
-    background: "rgba(255,255,255,0.08)",
-    border: "1px solid rgba(255,255,255,0.22)",
-    color: "#FFFFFF",
-    fontFamily:
-      "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-    fontSize: isEs ? "1.05rem" : "1.18rem",
-    direction: isRtl ? "rtl" : "ltr",
-    textAlign: isRtl ? "right" : "left",
-  };
-
-  const labelStyle: React.CSSProperties = {
-    fontFamily:
-      "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-    fontWeight: 700,
-    fontSize: isEs ? "1.05rem" : "1.15rem",
-    color: "rgba(255,255,255,0.86)",
-    letterSpacing: isZh || isAr ? "0.02em" : "0",
-  };
-
   return (
     <main
       dir={isRtl ? "rtl" : "ltr"}
-      className="min-h-screen text-white"
-      style={{
-        background: "#3F3432",
-      }}
+      className="store-page min-h-screen"
     >
-      <section
-        className="relative flex items-center justify-center overflow-hidden"
-        style={{
-          minHeight: "100vh",
-          paddingTop: "clamp(8rem, 10vw, 12rem)",
-          paddingBottom: "clamp(5rem, 8vw, 9rem)",
-          background:
-            "linear-gradient(180deg, #2E2726 0%, #3F3432 55%, #342B29 100%)",
-        }}
-      >
-        {/* Background glow */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(ellipse at 50% 42%, rgba(201,164,106,0.12) 0%, transparent 55%)",
-          }}
-        />
-
-        {/* Subtle dark overlay */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(0,0,0,0.30) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.35) 100%)",
-          }}
-        />
-
-        <div className="relative z-10 w-full max-w-[1760px] mx-auto px-6 sm:px-10 lg:px-16 xl:px-20 2xl:px-24">
-          {/* Page title */}
-          <div className="text-center mb-12">
-            <h1
-              style={{
-                fontFamily:
-                  "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                fontWeight: 700,
-                fontSize:
-                  isZh || isAr
-                    ? "clamp(3rem, 5vw, 6.4rem)"
-                    : isEs
-                    ? "clamp(2.8rem, 4.8vw, 6.2rem)"
-                    : "clamp(3rem, 5.2vw, 6.8rem)",
-                lineHeight: 0.98,
-                letterSpacing: titleLetterSpacing,
-                textTransform,
-                color: "#FFFFFF",
-                marginBottom: "1.2rem",
-              }}
-            >
+      <section className="store-contact-section">
+        <div className="store-contact-layout">
+          <aside className="store-contact-info">
+            <p className="store-company">ASTRAQ</p>
+            <h1>
               {getLabel(
                 "Contact Us",
                 "联系我们",
@@ -137,22 +93,7 @@ export default function Store() {
               )}
             </h1>
 
-            <p
-              style={{
-                fontFamily:
-                  "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                fontWeight: 500,
-                fontSize: isEs
-                  ? "clamp(0.98rem, 1.05vw, 1.25rem)"
-                  : "clamp(1.05rem, 1.15vw, 1.45rem)",
-                lineHeight: 1.6,
-                letterSpacing: smallLetterSpacing,
-                color: "rgba(255,255,255,0.68)",
-                maxWidth: "900px",
-                marginLeft: "auto",
-                marginRight: "auto",
-              }}
-            >
+            <p className="store-contact-description">
               {getLabel(
                 "Tell us what you are interested in, and our team will get back to you shortly.",
                 "请告诉我们您关注的产品或合作需求，我们的团队会尽快与您联系。",
@@ -162,34 +103,14 @@ export default function Store() {
                 "Conte-nos no que você tem interesse, e nossa equipe entrará em contato em breve."
               )}
             </p>
-          </div>
+            <a className="store-email" href={`mailto:${STORE_ENQUIRY_EMAIL}`}>
+              <Mail size={21} aria-hidden="true" className="shrink-0" />
+              <span>{STORE_ENQUIRY_EMAIL}</span>
+            </a>
+          </aside>
 
-          {/* Form card */}
-          <div className="mx-auto w-full max-w-[720px]">
-            <div
-              className="rounded-2xl"
-              style={{
-                background: "rgba(20, 18, 17, 0.72)",
-                border: "1px solid rgba(255,255,255,0.10)",
-                boxShadow: "0 24px 80px rgba(0,0,0,0.32)",
-                padding: "clamp(2rem, 3vw, 3.4rem)",
-                backdropFilter: "blur(14px)",
-              }}
-            >
-              <h2
-                style={{
-                  fontFamily:
-                    "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  fontWeight: 700,
-                  fontSize: isEs
-                    ? "clamp(1.6rem, 2vw, 2.45rem)"
-                    : "clamp(1.9rem, 2.2vw, 2.8rem)",
-                  lineHeight: 1.1,
-                  letterSpacing: isZh || isAr ? "-0.02em" : "0.03em",
-                  color: "#FFFFFF",
-                  marginBottom: "0.65rem",
-                }}
-              >
+          <div className="store-form-panel">
+              <h2>
                 {getLabel(
                   "Send us a Message",
                   "提交咨询信息",
@@ -200,19 +121,7 @@ export default function Store() {
                 )}
               </h2>
 
-              <p
-                style={{
-                  fontFamily:
-                    "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                  fontWeight: 500,
-                  fontSize: isEs
-                    ? "clamp(0.94rem, 0.96vw, 1.08rem)"
-                    : "clamp(1rem, 1vw, 1.15rem)",
-                  lineHeight: 1.55,
-                  color: "rgba(255,255,255,0.58)",
-                  marginBottom: "2rem",
-                }}
-              >
+              <p className="store-form-description">
                 {getLabel(
                   "Please leave your details below. We will contact you with product availability and purchase information.",
                   "请在下方留下您的联系信息。我们会根据您的产品兴趣提供后续沟通和采购信息。",
@@ -223,10 +132,22 @@ export default function Store() {
                 )}
               </p>
 
-              <form className="space-y-7">
+              <form
+                action={`https://formsubmit.co/${STORE_ENQUIRY_EMAIL}`}
+                method="POST"
+                onSubmit={handleSubmit}
+                aria-busy={isSubmitting}
+                onChange={() => {
+                  if (!inFlight.current) setSubmissionStatus("idle");
+                }}
+              >
+                <fieldset disabled={isSubmitting} className="store-fieldset">
+                <div hidden aria-hidden="true">
+                  <input type="text" name="_honey" tabIndex={-1} autoComplete="off" />
+                </div>
                 {/* Name */}
-                <div>
-                  <label htmlFor="name" className="block mb-3" style={labelStyle}>
+                <div className="store-field">
+                  <label htmlFor="name" className="store-field-label">
                     {getLabel("Name *", "姓名 *", "Nombre *", "الاسم *", "Nom *", "Nome *")}
                   </label>
 
@@ -234,6 +155,8 @@ export default function Store() {
                     id="name"
                     name="name"
                     type="text"
+                    autoComplete="name"
+                    maxLength={120}
                     placeholder={getLabel(
                       "Your full name",
                       "请输入您的姓名",
@@ -243,17 +166,15 @@ export default function Store() {
                       "Seu nome completo"
                     )}
                     required
-                    className="w-full rounded-md outline-none transition-all placeholder:text-white/36"
-                    style={inputStyle}
+                    className="store-control"
                   />
                 </div>
 
                 {/* Email */}
-                <div>
+                <div className="store-field">
                   <label
                     htmlFor="email"
-                    className="block mb-3"
-                    style={labelStyle}
+                    className="store-field-label"
                   >
                     {getLabel("Email *", "邮箱 *", "Correo electrónico *", "البريد الإلكتروني *", "E-mail *", "E-mail *")}
                   </label>
@@ -262,6 +183,8 @@ export default function Store() {
                     id="email"
                     name="email"
                     type="email"
+                    autoComplete="email"
+                    maxLength={254}
                     placeholder={getLabel(
                       "your.email@company.com",
                       "your.email@company.com",
@@ -271,17 +194,15 @@ export default function Store() {
                       "seu.email@empresa.com"
                     )}
                     required
-                    className="w-full rounded-md outline-none transition-all placeholder:text-white/36"
-                    style={inputStyle}
+                    className="store-control"
                   />
                 </div>
 
                 {/* Company */}
-                <div>
+                <div className="store-field">
                   <label
                     htmlFor="company"
-                    className="block mb-3"
-                    style={labelStyle}
+                    className="store-field-label"
                   >
                     {getLabel("Company", "公司", "Empresa", "الشركة", "Entreprise", "Empresa")}
                   </label>
@@ -290,6 +211,8 @@ export default function Store() {
                     id="company"
                     name="company"
                     type="text"
+                    autoComplete="organization"
+                    maxLength={160}
                     placeholder={getLabel(
                       "Your company name",
                       "请输入公司名称",
@@ -298,17 +221,15 @@ export default function Store() {
                       "Nom de votre entreprise",
                       "Nome da sua empresa"
                     )}
-                    className="w-full rounded-md outline-none transition-all placeholder:text-white/36"
-                    style={inputStyle}
+                    className="store-control"
                   />
                 </div>
 
                 {/* Product Interest */}
-                <div>
+                <div className="store-field">
                   <label
                     htmlFor="product"
-                    className="block mb-3"
-                    style={labelStyle}
+                    className="store-field-label"
                   >
                     {getLabel(
                       "Product Interest *",
@@ -324,9 +245,8 @@ export default function Store() {
                     id="product"
                     name="product"
                     required
-                    className="w-full rounded-md outline-none transition-all"
+                    className="store-control"
                     defaultValue=""
-                    style={inputStyle}
                   >
                     <option value="" disabled style={{ color: "#111" }}>
                       {getLabel(
@@ -391,11 +311,10 @@ export default function Store() {
                 </div>
 
                 {/* Message */}
-                <div>
+                <div className="store-field store-field-wide">
                   <label
                     htmlFor="message"
-                    className="block mb-3"
-                    style={labelStyle}
+                    className="store-field-label"
                   >
                     {getLabel("Message *", "留言 *", "Mensaje *", "الرسالة *", "Message *", "Mensagem *")}
                   </label>
@@ -403,6 +322,7 @@ export default function Store() {
                   <textarea
                     id="message"
                     name="message"
+                    maxLength={5000}
                     placeholder={getLabel(
                       "Tell us about your enquiry...",
                       "请简单说明您的需求...",
@@ -413,42 +333,23 @@ export default function Store() {
                     )}
                     required
                     rows={6}
-                    className="w-full rounded-md outline-none resize-none transition-all placeholder:text-white/36"
-                    style={{
-                      padding: "1.1rem",
-                      minHeight: "175px",
-                      background: "rgba(255,255,255,0.08)",
-                      border: "1px solid rgba(255,255,255,0.22)",
-                      color: "#FFFFFF",
-                      fontFamily:
-                        "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                      fontSize: isEs ? "1.05rem" : "1.18rem",
-                      lineHeight: 1.5,
-                      direction: isRtl ? "rtl" : "ltr",
-                      textAlign: isRtl ? "right" : "left",
-                    }}
+                    className="store-control store-message"
                   />
                 </div>
 
                 {/* Button */}
                 <button
                   type="submit"
-                  className="w-full rounded-md transition-all duration-300 hover:opacity-90 active:scale-[0.99]"
-                  style={{
-                    height: "62px",
-                    background: ACCENT_COLOR,
-                    color: "#1F1A18",
-                    fontFamily:
-                      "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-                    fontWeight: 800,
-                    fontSize: isEs ? "1rem" : "1.1rem",
-                    letterSpacing: buttonLetterSpacing,
-                    textTransform,
-                    border: "none",
-                    marginTop: "1.8rem",
-                  }}
+                  disabled={isSubmitting}
+                  className="store-submit"
                 >
-                  {getLabel(
+                  {isSubmitting
+                    ? <LoaderCircle size={19} aria-hidden="true" className="animate-spin motion-reduce:animate-none shrink-0" />
+                    : <Send size={19} aria-hidden="true" className="shrink-0" />}
+                  {isSubmitting ? getLabel(
+                    "Sending...", "正在提交...", "Enviando...", "جارٍ الإرسال...",
+                    "Envoi en cours...", "Enviando...", "Đang gửi..."
+                  ) : getLabel(
                     "Send Enquiry",
                     "提交咨询",
                     "Enviar consulta",
@@ -457,9 +358,86 @@ export default function Store() {
                     "Enviar Consulta"
                   )}
                 </button>
+                </fieldset>
+
+                {submissionStatus === "success" && (
+                  <p role="status" className="store-status store-status-success">
+                    {getLabel(
+                      "Your enquiry has been submitted. Our team will contact you shortly.",
+                      "您的咨询已提交，我们的团队会尽快与您联系。",
+                      "Su consulta se ha enviado. Nuestro equipo se pondrá en contacto con usted pronto.",
+                      "تم إرسال استفسارك. سيتواصل معك فريقنا قريبًا.",
+                      "Votre demande a été envoyée. Notre équipe vous contactera prochainement.",
+                      "Sua consulta foi enviada. Nossa equipe entrará em contato em breve.",
+                      "Yêu cầu của bạn đã được gửi. Đội ngũ của chúng tôi sẽ sớm liên hệ với bạn."
+                    )}
+                  </p>
+                )}
+                {submissionStatus === "error" && (
+                  <p role="alert" className="store-status store-status-error">
+                    {validationError ? getLabel(
+                      "Please complete the required fields with a valid email and a non-empty message.",
+                      "请填写完整的必填信息，并确认邮箱格式正确、姓名和留言不是空白。",
+                      "Complete los campos obligatorios con un correo válido y un mensaje no vacío.",
+                      "يرجى إكمال الحقول المطلوبة ببريد إلكتروني صالح ورسالة غير فارغة.",
+                      "Veuillez remplir les champs obligatoires avec un e-mail valide et un message non vide.",
+                      "Preencha os campos obrigatórios com um e-mail válido e uma mensagem não vazia.",
+                      "Vui lòng điền đủ thông tin bắt buộc, email hợp lệ và nội dung tin nhắn."
+                    ) : getLabel(
+                      "We could not confirm submission. Your details are still here. Please try again or email us:",
+                      "暂时无法确认提交结果，已保留您填写的信息。请稍后重试，或直接发送邮件至：",
+                      "No pudimos confirmar el envío. Sus datos se han conservado. Inténtelo de nuevo o escríbanos:",
+                      "تعذر تأكيد الإرسال. تم الاحتفاظ ببياناتك. حاول مجددًا أو راسلنا عبر:",
+                      "L'envoi n'a pas pu être confirmé. Vos données sont conservées. Réessayez ou écrivez-nous :",
+                      "Não foi possível confirmar o envio. Seus dados foram mantidos. Tente novamente ou escreva para:",
+                      "Chưa thể xác nhận việc gửi. Thông tin của bạn vẫn được giữ lại. Hãy thử lại hoặc gửi email đến:"
+                    )}
+                    {!validationError && <>{" "}<a href={`mailto:${STORE_ENQUIRY_EMAIL}`} className="underline break-all">{STORE_ENQUIRY_EMAIL}</a></>}
+                  </p>
+                )}
+                <p className="store-privacy">
+                  {getLabel(
+                    "Your details are processed by FormSubmit to deliver this enquiry and used by ASTRAQ to respond.",
+                    "您的资料经 FormSubmit 处理并转交 ASTRAQ，仅用于回复本次咨询。",
+                    "FormSubmit procesa sus datos para entregar esta consulta y ASTRAQ los utiliza para responder.",
+                    "تُعالج بياناتك عبر FormSubmit لإيصال الاستفسار وتستخدمها ASTRAQ للرد عليك.",
+                    "Vos données sont traitées par FormSubmit pour transmettre cette demande et par ASTRAQ pour y répondre.",
+                    "Seus dados são processados pelo FormSubmit para entregar esta consulta e usados pela ASTRAQ para responder.",
+                    "Thông tin của bạn được FormSubmit xử lý để chuyển yêu cầu và được ASTRAQ sử dụng để phản hồi."
+                  )}{" "}
+                  <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noreferrer" className="underline">
+                    {getLabel("Privacy", "隐私说明", "Privacidad", "الخصوصية", "Confidentialité", "Privacidade", "Quyền riêng tư")}
+                  </a>
+                </p>
               </form>
-            </div>
           </div>
+
+          <section className="store-office" aria-labelledby="store-office-heading">
+            <h2 id="store-office-heading">
+              <MapPin size={21} aria-hidden="true" className="shrink-0" />
+              {getLabel(
+                "Company address", "公司地址", "Dirección de la empresa", "عنوان الشركة",
+                "Adresse de l'entreprise", "Endereço da empresa", "Địa chỉ công ty"
+              )}
+            </h2>
+            <address className="store-office-address" lang="en-AU" dir="ltr">
+              Suite 2, Level 50<br />
+              525 Collins Street<br />
+              Melbourne VIC 3000, Australia
+            </address>
+            <a
+              className="store-office-map"
+              href="https://www.google.com/maps/search/?api=1&query=Suite%202%2C%20Level%2050%2C%20525%20Collins%20Street%2C%20Melbourne%20VIC%203000%2C%20Australia"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {getLabel(
+                "View on map", "在地图中查看", "Ver en el mapa", "عرض على الخريطة",
+                "Voir sur la carte", "Ver no mapa", "Xem trên bản đồ"
+              )}
+              <ExternalLink size={16} aria-hidden="true" className="shrink-0" />
+            </a>
+          </section>
         </div>
       </section>
 

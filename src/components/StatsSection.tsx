@@ -7,6 +7,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../i18n/LanguageContext";
+import { FONT_FAMILY } from "../lib/typography";
 
 type LangCode = "en" | "zh" | "es" | "ar" | "fr" | "pt" | "vi";
 
@@ -148,12 +149,12 @@ export default function StatsSection() {
             >
               <div
                 style={{
-                  fontFamily: "'Rajdhani', sans-serif",
+                  fontFamily: FONT_FAMILY,
                   fontWeight: 700,
-                  fontSize: "clamp(2.5rem, 5vw, 4rem)",
+                  fontSize: "var(--text-metric)",
                   color: "#FFFFFF",
                   lineHeight: 1,
-                  letterSpacing: "0.02em",
+                  letterSpacing: 0,
                 }}
               >
                 {stat.value}
@@ -162,13 +163,10 @@ export default function StatsSection() {
 
               <div
                 style={{
-                  fontFamily:
-                    isZh || isAr
-                      ? "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-                      : "'DM Sans', sans-serif",
-                  fontSize: isZh || isAr ? "0.82rem" : "0.7rem",
-                  letterSpacing: isZh || isAr ? "0.08em" : "0.2em",
-                  textTransform: isZh || isAr ? "none" : "uppercase",
+                  fontFamily: FONT_FAMILY,
+                  fontSize: "var(--text-caption)",
+                  letterSpacing: 0,
+                  textTransform: "none",
                   color: "rgba(255,255,255,0.35)",
                   marginTop: "0.5rem",
                   lineHeight: 1.45,
