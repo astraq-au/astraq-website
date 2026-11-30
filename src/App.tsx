@@ -2,7 +2,7 @@ import { Toaster } from "./components/ui/sonner";
 import { TooltipProvider } from "./components/ui/tooltip";
 import NotFound from "./pages/NotFound";
 import { Route, Switch } from "wouter";
-import { SHOW_AI_CONTENT } from "./siteConfig";
+import { SHOW_AI_PAGES } from "./siteConfig";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { LanguageProvider } from "./i18n/LanguageContext";
@@ -40,17 +40,17 @@ function Router() {
           component={SolarChargingStationDetail}
         />
 
-        {SHOW_AI_CONTENT && (
+        {SHOW_AI_PAGES && (
           <Route
             path="/products/humanoid-robot"
             component={HumanoidRobotDetail}
           />
         )}
 
-        {SHOW_AI_CONTENT && (
+        {SHOW_AI_PAGES && (
           <Route path="/products/massage-robot" component={MassageRobotPage} />
         )}
-        {SHOW_AI_CONTENT && (
+        {SHOW_AI_PAGES && (
           <Route path="/massage-ai" component={MassageRobotPage} />
         )}
 

@@ -5,7 +5,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { SHOW_AI_CONTENT } from "../siteConfig";
+import { SHOW_AI_PAGES } from "../siteConfig";
 import { AT01D_MEDIA } from "../lib/at01dMedia";
 import {
   languageOptions,
@@ -96,7 +96,7 @@ const navLinks = [
     },
     href: "/about",
   },
-].filter((link) => SHOW_AI_CONTENT || link.key !== "aiTechnology");
+].filter((link) => SHOW_AI_PAGES || link.key !== "aiTechnology");
 
 const mobileNavLinks = [
   {
@@ -204,7 +204,7 @@ const mobileNavLinks = [
     href: "/news",
   },
 ].filter(
-  (link) => SHOW_AI_CONTENT || !["humanoidRobot", "massageRobot"].includes(link.key)
+  (link) => SHOW_AI_PAGES || !["humanoidRobot", "massageRobot"].includes(link.key)
 );
 
 const aboutLinks = [

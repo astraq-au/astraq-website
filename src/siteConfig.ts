@@ -1,8 +1,12 @@
 export const COOKIE_NAME = "app_session_id";
 export const ONE_YEAR_MS = 1000 * 60 * 60 * 24 * 365;
 
-// Controls AI pages, navigation, content and public assets across the site.
+// Controls the remaining AI content independently of the two product pages.
 export const SHOW_AI_CONTENT = true;
+
+// Temporarily hide the two AI product pages and their navigation entries.
+// Keep AI imagery, videos and other content controlled separately above.
+export const SHOW_AI_PAGES = false;
 
 const AI_ASSETS = [
   "about-bg.png",

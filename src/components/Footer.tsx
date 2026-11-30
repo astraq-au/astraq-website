@@ -6,7 +6,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { SHOW_AI_CONTENT } from "../siteConfig";
+import { SHOW_AI_PAGES } from "../siteConfig";
 import { useLanguage } from "../i18n/LanguageContext";
 
 import { FONT_FAMILY } from "../lib/typography";
@@ -423,7 +423,7 @@ export default function Footer() {
           {/* Nav links */}
           <div className="flex flex-wrap items-center gap-x-[clamp(1.2rem,2vw,3rem)] gap-y-4 whitespace-nowrap">
             {footerLinks.map((link) => {
-              if (!SHOW_AI_CONTENT && link.href === "/products/humanoid-robot") {
+              if (!SHOW_AI_PAGES && link.href === "/products/humanoid-robot") {
                 return null;
               }
 
