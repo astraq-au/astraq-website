@@ -6,7 +6,7 @@ import teamMembers from "../i18n/aboutTeam.json";
 import { translateVi } from "../i18n/vietnameseFallback";
 
 const ACCENT_COLOR = "#C9A46A";
-const HERO_BG = "/images/about/about-bg.png";
+const HERO_BG = "/images/about/about-at01d-mixer.svg";
 const GLOBAL_PLAN_IMG = "/images/about/global-plan.png";
 
 const milestones = [

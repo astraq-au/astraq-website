@@ -6,8 +6,9 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { SHOW_AI_PAGES } from "../siteConfig";
 import { useLanguage } from "../i18n/LanguageContext";
+import { aiLabels, aiNavigationLinks } from "../lib/aiNavigation";
+import { INTELLIGENT_DRIVING_PATH } from "../i18n/intelligentDriving";
 
 import { FONT_FAMILY } from "../lib/typography";
 
@@ -68,16 +69,8 @@ const footerLinks: FooterLink[] = [
     active: true,
   },
   {
-    label: {
-      en: "AI",
-      zh: "AI",
-      es: "AI",
-      ar: "AI",
-      fr: "AI",
-      pt: "AI",
-      vi: "AI",
-    },
-    href: "/products/humanoid-robot",
+    label: aiLabels,
+    href: INTELLIGENT_DRIVING_PATH,
     active: true,
   },
   {
@@ -108,33 +101,11 @@ const footerLinks: FooterLink[] = [
   },
 ];
 
-const aiTechnologyLinks: FooterLink[] = [
-  {
-    label: {
-      en: "AI",
-      zh: "AI",
-      es: "AI",
-      ar: "AI",
-      fr: "AI",
-      pt: "AI",
-      vi: "AI",
-    },
-    href: "/products/humanoid-robot",
-    active: true,
-  },
-  {
-    label: {
-      en: "Massage Robot",
-      zh: "按摩机器人",
-      es: "Robot de Masaje",
-      ar: "روبوت مساج",
-      fr: "Robot de Massage",
-      pt: "Robô de Massagem",
-    },
-    href: "/massage-ai",
-    active: true,
-  },
-];
+const aiTechnologyLinks: FooterLink[] = aiNavigationLinks.map((link) => ({
+  label: link.labels,
+  href: link.href,
+  active: true,
+}));
 
 const aboutLinks: FooterLink[] = [
   {
@@ -330,20 +301,25 @@ export default function Footer() {
     marginBottom: "-0.75rem",
   };
 
-    const renderDropdown = (links: FooterLink[]) => (
+    const renderDropdown = (links: FooterLink[], id?: string) => (
   <div
+    id={id}
     style={{
       position: "absolute",
       left: "50%",
-      top: "100%",
+      top: id === "footer-ai-menu" ? undefined : "100%",
+      bottom: id === "footer-ai-menu" ? "100%" : undefined,
       transform: "translateX(-50%)",
       minWidth: "clamp(220px, 13vw, 300px)",
-      background: "transparent",
-      padding: "0.7rem 0 0",
-      marginTop: "0.2rem",
+      background: id === "footer-ai-menu" ? FOOTER_DROPDOWN_BG : "transparent",
+      padding: id === "footer-ai-menu" ? "0.7rem 1.2rem" : "0.7rem 0 0",
+      marginTop: id === "footer-ai-menu" ? undefined : "0.2rem",
+      marginBottom: id === "footer-ai-menu" ? "0.2rem" : undefined,
+      border: id === "footer-ai-menu" ? `1px solid ${FOOTER_LINE}` : undefined,
+      borderRadius: id === "footer-ai-menu" ? "10px" : undefined,
       zIndex: 999,
       backdropFilter: "none",
-      boxShadow: "none",
+      boxShadow: id === "footer-ai-menu" ? "0 12px 32px rgba(0,0,0,0.12)" : "none",
       fontFamily: FONT_FAMILY,
     }}
   >
@@ -423,22 +399,28 @@ export default function Footer() {
           {/* Nav links */}
           <div className="flex flex-wrap items-center gap-x-[clamp(1.2rem,2vw,3rem)] gap-y-4 whitespace-nowrap">
             {footerLinks.map((link) => {
-              if (!SHOW_AI_PAGES && link.href === "/products/humanoid-robot") {
-                return null;
-              }
-
-              if (link.href === "/products/humanoid-robot") {
+              if (link.label.en === "AI") {
                 return (
                   <div
                     key={link.label.en}
                     style={dropdownWrapperStyle}
                     onMouseEnter={() => setAiOpen(true)}
                     onMouseLeave={() => setAiOpen(false)}
+                    onBlur={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget)) {
+                        setAiOpen(false);
+                      }
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") setAiOpen(false);
+                    }}
                   >
-                    <a
-                      href={link.href}
-                      onClick={(e) => handleClick(link, e)}
-                      style={footerLinkStyle}
+                    <button
+                      type="button"
+                      onClick={() => setAiOpen(true)}
+                      aria-expanded={aiOpen}
+                      aria-controls="footer-ai-menu"
+                      style={{ ...footerLinkStyle, padding: 0, background: "transparent", border: "none" }}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.color = FOOTER_TEXT_STRONG;
                       }}
@@ -447,9 +429,9 @@ export default function Footer() {
                       }}
                     >
                       {getLabel(link.label)}
-                    </a>
+                    </button>
 
-                    {aiOpen && renderDropdown(aiTechnologyLinks)}
+                    {aiOpen && renderDropdown(aiTechnologyLinks, "footer-ai-menu")}
                   </div>
                 );
               }

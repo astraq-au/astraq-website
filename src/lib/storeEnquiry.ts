@@ -8,7 +8,7 @@ const productNames: Record<string, string> = {
   "electric-truck": "Electric Truck",
   "solar-energy": "Solar-Storage-Charging Station",
   "humanoid-robot": "ET-H Humanoid Robot",
-  "massage-robot": "ET-M Massage Robot",
+  "intelligent-driving": "Intelligent Driving",
   other: "Other",
 };
 

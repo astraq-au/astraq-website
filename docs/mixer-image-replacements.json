@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-30",
+  "tool": "built-in image_gen",
+  "scope": "Replace only the concrete mixer vehicle in the active homepage brand banner and About hero. Use real AT01D cab/chassis identity with complete mixer body installed. Video and page copy remain unchanged.",
+  "referenceFiles": [
+    "public/images/trucks/at01d-front-real.jpg",
+    "public/images/trucks/at01d-chassis-real.jpg",
+    "public/images/trucks/at01d-menu.png"
+  ],
+  "images": [
+    {
+      "key": "brand-banner-at01d-mixer-v2",
+      "target": "public/product-below-img.png",
+      "output": "public/images/trucks/brand-banner-at01d-mixer.svg",
+      "width": 1536,
+      "height": 1024,
+      "editRegion": {
+        "x": 72,
+        "y": 360,
+        "width": 590,
+        "height": 420
+      },
+      "prompt": "Use case: precise-object-edit. Image 1 is the EDIT TARGET, the existing 1536x1024 ASTRAQ brand scene. Replace ONLY the cement mixer truck on the LEFT with the real AT01D cab and four-axle chassis, while KEEPING THE MIXER BODY INSTALLED. Images 2, 3 and 4 define the REAL ASTRAQ AT01D 8x4 vehicle: copy its low square white cab, broad dark windscreen, black sun visor, mirrors, broad stacked silver grille bars around the circular black ASTRAQ emblem, rectangular lower headlights with protective cages, real bumper and four-axle chassis (two front steering axles and two rear drive axles). Preserve those specific real-vehicle proportions and details, not a generic or futuristic truck. The reference chassis photographs lack a body, but the requested FINAL truck MUST BE FULLY UPFITTED AS A CONCRETE MIXER: retain the large WHITE MIXER DRUM from Image 1, its ASTRAQ drum mark, mounting frame, rear hopper, ladder and discharge chute as a coherent complete working mixer body mounted on this real chassis. Do not return a bare cab and chassis. Keep a plausible real mixer drum size, supports, wheel spacing and mechanical fit. The completed mixer stays in the old left-hand mixer position, approx x=75..640,y=390..705, facing right/front. Keep its original scale, original drum location and same ground contact; the cab may be reshaped only as needed to match the real AT01D. The complete truck must include the drum and rear mixing apparatus, not an exposed ladder frame. Adapt only local vehicle lighting and contact reflection to match the existing sunset. CRITICAL INVARIANTS: do not change the white electric tractor at right at all; do not alter the robot, charging monolith, its exact text/icons/logos, dotted Australia map, city skyline, solar panels, wind turbines, sky, sunset, concrete ground outside the mixer footprint, framing or overall colour grade. Keep all those contents exactly as Image 1. Use the original full canvas and aspect ratio. This is a local replacement, not a new scene. No added labels or objects.",
+      "generatedFile": "C:\\Users\\WEI ZHANG\\.codex\\generated_images\\01a22982-b818-7563-9959-52ba2273e9de\\exec-6ac6f2c4-2d97-4432-bfa6-8b4ce0b20480.png",
+      "nativeCopy": "docs/archive/mixer-replacements/brand-banner-at01d-mixer-v2.png",
+      "originalSHA256": "53a43d6bd8a302c6500b78acaba0517a7334fb3d2c58be4a05d5aa1668d6e37c"
+    },
+    {
+      "key": "about-at01d-mixer-v2",
+      "target": "public/images/about/about-bg.png",
+      "output": "public/images/about/about-at01d-mixer.svg",
+      "width": 1672,
+      "height": 941,
+      "editRegion": {
+        "x": 640,
+        "y": 500,
+        "width": 310,
+        "height": 200
+      },
+      "prompt": "Use case: precise-object-edit. Image 1 is the EDIT TARGET, the existing 1672x941 coastal charging scene. Change ONLY the small concrete mixer in the middle distance, left of the foreground electric truck. Replace its cab and chassis identity with the actual AT01D references, AND RETAIN A COMPLETE INSTALLED MIXER BODY. Images 2, 3 and 4 define the REAL ASTRAQ AT01D 8x4 vehicle: copy its low square white cab, broad dark windscreen, black sun visor, mirrors, broad stacked silver grille bars around the circular black ASTRAQ emblem, rectangular lower headlights with protective cages, real bumper and four-axle chassis (two front steering axles and two rear drive axles). Preserve those specific real-vehicle proportions and details, not a generic or futuristic truck. The reference chassis photographs lack a body, but the requested FINAL truck MUST BE FULLY UPFITTED AS A CONCRETE MIXER: retain the large WHITE MIXER DRUM from Image 1, its ASTRAQ drum mark, mounting frame, rear hopper, ladder and discharge chute as a coherent complete working mixer body mounted on this real chassis. Do not return a bare cab and chassis. Keep a plausible real mixer drum size, supports, wheel spacing and mechanical fit. Keep the small mixer in its same original place and scale, approximately x=695..945,y=515..680; its cab/front faces left and the mounted drum and rear body extend right behind it. Do not enlarge this background truck or remove its drum. Its final form is an eight-by-four concrete mixer with a large white mixing barrel, rear hopper and chute, with the real low AT01D cab and grille. CRITICAL: all other elements remain exactly as base Image 1, especially the whole foreground futuristic electric tractor, robot and charging cable, chargers, canopy, fence, trees, sea, coastal road, sun, sky and broad empty upper-left region. Keep image framing, colours and source canvas/aspect ratio. Change only the mixer footprint and necessary local shadow. Do not redesign the scene or add text. Do not return a bare chassis.",
+      "generatedFile": "C:\\Users\\WEI ZHANG\\.codex\\generated_images\\01a22982-b818-7563-9959-52ba2273e9de\\exec-a9939f0d-2f41-43b2-88df-a63f203292bb.png",
+      "nativeCopy": "docs/archive/mixer-replacements/about-at01d-mixer-v2.png",
+      "originalSHA256": "8fc037c2f0be55ccbf65d512e12db19613a4720b32e4890b28754e4144c12e2b"
+    }
+  ],
+  "composition": "Self-contained SVG raster composition: original source is the unchanged base; image_gen output is visible only inside a feathered vehicle-region mask. Embedded lossless WebP encoding preserves original base pixels.",
+  "audit": {
+    "activeReplacements": 2,
+    "alreadyReal": [
+      "AT01D product-page images",
+      "product and navigation thumbnails"
+    ],
+    "video": "Excluded by latest user instruction. No video files or video source references changed."
+  },
+  "videoSHA256": "289ea44009a7c53a154c2717386c0fbb6f080a0862129aee076918ea1ec057a6"
+}

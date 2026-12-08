@@ -1,12 +1,11 @@
 export const COOKIE_NAME = "app_session_id";
 export const ONE_YEAR_MS = 1000 * 60 * 60 * 24 * 365;
 
-// Controls the remaining AI content independently of the two product pages.
+// Controls AI content and imagery independently of page visibility.
 export const SHOW_AI_CONTENT = true;
 
-// Temporarily hide the two AI product pages and their navigation entries.
-// Keep AI imagery, videos and other content controlled separately above.
-export const SHOW_AI_PAGES = false;
+// Show the humanoid robot page alongside Intelligent Driving in the AI menu.
+export const SHOW_AI_PAGES = true;
 
 const AI_ASSETS = [
   "about-bg.png",

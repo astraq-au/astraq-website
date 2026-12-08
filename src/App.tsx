@@ -1,7 +1,7 @@
 import { Toaster } from "./components/ui/sonner";
 import { TooltipProvider } from "./components/ui/tooltip";
 import NotFound from "./pages/NotFound";
-import { Route, Switch } from "wouter";
+import { Redirect, Route, Switch } from "wouter";
 import { SHOW_AI_PAGES } from "./siteConfig";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -13,7 +13,8 @@ import ElectricTruckDetail from "./pages/ElectricTruckDetail";
 import ElectricTruck2Detail from "./pages/ElectricTruck2Detail";
 import SolarChargingStationDetail from "./pages/SolarChargingStationDetail";
 import HumanoidRobotDetail from "./pages/HumanoidRobotDetail";
-import MassageRobotPage from "./pages/MassageRobotPage";
+import IntelligentDriving from "./pages/IntelligentDriving";
+import { INTELLIGENT_DRIVING_PATH } from "./i18n/intelligentDriving";
 import Navbar from "./components/Navbar";
 import About from "./pages/About";
 import Store from "./pages/Store";
@@ -47,12 +48,9 @@ function Router() {
           />
         )}
 
-        {SHOW_AI_PAGES && (
-          <Route path="/products/massage-robot" component={MassageRobotPage} />
-        )}
-        {SHOW_AI_PAGES && (
-          <Route path="/massage-ai" component={MassageRobotPage} />
-        )}
+        <Route path={INTELLIGENT_DRIVING_PATH} component={IntelligentDriving} />
+        <Route path="/products/massage-robot"><Redirect to={INTELLIGENT_DRIVING_PATH} /></Route>
+        <Route path="/massage-ai"><Redirect to={INTELLIGENT_DRIVING_PATH} /></Route>
 
         <Route path="/about" component={About} />
         <Route path="/store" component={Store} />

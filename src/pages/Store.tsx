@@ -11,6 +11,7 @@ import Footer from "../components/Footer";
 import { SHOW_AI_CONTENT } from "../siteConfig";
 import { useLanguage } from "../i18n/LanguageContext";
 import { translateVi } from "../i18n/vietnameseFallback";
+import { intelligentDrivingLabels } from "../i18n/intelligentDriving";
 import { createStoreEnquiryPayload, EnquirySubmissionError, sendStoreEnquiry, STORE_ENQUIRY_EMAIL, STORE_ENQUIRY_FORM_ENDPOINT } from "../lib/storeEnquiry";
 import "./Store.css";
 
@@ -273,7 +274,7 @@ export default function Store() {
                     name="product"
                     required
                     className="store-control"
-                    defaultValue=""
+                    defaultValue={new URLSearchParams(window.location.search).get("product") === "intelligent-driving" ? "intelligent-driving" : ""}
                   >
                     <option value="" disabled style={{ color: "#111" }}>
                       {getLabel(
@@ -318,18 +319,12 @@ export default function Store() {
                           )}
                         </option>
 
-                        <option value="massage-robot" style={{ color: "#111" }}>
-                          {getLabel(
-                            "ET-M Massage Robot",
-                            "ET-M 按摩机器人",
-                            "Robot de masaje ET-M",
-                            "روبوت التدليك ET-M",
-                            "Robot de massage ET-M",
-                            "Robô de massagem ET-M"
-                          )}
-                        </option>
                       </>
                     )}
+
+                    <option value="intelligent-driving" style={{ color: "#111" }}>
+                      {intelligentDrivingLabels[language]}
+                    </option>
 
                     <option value="other" style={{ color: "#111" }}>
                       {getLabel("Other", "其他", "Otro", "أخرى", "Autre", "Outro")}

@@ -261,7 +261,7 @@ const solarCards = [
   },
 ];
 
-const BRAND_BANNER = "/product-below-img.png";
+const BRAND_BANNER = "/images/trucks/brand-banner-at01d-mixer.svg";
 
 function useInView(threshold = 0.15) {
   const ref = useRef<HTMLDivElement>(null);

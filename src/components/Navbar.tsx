@@ -5,8 +5,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { SHOW_AI_PAGES } from "../siteConfig";
 import { AT01D_MEDIA } from "../lib/at01dMedia";
+import { aiLabels, aiNavigationLinks } from "../lib/aiNavigation";
+import { INTELLIGENT_DRIVING_PATH } from "../i18n/intelligentDriving";
 import {
   languageOptions,
   type Language,
@@ -59,16 +60,8 @@ const navLinks = [
   },
   {
     key: "aiTechnology",
-    labels: {
-      en: "AI",
-      zh: "AI",
-      es: "AI",
-      ar: "AI",
-      fr: "AI",
-      pt: "AI",
-      vi: "AI",
-    },
-    href: "/products/humanoid-robot",
+    labels: aiLabels,
+    href: INTELLIGENT_DRIVING_PATH,
   },
   {
     key: "store",
@@ -96,7 +89,7 @@ const navLinks = [
     },
     href: "/about",
   },
-].filter((link) => SHOW_AI_PAGES || link.key !== "aiTechnology");
+];
 
 const mobileNavLinks = [
   {
@@ -139,30 +132,9 @@ const mobileNavLinks = [
     href: "/products/solar-charging-station",
   },
   {
-    key: "humanoidRobot",
-    labels: {
-      en: "AI",
-      zh: "AI",
-      es: "AI",
-      ar: "AI",
-      fr: "AI",
-      pt: "AI",
-      vi: "AI",
-    },
-    href: "/products/humanoid-robot",
-  },
-  {
-    key: "massageRobot",
-    labels: {
-      en: "MASSAGE ROBOT",
-      zh: "按摩机器人",
-      es: "ROBOT DE MASAJE",
-      ar: "روبوت مساج",
-      fr: "ROBOT DE MASSAGE",
-      pt: "ROBÔ DE MASSAGEM",
-      vi: "ROBOT MASSAGE",
-    },
-    href: "/products/massage-robot",
+    key: "aiTechnology",
+    labels: aiLabels,
+    href: INTELLIGENT_DRIVING_PATH,
   },
   {
     key: "store",
@@ -203,9 +175,7 @@ const mobileNavLinks = [
     },
     href: "/news",
   },
-].filter(
-  (link) => SHOW_AI_PAGES || !["humanoidRobot", "massageRobot"].includes(link.key)
-);
+];
 
 const aboutLinks = [
   {
@@ -317,49 +287,6 @@ const heavyTruckGroups = [
   },
 ];
 
-const aiTechnologyGroups = [
-  {
-    labels: {
-      en: "AI",
-      zh: "AI",
-      es: "AI",
-      ar: "AI",
-      fr: "AI",
-      pt: "AI",
-      vi: "AI",
-    },
-    typeKey: "robot",
-    href: "/products/humanoid-robot",
-    models: [
-      {
-        labels: {
-          en: "AI",
-          zh: "AI",
-          es: "AI",
-          ar: "AI",
-          fr: "AI",
-          pt: "AI",
-          vi: "AI",
-        },
-        href: "/products/humanoid-robot",
-        image: "/robot1.png",
-      },
-      {
-        labels: {
-          en: "Massage Robot",
-          zh: "按摩机器人",
-          es: "Robot de Masaje",
-          ar: "روبوت مساج",
-          fr: "Robot de Massage",
-          pt: "Robô de Massagem",
-        },
-        href: "/products/massage-robot",
-        image: "/robot2.png",
-      },
-    ],
-  },
-];
-
 const defaultNavTextStyle = {
   fontFamily: FONT_FAMILY,
   fontWeight: 600,
@@ -398,7 +325,7 @@ export default function Navbar() {
   const [location] = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const isStorePage = location === "/store";
-  const lightHeader = isStorePage || (scrolled && ["/products/diesel-truck", "/products/diesel-truck-2"].includes(location));
+  const lightHeader = isStorePage || location === "/products/intelligent-driving" || (scrolled && ["/products/diesel-truck", "/products/diesel-truck-2"].includes(location));
   const navTextStyle = {
     ...defaultNavTextStyle,
     color: lightHeader ? "#1f283e" : defaultNavTextStyle.color,
@@ -411,12 +338,12 @@ export default function Navbar() {
     languageOptions[0];
 
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileAiOpen, setMobileAiOpen] = useState(false);
 
   const [truckMenuOpen, setTruckMenuOpen] = useState(false);
   const [activeTruckType, setActiveTruckType] = useState("diesel");
 
   const [aiMenuOpen, setAiMenuOpen] = useState(false);
-  const [activeAiType, setActiveAiType] = useState("robot");
 
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
 
@@ -685,10 +612,18 @@ export default function Navbar() {
                     className="relative h-[44px] flex items-center"
                     onMouseEnter={openAiMenu}
                     onMouseLeave={closeAiMenu}
+                    onBlur={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget)) {
+                        setAiMenuOpen(false);
+                      }
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") setAiMenuOpen(false);
+                    }}
                   >
                     <button
                       type="button"
-                      onClick={() => setAiMenuOpen((open) => !open)}
+                      onClick={openAiMenu}
                       aria-expanded={aiMenuOpen}
                       aria-controls="ai-technology-menu"
                       className="relative hover:text-[#C9A46A] transition-colors"
@@ -722,76 +657,33 @@ export default function Navbar() {
                         }}
                       >
                         <div className="max-w-[1600px] mx-auto px-10 py-[clamp(1.4rem,2vw,2.6rem)]">
-                          <div className="flex justify-center gap-[clamp(3rem,5vw,8rem)] mb-[clamp(1rem,1.5vw,2rem)]">
-                            {aiTechnologyGroups.map((group) => (
-                              <button
-                                key={group.typeKey}
-                                type="button"
-                                onClick={() => setActiveAiType(group.typeKey)}
-                                className="relative pb-3 transition-colors"
-                                style={{
-                                  ...menuTabTextStyle,
-                                  color:
-                                    activeAiType === group.typeKey
-                                      ? "rgba(0,0,0,0.9)"
-                                      : "rgba(0,0,0,0.55)",
-                                  background: "transparent",
-                                  border: "none",
-                                  cursor: "pointer",
-                                }}
-                              >
-                                {getLabel(group.labels)}
-
-                                <span
-                                  className="absolute left-1/2 bottom-0 h-[2px] -translate-x-1/2 transition-all duration-300"
-                                  style={{
-                                    width:
-                                      activeAiType === group.typeKey
-                                        ? "100%"
-                                        : "0",
-                                    background: "#C9A46A",
-                                  }}
-                                />
-                              </button>
-                            ))}
-                          </div>
-
                           <div className="max-w-[clamp(950px,68vw,1450px)] mx-auto">
-                            {aiTechnologyGroups
-                              .filter(
-                                (group) => group.typeKey === activeAiType
-                              )
-                              .map((group) => (
-                                <div key={group.typeKey}>
-                                  <div className="grid grid-cols-2 gap-[clamp(4rem,7vw,10rem)]">
-                                    {group.models.map((model) => (
-                                      <a
-                                        key={model.href}
-                                        href={model.href}
-                                        className="group/card block text-center no-underline"
-                                      >
-                                        <div className="h-[clamp(180px,13vw,260px)] flex items-center justify-center px-4">
-                                          <img
-                                            src={model.image}
-                                            alt={getLabel(model.labels)}
-                                            className="max-h-[clamp(170px,12vw,250px)] max-w-full object-contain transition-transform duration-300 scale-[1.12] group-hover/card:scale-[1.18]"
-                                            style={{
-                                              mixBlendMode: "multiply",
-                                            }}
-                                          />
-                                        </div>
-
-                                        <div
-                                          className="mt-2 text-black/80 group-hover/card:text-black transition-colors"
-                                          style={modelNameTextStyle}
-                                        >
-                                          {getLabel(model.labels)}
-                                        </div>
-                                      </a>
-                                    ))}
+                            <div className="grid grid-cols-2 gap-[clamp(4rem,7vw,10rem)]">
+                              {aiNavigationLinks.map((model) => (
+                                <a
+                                  key={model.href}
+                                  href={model.href}
+                                  aria-label={getLabel(model.labels)}
+                                  onClick={() => setAiMenuOpen(false)}
+                                  className="group/card block text-center no-underline"
+                                >
+                                  <div className="h-[clamp(180px,13vw,260px)] flex items-center justify-center px-4">
+                                    <img
+                                      src={model.image}
+                                      alt=""
+                                      className="max-h-[clamp(170px,12vw,250px)] max-w-full object-contain transition-transform duration-300 scale-[1.12] group-hover/card:scale-[1.18]"
+                                      style={{ mixBlendMode: "multiply" }}
+                                    />
                                   </div>
-                                </div>
+                                  <div
+                                    className="mt-2 text-black/80 group-hover/card:text-black transition-colors"
+                                    style={modelNameTextStyle}
+                                  >
+                                    {getLabel(model.labels)}
+                                  </div>
+                                </a>
                               ))}
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -1073,15 +965,54 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       <div
-        className="xl:hidden transition-all duration-300 overflow-hidden"
+        className="xl:hidden transition-all duration-300 overflow-y-auto"
         style={{
-          maxHeight: mobileOpen ? "560px" : "0",
+          maxHeight: mobileOpen ? "min(680px, calc(100dvh - 72px))" : "0",
           background: "rgba(5,5,5,0.95)",
           backdropFilter: "blur(16px)",
         }}
       >
         <div className="px-6 py-6 flex flex-col gap-6 border-t border-white/5">
-          {mobileNavLinks.map((link) => (
+          {mobileNavLinks.map((link) => link.key === "aiTechnology" ? (
+            <div key={link.key}>
+              <button
+                type="button"
+                onClick={() => setMobileAiOpen((open) => !open)}
+                aria-expanded={mobileAiOpen}
+                aria-controls="mobile-ai-menu"
+                className="flex w-full items-center justify-between"
+                style={{
+                  ...defaultNavTextStyle,
+                  width: "100%",
+                  height: "auto",
+                  padding: 0,
+                  border: "none",
+                  background: "transparent",
+                  cursor: "pointer",
+                }}
+              >
+                {getLabel(link.labels)}
+                <span aria-hidden="true">{mobileAiOpen ? "−" : "+"}</span>
+              </button>
+              <div id="mobile-ai-menu" hidden={!mobileAiOpen}>
+                <div className="mt-5 flex flex-col gap-5 border-l border-white/20 pl-5">
+                  {aiNavigationLinks.map((item) => (
+                    <a
+                      key={item.key}
+                      href={item.href}
+                      onClick={() => {
+                        setMobileOpen(false);
+                        setMobileAiOpen(false);
+                      }}
+                      style={{ ...defaultNavTextStyle, height: "auto" }}
+                    >
+                      {getLabel(item.labels)}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
             <a
               key={link.key}
               href={link.href}

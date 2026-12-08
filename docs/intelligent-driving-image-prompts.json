@@ -1,0 +1,85 @@
+{
+  "created": "2026-11-30",
+  "tool": "built-in image_gen",
+  "referencePage": "https://deepway.com/auto",
+  "usage": "Archived after user feedback on visual realism. These generated concepts are not referenced by the current website preview.",
+  "assets": [
+    {
+      "asset": "driving-hero-realistic-v1",
+      "file": "docs/archive/intelligent-driving-generated/driving-hero-realistic-v1.webp",
+      "mobileFile": "docs/archive/intelligent-driving-generated/driving-hero-realistic-v1-800.webp",
+      "originalGeneratedFile": "C:\\Users\\WEI ZHANG\\.codex\\generated_images\\01a22982-b818-7563-9959-52ba2273e9de\\exec-38971011-5c04-4955-9533-98b4bb3fe2b0.png",
+      "referenceFiles": [
+        "public/electric-primemover-truck.png",
+        "public/electric-light-truck.png"
+      ],
+      "prompt": "Use case: compositing. Asset type: wide photoreal automotive website hero, landscape 16:9, generous resolution. Create a premium but believable fleet photograph for ASTRAQ future electric commercial vehicles, based precisely on the two attached product references. Image 1 is the ASTRAQ electric heavy tractor: preserve the tall white aerodynamic cab shape, curved black windscreen, narrow blue front light trim, headlamp arrangement, black mirrors, flush white battery side fairing and the three axles / six wheel positions. Image 2 is the ASTRAQ electric light rigid box truck: preserve its cab, rectangular white box body, blue trim, EV side badge and two axles. These are separate vehicles: do not turn the light rigid truck into an articulated truck. Scene: a credible modern Australian logistics depot at early morning blue hour, dry textured concrete, loading dock architecture and faint distant trees. Both vehicles are parked as an operational fleet, heavy tractor at right and smaller rigid box truck nearer centre-right, both facing front three-quarter toward camera. Full vehicles and intact wheels visible with believable scale and tyre contact shadows, matching perspective and grounded light. Leave the left 35 percent as simple darker warehouse and sky with negative space for HTML text. Natural commercial photography, 50mm-equivalent lens, realistic white automotive paint, restrained reflections, subtle dirt on tyres, realistic rubber and glass; slightly cool navy overall with soft dawn light. Preserve the ASTRAQ marks where visible, no other company branding. Do not add image captions, labels, interface graphics, diagrams, glowing beams, digital grid, road overlays, test claims, giant sensors, lens flares, fake speed blur or sci-fi elements. This is a future product concept scene, not evidence of a road test. Focus on faithful vehicle identity and photographic realism."
+    },
+    {
+      "asset": "driving-lcc-urban-v1",
+      "file": "docs/archive/intelligent-driving-generated/driving-lcc-urban-v1.webp",
+      "mobileFile": "docs/archive/intelligent-driving-generated/driving-lcc-urban-v1-800.webp",
+      "originalGeneratedFile": "C:\\Users\\WEI ZHANG\\.codex\\generated_images\\01a22982-b818-7563-9959-52ba2273e9de\\exec-ccdfab9a-8803-48f9-9b83-0785727a0c37.png",
+      "referenceFiles": [
+        "public/electric-light-truck.png",
+        "public/electric2.png"
+      ],
+      "prompt": "Use case: compositing. Asset type: realistic vehicle feature photograph, landscape 16:9. Both input images show the same ASTRAQ electric light rigid box truck from different angles and must define its identity: compact white aerodynamic cab, broad black windscreen and black mirrors, blue front light line, two axles, white rectangular rigid cargo box, original ASTRAQ logo on box and EV side badge. Create a photographic scene of this exact truck on a well-marked access road near a modern Australian logistics precinct, a gently curving road with realistic continuous lane geometry. Elevated front three-quarter camera, main truck fully visible in centre-right, naturally centred between its real painted lane boundaries. Show the lane curving gradually into the background, enough road around the subject to explain continuous lane centring without any overlaid diagram. Natural late morning sky, eucalyptus and low industrial buildings in soft background, real guard rail and textured asphalt. A faint indistinct driver silhouette may be present behind the windscreen; this is a supervised L2 assistance concept. Keep accurate proportions of the rigid truck, wheel count and credible scale, no extra axles, no trailer, no added sensors. Commercial automotive photography with understated realistic lighting, surface imperfections and shadows; no plastic cartoon quality. Do not add cyan paths, neon sensing arcs, fake HUD, in-image text or competitor branding. Keep logo markings of reference where possible."
+    },
+    {
+      "asset": "driving-acc-highway-v2",
+      "file": "docs/archive/intelligent-driving-generated/driving-acc-highway-v2.webp",
+      "mobileFile": "docs/archive/intelligent-driving-generated/driving-acc-highway-v2-800.webp",
+      "originalGeneratedFile": "C:\\Users\\WEI ZHANG\\.codex\\generated_images\\01a22982-b818-7563-9959-52ba2273e9de\\exec-d1b281f8-6f74-483b-b924-696f8fe519da.png",
+      "referenceFiles": [
+        "public/electric-primemover-truck.png",
+        "public/electric1.png"
+      ],
+      "prompt": "Use case: compositing. Create a genuinely photographic intelligent-driving website feature scene, wide landscape 16:9. The two reference images define the SAME ASTRAQ electric heavy tractor, not two different vehicles. Preserve its white tall curved cab, black wraparound windscreen, black mirrors, slim blue light trim, headlamp design, six-by-four three-axle chassis, side battery fairings and ASTRAQ markings. It is pulling a conventional silver enclosed semitrailer. Correct scene logic is CRITICAL: show TWO trucks travelling LEFT TO RIGHT in the SAME LANE and SAME DIRECTION, viewed in a broad elevated SIDE profile from across the road. Both cabs point RIGHT, both trailers trail to the LEFT. Our ASTRAQ truck is the following vehicle in the left half of the frame; a smaller neutral grey lead box truck is well ahead in the right half with a visibly generous road gap between them. No truck facing the opposite way. Highway runs approximately horizontally across the frame with just a subtle depth angle; avoid vanishing-point ambiguity. Camera drone slightly above side profile, showing the ASTRAQ cab flank and a little of its front, entire combination fits within frame, not cropped. Two lanes on this carriageway, proper real painted lane marks and central median barrier at the far side. Australian rural motorway, low eucalyptus hills and natural pale overcast sky. Natural commercial automotive aerial photography, credible tyre contact and black rubber textures, real asphalt, restrained light, no glossy toy look. No captions, neon paths, sensor rays, overlays, bounding boxes, diagrams, or foreign brand logos. This concept scene will be captioned ACC following control in HTML."
+    },
+    {
+      "asset": "driving-port-transfer-v1",
+      "file": "docs/archive/intelligent-driving-generated/driving-port-transfer-v1.webp",
+      "mobileFile": "docs/archive/intelligent-driving-generated/driving-port-transfer-v1-800.webp",
+      "originalGeneratedFile": "C:\\Users\\WEI ZHANG\\.codex\\generated_images\\01a22982-b818-7563-9959-52ba2273e9de\\exec-1f58eaaa-c27d-4579-8aa3-2a7f2bacc858.png",
+      "referenceFiles": [
+        "public/electric-primemover-truck.png",
+        "public/electric1.png"
+      ],
+      "prompt": "Use case: compositing. Asset: photoreal automotive concept scene at a commercial container port, landscape 16:9. Both reference images define ONE ASTRAQ heavy electric tractor identity: same white tall aerodynamic cab, curved black windscreen, black mirrors, thin blue light line, headlamp layout, three axles and long battery side fairings. Preserve those exact proportions and ASTRAQ brand. Show that tractor pulling a realistic skeletal container semitrailer carrying ONE plain blue 40-foot shipping container; proper fifth-wheel coupling, credible trailer axle positions and tyre contact. The entire truck and container are visible in a front three-quarter view, centre-right. Scene is a believable working Australian container terminal: long orderly rows of weathered red/blue/grey containers, gantry cranes in distant background, clear marked internal terminal road, flat level concrete, yellow loading zones far from vehicle. No pedestrians in vehicle path. Quiet controlled point-to-point transfer concept; do not claim a real pilot. Natural early morning daylight, restrained colour grade, subtle atmospheric haze, realistic steel/concrete/tyres and white paint with grounded shadows. Picture should look like high quality industrial photography, not cartoon or neon technology illustration. Avoid extra wheels, warped container ribs, wrong towing geometry, bulky imaginary sensor towers, glowing road overlays, fake detection HUD, in-image text and competitor logos."
+    },
+    {
+      "asset": "driving-mine-transfer-v1",
+      "file": "docs/archive/intelligent-driving-generated/driving-mine-transfer-v1.webp",
+      "mobileFile": "docs/archive/intelligent-driving-generated/driving-mine-transfer-v1-800.webp",
+      "originalGeneratedFile": "C:\\Users\\WEI ZHANG\\.codex\\generated_images\\01a22982-b818-7563-9959-52ba2273e9de\\exec-cd0c069f-21ce-4583-bb85-37cee3ec1fe7.png",
+      "referenceFiles": [
+        "public/electric-primemover-truck.png",
+        "public/electric1.png"
+      ],
+      "prompt": "Use case: compositing. Asset: photoreal industrial vehicle concept photograph for future electric truck point-to-point site transport, wide 16:9. Inputs show the same ASTRAQ electric heavy tractor, lock its identity: white tall streamlined cab, dark wraparound windscreen, original black mirrors, narrow blue front trim, headlights and three-axle tractor/battery side fairings. Place it attached to a physically credible closed tailgate steel tipper SEMITRAILER, on a wide smooth graded level mine-site service / material transfer road, not on a steep rough haul ramp and not transformed into a giant rigid mining dumper. One tractor, one conventional trailer, no extra couplings. Front three-quarter road-level view, vehicle fully visible and dominant near centre-right, a little natural red dust on tyres and lower body. Background: Australian open-cut quarry, terraced mineral earth at a distance, modest stockpiles, an orderly defined internal service route with practical road shoulders and sparse safety markers. Gentle flat road, no excessive dust cloud. Realistic industrial documentary photography, diffused warm daylight, natural ochre and grey earth tones, detailed matte tyre rubber and metallic panels, credible perspective and contact shadows. No neon, floating graphics, safety performance claims, in-image labels, giant sensor pods, brand from any other company or human in danger. This is an explicitly labelled development concept, not a validated mine-duty product."
+    },
+    {
+      "asset": "driving-logistics-transfer-v1",
+      "file": "docs/archive/intelligent-driving-generated/driving-logistics-transfer-v1.webp",
+      "mobileFile": "docs/archive/intelligent-driving-generated/driving-logistics-transfer-v1-800.webp",
+      "originalGeneratedFile": "C:\\Users\\WEI ZHANG\\.codex\\generated_images\\01a22982-b818-7563-9959-52ba2273e9de\\exec-a6773313-4b10-4d90-807b-536112d6b233.png",
+      "referenceFiles": [
+        "public/electric-light-truck.png",
+        "public/electric2.png"
+      ],
+      "prompt": "Use case: compositing. Asset: photoreal electric light-truck logistics concept scene, landscape 16:9. Two input images define the SAME ASTRAQ rigid electric box truck: preserve the compact white curved cab, blue front DRL, black wraparound windscreen and mirrors, two axles, white rigid box, EV battery side badge and ASTRAQ markings. Show that exact truck making a low-speed transfer on a clearly marked private road between a warehouse loading area and a transfer hub inside a modern Australian logistics park. Main truck centre-right, full vehicle with intact wheels and grounded contact shadows, front three-quarter view. Warehouse loading docks in the background, realistic dock numbers kept small/unreadable, stacked pallets in storage zone off the road, a couple of subtle yellow bollards, a distant EV charging station outside the driving lane. Road visually connects buildings, safe unobstructed vehicle route, no people near the vehicle. Natural soft daylight, neutral white paint with authentic reflection, rubber texture and small road imperfections. Believable fleet transport photo, no shiny toy look. No futuristic city, cyan beam, digital grids, holograms, floating interface, prominent captions, competing brand, added axles or articulated trailer. Do not claim an actual autonomous deployment."
+    },
+    {
+      "asset": "driving-future-cabin-v1",
+      "file": "docs/archive/intelligent-driving-generated/driving-future-cabin-v1.webp",
+      "mobileFile": "docs/archive/intelligent-driving-generated/driving-future-cabin-v1-800.webp",
+      "originalGeneratedFile": "C:\\Users\\WEI ZHANG\\.codex\\generated_images\\01a22982-b818-7563-9959-52ba2273e9de\\exec-4f297cc0-3a36-4eb4-9af6-ac9a71702aad.png",
+      "referenceFiles": [
+        "public/electric-primemover-truck.png"
+      ],
+      "prompt": "Use case: product-mockup. Asset: photographic future autonomous heavy electric truck cabin DESIGN CONCEPT for an ASTRAQ technology roadmap website, wide 16:9. The reference is the exterior of ASTRAQ's white aerodynamic heavy electric tractor; use it only for coherent cab envelope, tall curved wraparound windscreen, recognisable black exterior mirrors and restrained blue brand accents. Invent a credible, conservatively engineered steering-wheel-free INTERIOR CONCEPT, not a claim of an existing interior. View from between and slightly behind the two front seats, looking out through the large truck windscreen across a realistic dry Australian multilane open highway and low eucalyptus hills. Driver and passenger seats remain conventional heavy-vehicle seats, front dashboard is continuous dark charcoal textured matte material, low-profile instrument band and one practical embedded central display with a subdued simple route line but no readable words. The dashboard in front of the driver's position is genuinely free of any steering wheel, steering column, yoke or folded steering device. No pedals, no occupants. Clear realistic truck cab proportions, realistic stitching, vents and physical buttons, warm natural daylight, optically correct glass reflections and believable highway lanes aligned to the windscreen view. Understated industrial design, no white spaceship, lounge, living room, robot, blue hologram, neon circuit grid, glowing rays or floating HUD. No captions, no operating claims, no competitor logo. High-end automotive interior photography with natural roughness and physically plausible materials, clean practical layout. Make this a single full-frame image, not a collage or graphic."
+    }
+  ],
+  "retiredFromWebsite": true
+}

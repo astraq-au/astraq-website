@@ -1,0 +1,239 @@
+.driving-page {
+  --driving-ink: #17242e;
+  --driving-muted: #293844;
+  --driving-secondary: #40515e;
+  --driving-accent: #16678c;
+  --driving-line: #d9e0e5;
+  --footer-bg: #f4f6f8;
+  --footer-text: #40515e;
+  --footer-text-strong: #1c2a38;
+  --footer-text-muted: #4b5b69;
+  --footer-line: #d6dee6;
+  --footer-accent: #16678c;
+  padding-top: clamp(72px, 6vw, 120px);
+  background: #fff;
+  color: var(--driving-ink);
+  font-family: var(--font-site);
+  overflow-x: clip;
+}
+
+/* Use the shared site font, responsive type scale and weights throughout the page. */
+.driving-page main {
+  font-family: var(--font-site);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+.driving-page main :where(h1, h2, h3, h4, p, a, button, span, strong, figcaption) {
+  font-family: var(--font-site);
+  font-style: normal;
+}
+.driving-page main :is(h1, h2, h3, h4) {
+  font-weight: 600;
+  line-height: var(--leading-heading);
+  letter-spacing: 0;
+}
+.driving-page main h1 { font-size: var(--text-hero); }
+.driving-page main h2 { font-size: var(--text-section); }
+.driving-page main h3 { font-size: var(--text-card-title); }
+.driving-page main h4 { font-size: var(--text-lead); }
+.driving-page main p { font-size: var(--text-body); line-height: var(--leading-body); }
+.driving-page main .driving-hero-scope { font-size: var(--text-lead); font-weight: 500; }
+.driving-page main :is(.driving-eyebrow, .driving-section-index, .driving-safety li > span, .driving-odd-note h4 > span, .driving-research li > span, .driving-scenario-route) {
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: var(--leading-body);
+}
+.driving-page main :is(.driving-status, .driving-model-figure figcaption > p, .driving-model-identity > span, .driving-context-figure figcaption) {
+  font-size: var(--text-caption);
+  line-height: var(--leading-body);
+}
+.driving-page main :is(.driving-driver-note, .driving-planning-note) { font-size: var(--text-control); }
+.driving-page main :is(button, .driving-text-link, .driving-button) {
+  font-size: var(--text-control);
+  font-weight: 500;
+  line-height: var(--leading-body);
+}
+.driving-page main .driving-model-identity strong { font-size: var(--text-card-title); font-weight: 600; }
+.driving-page main :is(.driving-route-number, .driving-section-index > span, .driving-function-code) {
+  font-size: var(--text-metric);
+  font-weight: 500;
+  line-height: var(--leading-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.driving-page *, .driving-page *::before, .driving-page *::after { box-sizing: border-box; }
+.driving-page h1, .driving-page h2, .driving-page h3, .driving-page h4, .driving-page p, .driving-page figure { margin: 0; }
+.driving-page h1, .driving-page h2, .driving-page h3, .driving-page h4 { text-wrap: pretty; }
+.driving-container { width: min(1280px, calc(100% - 112px)); margin-inline: auto; }
+.driving-eyebrow { color: var(--driving-accent); }
+.driving-hero { padding: 65px 0 60px; }
+.driving-hero-layout { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); align-items: center; gap: 55px; }
+.driving-hero-copy { padding-block: 22px; min-width: 0; }
+.driving-hero h1 { margin-top: 26px; overflow-wrap: break-word; }
+.driving-hero-scope { margin-top: 27px !important; }
+.driving-hero-intro { margin-top: 22px !important; color: var(--driving-muted); }
+.driving-status { display: inline-block; padding: 6px 10px; border: 1px solid #c9d7df; color: #304956; white-space: normal; }
+.driving-hero-copy .driving-status { margin-top: 25px; }
+.driving-text-link { display: flex; align-items: center; gap: 18px; width: fit-content; margin-top: 30px; color: var(--driving-ink); text-decoration: none; }
+.driving-text-link:hover { color: var(--driving-accent); }
+.driving-text-link svg { flex-shrink: 0; }
+.driving-model-showcase { min-width: 0; }
+.driving-model-tabs { display: flex; gap: 30px; border-bottom: 1px solid var(--driving-line); }
+.driving-model-tabs button { padding: 12px 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--driving-secondary); cursor: pointer; }
+.driving-model-tabs button[aria-pressed='true'] { color: var(--driving-ink); border-bottom-color: var(--driving-ink); }
+.driving-model-canvas { container-type: inline-size; display: grid; place-items: center; height: 375px; padding: 15px 0 0; overflow: hidden; }
+/* Align actual vehicle bounds, compensating for different transparent image margins. */
+.driving-model-artwork { position: relative; height: min(280px, 44cqw); }
+.driving-model-artwork img { position: absolute; display: block; max-width: none; height: auto; }
+.driving-model-figure figcaption { padding-top: 17px; border-top: 1px solid var(--driving-line); }
+.driving-model-identity { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px; }
+.driving-model-identity strong { color: #24333f; }
+.driving-model-identity span { color: var(--driving-secondary); }
+.driving-model-figure figcaption p { margin-top: 9px; color: var(--driving-secondary); }
+.driving-roadmap { padding: 37px 0 39px; border-block: 1px solid #e3e8ec; background: #f4f6f8; scroll-margin-top: 90px; }
+.driving-roadmap-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px 30px; }
+.driving-roadmap ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 33px; padding: 0; margin: 27px 0 0; list-style: none; }
+.driving-roadmap li { min-width: 0; border-top: 1px solid #bfcbd3; }
+.driving-roadmap a { display: flex; align-items: start; gap: 15px; padding-top: 19px; color: var(--driving-ink); text-decoration: none; }
+.driving-route-number { color: var(--driving-accent); }
+.driving-roadmap a > div { min-width: 0; }
+.driving-roadmap a > svg { margin-inline-start: auto; margin-top: 6px; flex-shrink: 0; color: #748b9b; }
+.driving-roadmap a p { margin-top: 7px; color: var(--driving-secondary); }
+.driving-roadmap a:hover h3 { color: var(--driving-accent); }
+.driving-stage { padding: 85px 0 90px; scroll-margin-top: 84px; }
+.driving-stage-heading { padding-bottom: 28px; border-bottom: 1px solid var(--driving-line); }
+.driving-section-index { display: flex; align-items: center; gap: 17px; color: var(--driving-secondary); }
+.driving-section-index span { color: var(--driving-accent); }
+.driving-stage-heading > div { display: flex; justify-content: space-between; align-items: center; gap: 25px; margin-top: 22px; }
+.driving-stage-heading .driving-status { flex-shrink: 0; max-width: 30%; }
+.driving-section-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 85px; margin-top: 36px; align-items: start; }
+.driving-section-intro h3 { max-width: 25ch; }
+.driving-section-intro > p { color: var(--driving-muted); }
+.driving-assistance .driving-section-intro { display: block; }
+.driving-core-functions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 55px; margin-top: 30px; }
+.driving-core-functions article { min-width: 0; display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 20px; border-top: 2px solid #326c88; padding-top: 25px; }
+.driving-function-code { color: #1d536e; }
+.driving-core-functions h3 { margin-top: 0; }
+.driving-core-functions article div > p:last-child { margin-top: 13px; color: var(--driving-muted); }
+.driving-safety { margin-top: 38px; }
+.driving-safety ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 55px; margin: 25px 0 0; padding: 0; list-style: none; }
+.driving-safety li { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 20px; padding: 18px 0; border-top: 1px solid var(--driving-line); min-width: 0; }
+.driving-safety li > span { color: #27556c; overflow-wrap: anywhere; }
+.driving-safety h4 { color: #243743; }
+.driving-safety li p { margin-top: 8px; color: var(--driving-muted); }
+.driving-driver-note { margin-top: 24px !important; padding-inline-start: 15px; border-inline-start: 2px solid #9cb4c0; color: var(--driving-secondary); }
+.driving-operations { --driving-line: #ffffff29; --driving-muted: #d8e5ed; --driving-secondary: #bfd2df; background: #102330; color: #f3f7fa; }
+.driving-operations .driving-section-index { color: var(--driving-secondary); }
+.driving-operations .driving-section-index span { color: #a4cee1; }
+.driving-operations .driving-status { color: #d6e6ef; border-color: #65808f7a; }
+.driving-scenario-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 55px; margin-top: 43px; align-items: start; }
+.driving-context-figure { min-width: 0; }
+.driving-context-figure img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 65%; background: #203744; }
+.driving-context-figure figcaption { margin-top: 13px; color: var(--driving-secondary); }
+.driving-context-figure figcaption a { color: inherit; text-underline-offset: 3px; text-decoration-color: #718794; }
+.driving-context-figure figcaption a:hover { color: #e3eff5; }
+.driving-scenario-content { min-width: 0; }
+.driving-scenario-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; border-bottom: 1px solid #ffffff29; }
+.driving-scenario-tabs button { min-width: 0; padding: 3px 0 15px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--driving-secondary); cursor: pointer; }
+.driving-scenario-tabs button[aria-pressed='true'] { color: #f2f8fb; border-bottom-color: #b4d4e4; }
+.driving-scenario-detail { padding-top: 25px; }
+.driving-scenario-route { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 13px; margin-top: 15px; color: #c0e3f3; }
+.driving-scenario-route svg { flex-shrink: 0; }
+.driving-scenario-detail > p { margin-top: 20px; color: var(--driving-muted); }
+.driving-odd-note { margin-top: 28px; padding-top: 20px; border-top: 1px solid #ffffff29; }
+.driving-odd-note h4 { display: flex; align-items: baseline; gap: 13px; color: #d6e5ee; }
+.driving-odd-note h4 > span { color: #c0e3f3; }
+.driving-odd-note > p { margin-top: 12px; color: var(--driving-muted); }
+.driving-vision-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 85px; margin-top: 37px; align-items: start; }
+.driving-vision-intro p { margin-top: 23px; color: var(--driving-muted); }
+.driving-cabin-target { padding: 30px 33px; border-inline-start: 2px solid #4d7d93; background: #f3f6f8; min-width: 0; }
+.driving-cabin-target > p { margin-top: 18px; color: var(--driving-muted); }
+.driving-research { margin-top: 53px; padding-top: 28px; border-top: 1px solid var(--driving-line); }
+.driving-research > h3 { color: var(--driving-ink); }
+.driving-research ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px; margin: 25px 0 0; padding: 0; list-style: none; }
+.driving-research li { min-width: 0; }
+.driving-research li > span { color: #27556c; }
+.driving-research h4 { margin-top: 14px; }
+.driving-contact { padding: 52px 0 36px; background: #172c3b; color: #f3f7fa; }
+.driving-contact .driving-container { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 55px; align-items: center; }
+.driving-contact .driving-eyebrow { color: #c0e3f3; }
+.driving-contact h2 { margin-top: 17px; }
+.driving-contact .driving-container > div > p:last-child { margin-top: 15px; max-width: 65ch; color: #d8e5ed; }
+.driving-button { display: inline-flex; align-items: center; justify-content: center; gap: 26px; padding: 14px 22px; color: #193448; background: #f5f8fa; text-decoration: none; }
+.driving-button svg { flex-shrink: 0; }
+.driving-button:hover { background: #d8eaf4; }
+.driving-contact .driving-planning-note { grid-column: 1 / -1; margin-top: 35px; padding-top: 23px; border-top: 1px solid #ffffff21; color: #d1e0ea; }
+.driving-page a:focus-visible, .driving-page button:focus-visible { outline: 2px solid #3d91be; outline-offset: 5px; }
+.driving-page[dir='rtl'] .driving-scenario-route svg, .driving-page[dir='rtl'] .driving-button svg { transform: scaleX(-1); }
+.driving-page:lang(zh) .driving-section-intro h3 { max-width: none; }
+@media (min-width: 1900px) { .driving-container { width: min(1500px, calc(100% - 160px)); } .driving-model-canvas { height: 435px; } }
+@media (max-width: 1099px) {
+  .driving-container { width: calc(100% - 64px); }
+  .driving-hero-layout { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 30px; }
+.driving-model-canvas { height: 310px; }
+  .driving-section-intro { gap: 35px; }
+  .driving-core-functions { gap: 35px; }
+  .driving-core-functions article, .driving-safety li { grid-template-columns: 65px minmax(0, 1fr); gap: 15px; }
+.driving-safety ul { column-gap: 35px; }
+  .driving-scenario-layout { gap: 35px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .driving-vision-layout { gap: 35px; }
+  .driving-research ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 35px; }
+  .driving-roadmap ol { gap: 25px; }
+  .driving-roadmap a { gap: 11px; }
+}
+@media (max-width: 767px) {
+  .driving-container { width: calc(100% - 40px); }
+  .driving-hero { padding: 38px 0 36px; }
+  .driving-hero-layout { grid-template-columns: minmax(0, 1fr); gap: 33px; }
+  .driving-hero-copy { padding: 0; }
+.driving-hero h1 { margin-top: 19px; }
+  .driving-hero-scope { margin-top: 21px !important; }
+  .driving-hero-intro { margin-top: 17px !important; }
+  .driving-hero-copy .driving-status { margin-top: 19px; }
+  .driving-text-link { margin-top: 22px; }
+  .driving-model-tabs { gap: 28px; }
+.driving-model-canvas { height: 250px; padding-top: 10px; }
+  .driving-model-figure figcaption { padding-top: 14px; }
+.driving-roadmap { padding: 29px 0; }
+  .driving-roadmap-heading { gap: 12px; }
+  .driving-roadmap-heading h2 { width: 100%; }
+  .driving-roadmap ol { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 23px; }
+  .driving-roadmap a { padding-top: 16px; gap: 16px; }
+.driving-roadmap a p { margin-top: 5px; }
+  .driving-stage { padding: 47px 0 52px; scroll-margin-top: 72px; }
+  .driving-section-index { gap: 13px; }
+.driving-stage-heading { padding-bottom: 23px; }
+  .driving-stage-heading > div { align-items: start; flex-direction: column; gap: 16px; margin-top: 17px; }
+.driving-stage-heading .driving-status { max-width: 100%; }
+  .driving-section-intro { grid-template-columns: minmax(0, 1fr); gap: 19px; margin-top: 25px; }
+  .driving-section-intro h3 { max-width: none; }
+.driving-core-functions { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 30px; }
+  .driving-core-functions article { padding-top: 20px; grid-template-columns: 63px minmax(0, 1fr); gap: 15px; }
+.driving-safety { margin-top: 37px; }
+.driving-safety ul { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
+  .driving-safety li { grid-template-columns: 80px minmax(0, 1fr); gap: 12px; padding: 20px 0; }
+  .driving-safety li > span { white-space: nowrap; overflow-wrap: normal; }
+.driving-driver-note { margin-top: 20px !important; }
+  .driving-scenario-layout { display: flex; flex-direction: column; gap: 0; margin-top: 29px; }
+  .driving-scenario-content { display: contents; }
+  .driving-scenario-tabs { order: 1; width: 100%; margin-bottom: 23px; }
+.driving-context-figure { order: 2; width: 100%; }
+.driving-scenario-detail { order: 3; width: 100%; padding-top: 25px; }
+.driving-scenario-detail > p { margin-top: 17px; }
+.driving-odd-note { order: 4; width: 100%; margin-top: 25px; }
+  .driving-odd-note h4 { align-items: start; }
+.driving-vision-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 26px; }
+.driving-vision-intro p { margin-top: 18px; }
+  .driving-cabin-target { padding: 24px; }
+.driving-research { margin-top: 32px; padding-top: 22px; }
+  .driving-research ol { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 23px; }
+  .driving-research li { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 12px; }
+  .driving-research li > span { padding-top: 4px; }
+  .driving-research h4 { margin-top: 0; }
+  .driving-contact { padding: 37px 0 28px; }
+  .driving-contact .driving-container { grid-template-columns: minmax(0, 1fr); gap: 25px; justify-items: start; }
+.driving-button { padding: 12px 18px; gap: 25px; }
+  .driving-contact .driving-planning-note { margin-top: 0; padding-top: 22px; }
+}
