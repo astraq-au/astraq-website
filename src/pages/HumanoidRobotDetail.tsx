@@ -222,7 +222,7 @@ const HumanoidRobotPage: React.FC = () => {
                     fontSize: "var(--text-card-title)",
                     letterSpacing: 0,
                     textTransform,
-                    lineHeight: 1.08,
+                    lineHeight: "var(--leading-heading)",
                   }}
                 >
                   {getLabel(

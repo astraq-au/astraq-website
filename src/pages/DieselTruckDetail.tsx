@@ -399,7 +399,7 @@ export default function DieselTruckDetail() {
                     fontWeight: 600,
                     fontSize:
                       "var(--text-metric)",
-                    lineHeight: 1,
+                    lineHeight: "var(--leading-heading)",
                     color: COLORS.textMain,
                     letterSpacing: 0,
                     whiteSpace: "nowrap",
@@ -425,7 +425,7 @@ export default function DieselTruckDetail() {
                     textTransform,
                     color: COLORS.accent,
                     marginTop: "0.75rem",
-                    lineHeight: 1.25,
+                    lineHeight: "var(--leading-caption)",
                     overflowWrap: "break-word",
                   }}
                 >
@@ -478,7 +478,7 @@ export default function DieselTruckDetail() {
                     letterSpacing: 0,
                     textTransform,
                     color: COLORS.accent,
-                    lineHeight: 1.25,
+                    lineHeight: "var(--leading-caption)",
                   }}
                 >
                   {getLabel(
@@ -591,7 +591,7 @@ export default function DieselTruckDetail() {
                     letterSpacing: 0,
                     textTransform,
                     color: COLORS.accent,
-                    lineHeight: 1.25,
+                    lineHeight: "var(--leading-caption)",
                   }}
                 >
                   {getLabel(
@@ -654,7 +654,7 @@ export default function DieselTruckDetail() {
                       fontFamily: FONT_FAMILY,
                       fontWeight: 600,
                       fontSize: "var(--text-label)",
-                      lineHeight: 1.35,
+                      lineHeight: "var(--leading-control)",
                       letterSpacing: 0,
                       color: COLORS.textMain,
                       overflowWrap: "break-word",

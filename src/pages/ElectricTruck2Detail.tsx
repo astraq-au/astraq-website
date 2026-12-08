@@ -1,7 +1,7 @@
 import { ProductNavigation, ProductSpecifications, ProductName, productLabels } from "../components/ProductInformation";
 /**
  * ElectricLightTruckDetail Page
- * ASTRAQ EL1 Battery-Electric Light Truck
+ * ASTRAQ AT01E Battery-Electric Light Truck
  * Commercial EV city distribution page
  * English / Chinese / Spanish / Arabic supported
  */
@@ -699,7 +699,7 @@ export default function ElectricLightTruckDetail() {
                 letterSpacing: 0,
                 textTransform,
                 fontSize: "var(--text-caption)",
-                lineHeight: 1.25,
+                lineHeight: "var(--leading-caption)",
               }}
             >
               <span
@@ -738,12 +738,12 @@ export default function ElectricLightTruckDetail() {
               }}
             >
               {<ProductName text={getLabel(
-                "EL1 Electric City Cab",
-                "EL1 城市纯电轻卡",
-                "EL1 cabina urbana eléctrica",
-                "EL1 كابينة حضرية كهربائية",
-                "EL1 cabine urbaine électrique",
-                "EL1 cabine urbana elétrica"
+                "AT01E Electric City Cab",
+                "AT01E 城市纯电轻卡",
+                "AT01E cabina urbana eléctrica",
+                "AT01E كابينة حضرية كهربائية",
+                "AT01E cabine urbaine électrique",
+                "AT01E cabine urbana elétrica"
               )} />}
             </h1>
 
@@ -791,7 +791,7 @@ export default function ElectricLightTruckDetail() {
         </div>
       </section>
 
-      <ProductNavigation model="EL1" pdf={SPEC_PDF} />
+      <ProductNavigation model="AT01E" pdf={SPEC_PDF} />
 
       {/* Key Highlights */}
       <section
@@ -831,7 +831,7 @@ export default function ElectricLightTruckDetail() {
                     fontWeight: 600,
                     fontSize:
                       "var(--text-metric)",
-                    lineHeight: 1,
+                    lineHeight: "var(--leading-heading)",
                     color: COLORS.textMain,
                     letterSpacing: 0,
                     whiteSpace: "nowrap",
@@ -857,7 +857,7 @@ export default function ElectricLightTruckDetail() {
                     textTransform,
                     color: COLORS.accentLight,
                     marginTop: "0.85rem",
-                    lineHeight: 1.28,
+                    lineHeight: "var(--leading-caption)",
                     overflowWrap: "break-word",
                   }}
                 >
@@ -950,12 +950,12 @@ export default function ElectricLightTruckDetail() {
                 }}
               >
                 {getLabel(
-                  "The EL1 is a city-focused battery-electric light truck for delivery fleets, service operators and body builders that need a quieter and cleaner urban vehicle platform.",
-                  "EL1 是面向城市配送车队、服务运营商和上装厂的纯电轻卡平台，适合需要低噪声、低排放城市车辆的商用场景。",
-                  "El EL1 es un camión ligero eléctrico a batería enfocado en la ciudad, pensado para flotas de reparto, operadores de servicio y carroceros que necesitan una plataforma urbana más silenciosa y limpia.",
-                  "EL1 شاحنة خفيفة كهربائية بالبطارية موجهة للمدن، مناسبة لأساطيل التوصيل ومشغلي الخدمات ومصنعي الهياكل الذين يحتاجون إلى منصة حضرية أكثر هدوءًا ونظافة.",
-                  "L'EL1 est un camion léger électrique à batterie conçu pour la ville, destiné aux flottes de livraison, aux opérateurs de services et aux carrossiers qui recherchent une plateforme urbaine plus silencieuse et plus propre.",
-                  "O EL1 é um caminhão leve elétrico a bateria voltado para a cidade, pensado para frotas de entrega, operadores de serviço e implementadores que precisam de uma plataforma urbana mais silenciosa e limpa."
+                  "The AT01E is a city-focused battery-electric light truck for delivery fleets, service operators and body builders that need a quieter and cleaner urban vehicle platform.",
+                  "AT01E 是面向城市配送车队、服务运营商和上装厂的纯电轻卡平台，适合需要低噪声、低排放城市车辆的商用场景。",
+                  "El AT01E es un camión ligero eléctrico a batería enfocado en la ciudad, pensado para flotas de reparto, operadores de servicio y carroceros que necesitan una plataforma urbana más silenciosa y limpia.",
+                  "AT01E شاحنة خفيفة كهربائية بالبطارية موجهة للمدن، مناسبة لأساطيل التوصيل ومشغلي الخدمات ومصنعي الهياكل الذين يحتاجون إلى منصة حضرية أكثر هدوءًا ونظافة.",
+                  "L'AT01E est un camion léger électrique à batterie conçu pour la ville, destiné aux flottes de livraison, aux opérateurs de services et aux carrossiers qui recherchent une plateforme urbaine plus silencieuse et plus propre.",
+                  "O AT01E é um caminhão leve elétrico a bateria voltado para a cidade, pensado para frotas de entrega, operadores de serviço e implementadores que precisam de uma plataforma urbana mais silenciosa e limpa."
                 )}
               </p>
             </div>
@@ -1004,7 +1004,7 @@ export default function ElectricLightTruckDetail() {
                       fontFamily: FONT_FAMILY,
                       fontWeight: 400,
                       fontSize: "var(--text-label)",
-                      lineHeight: 1.5,
+                      lineHeight: "var(--leading-control)",
                       color: COLORS.textSoft,
                     }}
                   >
@@ -1166,7 +1166,7 @@ export default function ElectricLightTruckDetail() {
                   letterSpacing: 0,
                   textTransform,
                   color: COLORS.accentLight,
-                  lineHeight: 1.25,
+                  lineHeight: "var(--leading-caption)",
                 }}
               >
                 {getLabel(
@@ -1267,7 +1267,7 @@ export default function ElectricLightTruckDetail() {
                     fontFamily: FONT_FAMILY,
                     fontWeight: 400,
                     fontSize: "var(--text-label)",
-                    lineHeight: 1.5,
+                    lineHeight: "var(--leading-control)",
                     color: COLORS.textSoft,
                     overflowWrap: "break-word",
                   }}
@@ -1455,7 +1455,7 @@ export default function ElectricLightTruckDetail() {
                       fontFamily: FONT_FAMILY,
                       fontWeight: 400,
                       fontSize: "var(--text-label)",
-                      lineHeight: 1.5,
+                      lineHeight: "var(--leading-control)",
                       color: COLORS.textSoft,
                       overflowWrap: "break-word",
                     }}
@@ -1548,12 +1548,12 @@ export default function ElectricLightTruckDetail() {
                 }}
               >
                 {getLabel(
-                  "The EL1 platform can support several commercial body styles, helping operators manage different city service tasks with a common electric chassis.",
-                  "EL1 平台可支持多种商用上装，帮助运营方用同一电动底盘覆盖不同城市服务任务。",
-                  "La plataforma EL1 puede admitir varios tipos de carrocería comercial, ayudando a los operadores a cubrir diferentes tareas urbanas con un chasis eléctrico común.",
-                  "يمكن لمنصة EL1 دعم عدة أنماط من الهياكل التجارية، مما يساعد المشغلين على إدارة مهام حضرية مختلفة باستخدام شاسيه كهربائي مشترك.",
-                  "La plateforme EL1 peut prendre en charge plusieurs types de carrosseries commerciales, aidant les opérateurs à gérer différentes missions urbaines avec un châssis électrique commun.",
-                  "A plataforma EL1 pode suportar vários tipos de carroceria comercial, ajudando operadores a atender diferentes tarefas urbanas com um chassi elétrico comum."
+                  "The AT01E platform can support several commercial body styles, helping operators manage different city service tasks with a common electric chassis.",
+                  "AT01E 平台可支持多种商用上装，帮助运营方用同一电动底盘覆盖不同城市服务任务。",
+                  "La plataforma AT01E puede admitir varios tipos de carrocería comercial, ayudando a los operadores a cubrir diferentes tareas urbanas con un chasis eléctrico común.",
+                  "يمكن لمنصة AT01E دعم عدة أنماط من الهياكل التجارية، مما يساعد المشغلين على إدارة مهام حضرية مختلفة باستخدام شاسيه كهربائي مشترك.",
+                  "La plateforme AT01E peut prendre en charge plusieurs types de carrosseries commerciales, aidant les opérateurs à gérer différentes missions urbaines avec un châssis électrique commun.",
+                  "A plataforma AT01E pode suportar vários tipos de carroceria comercial, ajudando operadores a atender diferentes tarefas urbanas com um chassi elétrico comum."
                 )}
               </p>
             </div>
@@ -1603,7 +1603,7 @@ export default function ElectricLightTruckDetail() {
                       fontFamily: FONT_FAMILY,
                       fontWeight: 400,
                       fontSize: "var(--text-label)",
-                      lineHeight: 1.5,
+                      lineHeight: "var(--leading-control)",
                       color: COLORS.textSoft,
                       overflowWrap: "break-word",
                     }}

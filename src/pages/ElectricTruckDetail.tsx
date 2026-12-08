@@ -581,7 +581,7 @@ export default function ElectricTruckDetail() {
                 letterSpacing: 0,
                 textTransform,
                 fontSize: "var(--text-caption)",
-                lineHeight: 1.25,
+                lineHeight: "var(--leading-caption)",
               }}
             >
               <span
@@ -719,7 +719,7 @@ export default function ElectricTruckDetail() {
                     fontWeight: 600,
                     fontSize:
                       "var(--text-card-title)",
-                    lineHeight: isZh || isAr ? 1.12 : 1,
+                    lineHeight: "var(--leading-heading)",
                     color: COLORS.textMain,
                     letterSpacing: 0,
                     whiteSpace: "normal",
@@ -748,7 +748,7 @@ export default function ElectricTruckDetail() {
                     textTransform,
                     color: COLORS.accentLight,
                     marginTop: "0.85rem",
-                    lineHeight: 1.28,
+                    lineHeight: "var(--leading-caption)",
                     overflowWrap: "break-word",
                   }}
                 >
@@ -1033,7 +1033,7 @@ export default function ElectricTruckDetail() {
                         textTransform,
                         color: COLORS.accentLight,
                         marginBottom: "0.55rem",
-                        lineHeight: 1.25,
+                        lineHeight: "var(--leading-caption)",
                         overflowWrap: "break-word",
                       }}
                     >
@@ -1052,7 +1052,7 @@ export default function ElectricTruckDetail() {
                         fontFamily: FONT_FAMILY,
                         fontWeight: 600,
                         fontSize: "var(--text-lead)",
-                        lineHeight: 1.22,
+                        lineHeight: "var(--leading-heading)",
                         color: COLORS.textMain,
                         letterSpacing: 0,
                         overflowWrap: "break-word",
@@ -1127,7 +1127,7 @@ export default function ElectricTruckDetail() {
                         color:
                           index % 2 === 0 ? COLORS.accentLight : "#A9B3FF",
                         marginBottom: "0.45rem",
-                        lineHeight: 1.25,
+                        lineHeight: "var(--leading-caption)",
                         overflowWrap: "break-word",
                       }}
                     >
@@ -1146,7 +1146,7 @@ export default function ElectricTruckDetail() {
                         fontFamily: FONT_FAMILY,
                         fontWeight: 400,
                         fontSize: "var(--text-body)",
-                        lineHeight: 1.32,
+                        lineHeight: "var(--leading-body)",
                         color: COLORS.textMain,
                         letterSpacing: 0,
                         overflowWrap: "break-word",
@@ -1197,7 +1197,7 @@ export default function ElectricTruckDetail() {
                   letterSpacing: 0,
                   textTransform,
                   color: COLORS.accentLight,
-                  lineHeight: 1.25,
+                  lineHeight: "var(--leading-caption)",
                 }}
               >
                 {getLabel(
@@ -1301,7 +1301,7 @@ export default function ElectricTruckDetail() {
                     fontFamily: FONT_FAMILY,
                     fontWeight: 400,
                     fontSize: "var(--text-label)",
-                    lineHeight: 1.5,
+                    lineHeight: "var(--leading-control)",
                     color: COLORS.textSoft,
                     overflowWrap: "break-word",
                   }}

@@ -437,7 +437,7 @@ export default function DieselTruck2Detail() {
                     fontWeight: 600,
                     fontSize:
                       "var(--text-metric)",
-                    lineHeight: 1,
+                    lineHeight: "var(--leading-heading)",
                     color: COLORS.textMain,
                     letterSpacing: 0,
                     whiteSpace: "nowrap",

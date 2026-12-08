@@ -39,7 +39,7 @@
 .driving-page main h1 { font-size: var(--text-hero); font-weight: 700; }
 .driving-page main h2 { font-size: var(--text-section); }
 .driving-page main h3 { font-size: var(--text-card-title); }
-.driving-page main h4 { font-size: var(--text-body); line-height: 1.5; }
+.driving-page main h4 { font-size: var(--text-body); line-height: var(--leading-body); }
 .driving-page main p { font-size: var(--text-body); line-height: var(--leading-body); }
 .driving-page main .driving-hero-scope { font-size: var(--text-lead); font-weight: 600; }
 .driving-page main :is(.driving-eyebrow, .driving-section-index, .driving-safety li > span, .driving-odd-note h4 > span, .driving-research li > span, .driving-scenario-route) {
@@ -67,13 +67,10 @@
 .driving-page main .driving-function-code {
   font-size: var(--text-lead);
   font-weight: 600;
-  line-height: 1.4;
+  line-height: var(--leading-heading);
 }
 .driving-page:lang(zh) main {
   line-break: strict;
-}
-.driving-page:lang(zh) main :is(h2, h3) {
-  line-height: 1.4;
 }
 
 .driving-page *, .driving-page *::before, .driving-page *::after { box-sizing: border-box; }

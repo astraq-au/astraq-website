@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { useLanguage } from "../i18n/LanguageContext";
 import teamMembers from "../i18n/aboutTeam.json";
 import { translateVi } from "../i18n/vietnameseFallback";
+import "./About.css";
 
 const ACCENT_COLOR = "#C9A46A";
 const HERO_BG = "/images/about/about-at01d-mixer.svg";
@@ -178,7 +179,8 @@ export default function About() {
     >
       {/* Hero */}
       <section
-        className="relative flex min-h-screen items-center overflow-hidden"
+        className="about-hero relative flex min-h-screen items-center overflow-hidden"
+        lang={language}
         style={{
           paddingTop: "clamp(7rem, 9vw, 11rem)",
           paddingBottom: "clamp(5rem, 8vw, 9rem)",
@@ -231,7 +233,7 @@ export default function About() {
           </Link>
 
           <h1
-            className="max-w-[1100px] font-semibold leading-[0.98] tracking-normal text-white"
+            className="about-hero-title max-w-[1100px] font-semibold leading-[0.98] tracking-normal text-white"
             style={{
               fontSize:
                 "var(--text-hero)",
@@ -248,6 +250,31 @@ export default function About() {
               "Engenharia para a Mobilidade Pesada Global"
             )}
           </h1>
+
+          <div className="about-company-intro mt-7 text-white/95 sm:mt-8">
+            <p>
+              {getLabel(
+                "Founded in Melbourne, Australia, ASTRAQ provides diesel heavy trucks, new-energy commercial vehicles and operating solutions for overseas markets, including prime movers, tippers, cargo trucks and mixers. Starting with Australian operating needs, we focus on safety and compliance, reliability and durability, operating efficiency and whole-life costs.",
+                "ASTRAQ 成立于澳大利亚墨尔本，面向海外市场提供柴油重卡、新能源商用车及运营解决方案，涵盖牵引、自卸、载货与搅拌等车型。以澳洲运营需求为起点，聚焦安全合规、可靠耐用、运营效率与全生命周期成本。",
+                "Fundada en Melbourne, Australia, ASTRAQ ofrece camiones pesados diésel, vehículos comerciales de nueva energía y soluciones operativas para mercados internacionales, con tractocamiones, volquetes, camiones de carga y hormigoneras. Partiendo de las necesidades operativas de Australia, nos centramos en la seguridad y el cumplimiento normativo, la fiabilidad y durabilidad, la eficiencia operativa y los costes del ciclo de vida.",
+                "تأسست ASTRAQ في ملبورن بأستراليا، وتقدم شاحنات ثقيلة تعمل بالديزل ومركبات تجارية تعمل بالطاقة الجديدة وحلول تشغيل للأسواق الخارجية، تشمل القاطرات وشاحنات التفريغ والبضائع وخلط الخرسانة. وانطلاقًا من احتياجات التشغيل في أستراليا، نركز على السلامة والامتثال والموثوقية والمتانة وكفاءة التشغيل وتكاليف دورة الحياة.",
+                "Fondée à Melbourne, en Australie, ASTRAQ propose des poids lourds diesel, des véhicules utilitaires à énergies nouvelles et des solutions d’exploitation pour les marchés internationaux, avec des tracteurs routiers, bennes, porteurs et malaxeurs. À partir des besoins opérationnels australiens, nous privilégions la sécurité et la conformité, la fiabilité et la durabilité, l’efficacité opérationnelle et le coût du cycle de vie.",
+                "Fundada em Melbourne, na Austrália, a ASTRAQ oferece caminhões pesados a diesel, veículos comerciais de nova energia e soluções operacionais para mercados internacionais, incluindo cavalos mecânicos, basculantes, caminhões de carga e betoneiras. Partindo das necessidades operacionais australianas, priorizamos segurança e conformidade, confiabilidade e durabilidade, eficiência operacional e custos do ciclo de vida.",
+                "Được thành lập tại Melbourne, Úc, ASTRAQ cung cấp xe tải hạng nặng diesel, xe thương mại năng lượng mới và giải pháp vận hành cho thị trường quốc tế, gồm xe đầu kéo, xe ben, xe tải chở hàng và xe trộn bê tông. Xuất phát từ nhu cầu vận hành tại Úc, chúng tôi chú trọng an toàn và tuân thủ, độ tin cậy và độ bền, hiệu quả vận hành và chi phí vòng đời."
+              )}
+            </p>
+            <p>
+              {getLabel(
+                "For line-haul logistics, construction, urban delivery, port drayage and concrete transport, we will continue to bring together vehicles, bodywork, energy supply and after-sales resources to provide more competitive commercial vehicle solutions.",
+                "面向干线物流、工程建设、城市配送、港口短驳及混凝土运输，我们将持续整合车辆、上装、能源补给与售后服务资源，为客户提供更具竞争力的商用车解决方案。",
+                "Para la logística de larga distancia, la construcción, la distribución urbana, los traslados portuarios y el transporte de hormigón, seguiremos integrando vehículos, carrocerías, suministro energético y recursos de posventa para ofrecer soluciones de vehículos comerciales más competitivas.",
+                "ولخدمة النقل اللوجستي بين المدن والبناء والتوزيع الحضري والنقل القصير من الموانئ وإليها ونقل الخرسانة، سنواصل دمج موارد المركبات والهياكل والتزود بالطاقة وخدمات ما بعد البيع لتقديم حلول مركبات تجارية أكثر تنافسية.",
+                "Pour la logistique longue distance, la construction, la livraison urbaine, les transferts portuaires et le transport de béton, nous continuerons à réunir véhicules, carrosseries, approvisionnement énergétique et ressources après-vente pour proposer des solutions de véhicules utilitaires plus compétitives.",
+                "Para logística de longa distância, construção, entregas urbanas, transporte portuário de curta distância e transporte de concreto, continuaremos a integrar veículos, implementos, abastecimento de energia e recursos de pós-venda para oferecer soluções de veículos comerciais mais competitivas.",
+                "Đối với logistics đường dài, xây dựng, giao hàng đô thị, vận chuyển quãng ngắn tại cảng và vận chuyển bê tông, chúng tôi sẽ tiếp tục tích hợp nguồn lực về phương tiện, phần thân xe chuyên dụng, tiếp năng lượng và dịch vụ hậu mãi để cung cấp các giải pháp xe thương mại cạnh tranh hơn."
+              )}
+            </p>
+          </div>
         </div>
       </section>
 

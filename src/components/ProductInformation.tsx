@@ -13,8 +13,8 @@ export const productLabels: Record<Language, { overview: string; specifications:
 };
 
 export function ProductName({ text }: { text: string }) {
-  return <>{text.split(/((?:AT01D|DPM1|EPM1|EL1)(?: [68]×4)?|[68]×4)/g).map((part, index) =>
-    /^(?:AT01D|DPM1|EPM1|EL1|[68]×4)/.test(part)
+  return <>{text.split(/((?:AT01D|DPM1|EPM1|AT01E)(?: [68]×4)?|[68]×4)/g).map((part, index) =>
+    /^(?:AT01D|DPM1|EPM1|AT01E|[68]×4)/.test(part)
       ? <bdi className="model-identifier" dir="ltr" key={index}>{part}</bdi>
       : /[\u3400-\u9fff]/.test(part) ? <span className="product-name-description" key={index}>{part}</span> : part
   )}</>;

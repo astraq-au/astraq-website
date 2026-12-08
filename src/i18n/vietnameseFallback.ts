@@ -121,7 +121,7 @@ const dictionary: Record<string, string> = {
   "AT01D 8×4 Mixer": "Xe trộn AT01D 8×4",
   "DPM1 6×4 Prime Mover": "Đầu kéo DPM1 6×4",
   "EPM1 6×4 Electric Prime Mover": "Đầu kéo điện EPM1 6×4",
-  "EL1 Electric City Cab": "Cabin đô thị điện EL1",
+  "AT01E Electric City Cab": "Cabin đô thị điện AT01E",
   "Battery-Electric Prime Mover": "Đầu kéo điện chạy pin",
   "Battery-Electric Light Truck": "Xe tải nhẹ điện chạy pin",
   "6×4 Battery-Electric Prime Mover": "Đầu kéo điện chạy pin 6×4",
@@ -350,10 +350,10 @@ const dictionary: Record<string, string> = {
     "Hỗ trợ chăm sóc đơn giản, tiện nghi và trợ giúp cá nhân trong môi trường trong nhà có cấu trúc.",
   "Supports energy recovery during repeated braking on city routes.":
     "Hỗ trợ thu hồi năng lượng khi phanh lặp lại trên tuyến đô thị.",
-  "The EL1 is a city-focused battery-electric light truck for delivery fleets, service operators and body builders that need a quieter and cleaner urban vehicle platform.":
-    "EL1 là xe tải nhẹ điện chạy pin tập trung cho đô thị, dành cho đội giao hàng, đơn vị dịch vụ và nhà đóng thân xe cần nền tảng đô thị êm hơn và sạch hơn.",
-  "The EL1 platform can support several commercial body styles, helping operators manage different city service tasks with a common electric chassis.":
-    "Nền tảng EL1 hỗ trợ nhiều kiểu thân xe thương mại, giúp đơn vị vận hành quản lý các nhiệm vụ dịch vụ đô thị khác nhau trên cùng một khung gầm điện.",
+  "The AT01E is a city-focused battery-electric light truck for delivery fleets, service operators and body builders that need a quieter and cleaner urban vehicle platform.":
+    "AT01E là xe tải nhẹ điện chạy pin tập trung cho đô thị, dành cho đội giao hàng, đơn vị dịch vụ và nhà đóng thân xe cần nền tảng đô thị êm hơn và sạch hơn.",
+  "The AT01E platform can support several commercial body styles, helping operators manage different city service tasks with a common electric chassis.":
+    "Nền tảng AT01E hỗ trợ nhiều kiểu thân xe thương mại, giúp đơn vị vận hành quản lý các nhiệm vụ dịch vụ đô thị khác nhau trên cùng một khung gầm điện.",
   "The EPM1 combines a high-voltage electric platform, dual-motor drive and regenerative braking to support heavy-duty transport routes with planned charging or battery-swap operation.":
     "EPM1 kết hợp nền tảng điện áp cao, dẫn động hai động cơ và phanh tái sinh để hỗ trợ tuyến vận tải hạng nặng với kế hoạch sạc hoặc đổi pin.",
   "The Solar-Storage-Charging Integrated Station is designed as a distributed clean energy platform for commercial sites and transport operations. It combines photovoltaic generation, battery storage and charging infrastructure into a coordinated system.":

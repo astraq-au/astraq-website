@@ -284,13 +284,15 @@ export default function HeroSection() {
       {/* Content */}
       <div
         className="relative z-10 text-center px-6 sm:px-8 lg:px-12 max-w-[90vw] 2xl:max-w-[1500px] mx-auto flex flex-col items-center justify-center h-full"
+        lang={language}
+        dir={language === "ar" ? "rtl" : "ltr"}
         style={{
           opacity: visible && !hideHeroContent ? 1 : 0,
           transform:
             visible && !hideHeroContent ? "translateY(0)" : "translateY(24px)",
           transition: "opacity 1.2s ease, transform 1.2s ease",
           pointerEvents: hideHeroContent ? "none" : "auto",
-          direction: "ltr",
+          direction: language === "ar" ? "rtl" : "ltr",
         }}
       >
         {/* Main headline */}
@@ -368,7 +370,7 @@ export default function HeroSection() {
                   fontWeight: 600,
                   fontSize: "var(--text-lead)",
                   color: "#FFFFFF",
-                  lineHeight: 1.04,
+                  lineHeight: "var(--leading-heading)",
                   letterSpacing: 0,
                 }}
               >

@@ -2,13 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 import { useLanguage, type Language } from "../i18n/LanguageContext";
 import { articles, formatPublicationDate } from "../news/articles";
-import {
-  newsContainer,
-  newsStoryGrid,
-  newsStoryTitle,
-  newsSummary,
-  newsThumbnail,
-} from "../news/layout";
+import { newsContainer } from "../news/layout";
 
 const labels: Record<Language, { title: string; all: string }> = {
   en: { title: "Latest News", all: "View all news" },
@@ -20,22 +14,18 @@ const labels: Record<Language, { title: string; all: string }> = {
   vi: { title: "Tin mới nhất", all: "Xem tất cả tin tức" },
 };
 
-const latestArticle = [...articles].sort((a, b) =>
-  b.publishedOn.localeCompare(a.publishedOn)
-)[0];
+const latestArticles = [...articles]
+  .sort((a, b) => b.publishedOn.localeCompare(a.publishedOn))
+  .slice(0, 4);
 const focusStyle =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#876635]";
 
 export default function HomeNewsSection() {
   const { language, isRTL } = useLanguage();
-  if (!latestArticle) return null;
+  if (!latestArticles.length) return null;
 
   const locale = language === "zh" ? "zh" : "en";
   const { title, all } = labels[language];
-  const story = latestArticle.content[locale];
-  const coverIndex = latestArticle.coverImageIndex ?? 0;
-  const coverImage = latestArticle.images[coverIndex];
-  const coverDimensions = latestArticle.imageDimensions?.[coverIndex];
 
   return (
     <section
@@ -64,40 +54,51 @@ export default function HomeNewsSection() {
           </Link>
         </header>
 
-        <article lang={locale} dir="ltr" className="news-copy mt-6 sm:mt-8">
-          <Link
-            href={`/news/${latestArticle.id}`}
-            aria-labelledby="home-news-article-title"
-            className={`group ${coverImage ? newsStoryGrid : "block"} ${focusStyle}`}
-          >
-            {coverImage && (
-              <img
-                src={coverImage}
-                alt=""
-                width={coverDimensions?.width ?? 1448}
-                height={coverDimensions?.height ?? 1086}
-                loading="lazy"
-                decoding="async"
-                className={newsThumbnail}
-              />
-            )}
-            <div className="min-w-0">
-              <h3
-                id="home-news-article-title"
-                className={`${newsStoryTitle} [font-family:inherit] transition-colors group-hover:text-[#75582E] group-hover:underline group-hover:underline-offset-4`}
-              >
-                {story.title}
-              </h3>
-              <time
-                dateTime={latestArticle.publishedOn}
-                className="mt-3 block text-sm text-black/65 sm:text-base"
-              >
-                {formatPublicationDate(latestArticle.publishedOn, locale)}
-              </time>
-              <p className={`${newsSummary} text-black/78`}>{story.summary}</p>
-            </div>
-          </Link>
-        </article>
+        <ul className="home-news-grid mt-6 sm:mt-8">
+          {latestArticles.map(article => {
+            const story = article.content[locale];
+            const coverIndex = article.coverImageIndex ?? 0;
+            const coverImage = article.images[coverIndex];
+            const coverDimensions = article.imageDimensions?.[coverIndex];
+            const titleId = `home-news-title-${article.id}`;
+
+            return (
+              <li key={article.id} className="min-w-0">
+                <article lang={locale} dir="ltr" className="news-copy h-full">
+                  <Link
+                    href={`/news/${article.id}`}
+                    aria-labelledby={titleId}
+                    className={`home-news-card ${coverImage ? "" : "home-news-card--text-only"} ${focusStyle}`}
+                  >
+                    {coverImage && (
+                      <img
+                        src={coverImage}
+                        alt=""
+                        width={coverDimensions?.width ?? 1448}
+                        height={coverDimensions?.height ?? 1086}
+                        loading="lazy"
+                        decoding="async"
+                        className="home-news-card-image"
+                      />
+                    )}
+                    <div className="home-news-card-body">
+                      <time
+                        dateTime={article.publishedOn}
+                        className="news-publication-date block text-black/65"
+                      >
+                        {formatPublicationDate(article.publishedOn, locale)}
+                      </time>
+                      <h3 id={titleId} className="home-news-card-title">
+                        {story.title}
+                      </h3>
+                      <p className="home-news-card-summary">{story.summary}</p>
+                    </div>
+                  </Link>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

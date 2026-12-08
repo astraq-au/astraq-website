@@ -140,7 +140,7 @@ const truckModels = [
     imageScale: 0.95,
   },
   {
-    name: "EL1",
+    name: "AT01E",
     shortName: {
       en: "Electric Light Truck",
       zh: "电动轻卡",
@@ -372,7 +372,7 @@ function ProductSelector() {
                       fontSize: "var(--text-body)",
                       letterSpacing: 0,
                       textTransform: "none",
-                      lineHeight: 1.1,
+                      lineHeight: "var(--leading-body)",
                     }}
                   >
                     {getLocalizedText(model.shortName, currentLanguage)}
@@ -563,7 +563,7 @@ function SolarStationSection() {
                   letterSpacing: 0,
                   textTransform: "none",
                   color: "#FFFFFF",
-                  lineHeight: 1.15,
+                  lineHeight: "var(--leading-heading)",
                   maxWidth: "850px",
                 }}
               >
@@ -606,7 +606,7 @@ function SolarStationSection() {
                         letterSpacing: 0,
                         textTransform: "none",
                         color: "rgba(0,0,0,0.84)",
-                        lineHeight: 1.08,
+                        lineHeight: "var(--leading-heading)",
                       }}
                     >
                       {getLocalizedText(card.metric, currentLanguage)}
@@ -620,7 +620,7 @@ function SolarStationSection() {
                         letterSpacing: 0,
                         textTransform: "none",
                         color: ACCENT_COLOR,
-                        lineHeight: 1.35,
+                        lineHeight: "var(--leading-control)",
                       }}
                     >
                       {getLocalizedText(card.label, currentLanguage)}

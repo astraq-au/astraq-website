@@ -1,0 +1,28 @@
+.about-hero-title {
+  max-inline-size: var(--measure-title);
+  line-height: var(--leading-heading);
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: manual;
+  text-wrap: balance;
+}
+
+.about-company-intro {
+  max-inline-size: min(56rem, var(--measure-copy));
+  font-size: var(--text-lead);
+  line-height: var(--leading-reading);
+  text-align: start;
+  word-break: normal;
+  overflow-wrap: break-word;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 35%);
+}
+
+.about-company-intro p + p {
+  margin-block-start: 1em;
+}
+
+.about-hero:lang(zh) .about-company-intro p {
+  text-indent: 2em;
+  text-align: justify;
+  text-justify: inter-ideograph;
+}

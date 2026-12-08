@@ -276,7 +276,7 @@ const heavyTruckGroups = [
         imageOffsetY: 0,
       },
       {
-        name: "EL1",
+        name: "AT01E",
         href: "/products/electric-truck-2",
         image: "/electric2.png",
         catalogImage: false,
@@ -291,7 +291,7 @@ const defaultNavTextStyle = {
   fontFamily: FONT_FAMILY,
   fontWeight: 600,
   fontSize: "var(--text-control)",
-  lineHeight: 1,
+  lineHeight: "var(--leading-control)",
   letterSpacing: 0,
   textTransform: "none" as const,
   color: "rgba(255,255,255,0.85)",
@@ -306,7 +306,7 @@ const menuTabTextStyle = {
   fontFamily: FONT_FAMILY,
   fontWeight: 600,
   fontSize: "var(--text-control)",
-  lineHeight: 1,
+  lineHeight: "var(--leading-control)",
   letterSpacing: 0,
   textTransform: "none" as const,
 };
@@ -315,7 +315,7 @@ const modelNameTextStyle = {
   fontFamily: FONT_FAMILY,
   fontWeight: 600,
   fontSize: "var(--text-label)",
-  lineHeight: 1.1,
+  lineHeight: "var(--leading-control)",
   letterSpacing: 0,
   textTransform: "none" as const,
 };
@@ -736,7 +736,7 @@ export default function Navbar() {
                               fontFamily: FONT_FAMILY,
                               fontWeight: 600,
                               fontSize: "var(--text-control)",
-                              lineHeight: 1,
+                              lineHeight: "var(--leading-control)",
                               letterSpacing: 0,
                               textTransform: "none",
                               color:
@@ -784,7 +784,7 @@ export default function Navbar() {
                   fontFamily: FONT_FAMILY,
                   fontWeight: 600,
                   fontSize: "var(--text-control)",
-                  lineHeight: 1,
+                  lineHeight: "var(--leading-control)",
                   letterSpacing: 0,
                   color: lightHeader ? "#1f283e" : "rgba(255,255,255,0.92)",
                   background: lightHeader ? "#FFFFFF" : "rgba(255,255,255,0.08)",
@@ -855,7 +855,7 @@ export default function Navbar() {
                         fontFamily: FONT_FAMILY,
                         fontWeight: currentLanguage === item.code ? 700 : 500,
                         fontSize: "var(--text-control)",
-                        lineHeight: 1.2,
+                        lineHeight: "var(--leading-control)",
                         cursor: "pointer",
                       }}
                     >
@@ -879,7 +879,7 @@ export default function Navbar() {
                   fontFamily: FONT_FAMILY,
                   fontWeight: 600,
                   fontSize: "var(--text-control)",
-                  lineHeight: 1,
+                  lineHeight: "var(--leading-control)",
                   letterSpacing: 0,
                   color: lightHeader ? "#1f283e" : "rgba(255,255,255,0.92)",
                   background: lightHeader ? "#FFFFFF" : "rgba(255,255,255,0.08)",
@@ -934,7 +934,7 @@ export default function Navbar() {
                         fontFamily: FONT_FAMILY,
                         fontWeight: currentLanguage === item.code ? 700 : 500,
                         fontSize: "var(--text-control)",
-                        lineHeight: 1.2,
+                        lineHeight: "var(--leading-control)",
                         cursor: "pointer",
                       }}
                     >
@@ -1021,7 +1021,7 @@ export default function Navbar() {
                 fontFamily: FONT_FAMILY,
                 fontWeight: 600,
                 fontSize: "var(--text-control)",
-                lineHeight: 1,
+                lineHeight: "var(--leading-control)",
                 letterSpacing: 0,
                 textTransform: "none",
                 color: "rgba(255,255,255,0.85)",

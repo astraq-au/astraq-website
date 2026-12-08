@@ -59,7 +59,7 @@
 .product-action:focus-visible { outline: 2px solid #1671b2; outline-offset: 4px; }
 
 #overview, #specifications { scroll-margin-top: 128px; }
-.product-name-description { white-space: nowrap; }
+.product-name-description { white-space: normal; }
 .product-specification-panel { min-width: 0; align-self: start; }
 .product-specifications { --spec-rule: #cbd5df; --spec-label: #455564; --spec-text: #202b35; }
 .product-specifications-dark { --spec-rule: #526777; --spec-label: #c6d7e1; --spec-text: #fff; }
@@ -77,7 +77,7 @@
   text-align: start;
   vertical-align: top;
   line-height: var(--leading-body);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .product-specifications th { width: 38%; padding-inline-end: 24px; font-size: var(--text-label); font-weight: 500; color: var(--spec-label); }
 .product-specifications td { font-size: var(--text-body); font-weight: 400; color: var(--spec-text); font-variant-numeric: tabular-nums; }

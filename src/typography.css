@@ -18,6 +18,7 @@
 :root {
   --font-site: "Roboto", "Noto Sans Arabic", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
   --text-hero: 2.25rem;
+  --text-article-title: 2rem;
   --text-section: 1.875rem;
   --text-card-title: 1.5rem;
   --text-metric: 2rem;
@@ -25,19 +26,67 @@
   --text-body: 1.125rem;
   --text-label: 1rem;
   --text-control: 1rem;
-  --text-caption: 0.875rem;
-  --leading-heading: 1.18;
-  --leading-body: 1.65;
+  --text-caption: 1rem;
+  --leading-heading: 1.2;
+  --leading-body: 1.7;
+  --leading-reading: 1.8;
+  --leading-control: 1.5;
+  --leading-caption: 1.6;
+  --measure-copy: 68ch;
+  --measure-title: 22ch;
 }
 
-:root:lang(ar) {
+[lang|="en"], [lang|="es"], [lang|="fr"], [lang|="pt"] {
+  --leading-heading: 1.2;
+  --leading-body: 1.7;
+  --leading-reading: 1.8;
+  --leading-control: 1.5;
+  --leading-caption: 1.6;
+  --measure-copy: 68ch;
+  --measure-title: 22ch;
+  line-break: auto;
+  hyphens: manual;
+}
+
+[lang|="zh"] {
+  --leading-heading: 1.35;
+  --leading-body: 1.8;
+  --leading-reading: 1.9;
+  --leading-control: 1.5;
+  --leading-caption: 1.7;
+  --measure-copy: 40em;
+  --measure-title: 16em;
+  line-break: strict;
+  hyphens: none;
+  text-autospace: normal;
+}
+
+[lang|="ar"] {
   --leading-heading: 1.45;
   --leading-body: 1.85;
+  --leading-reading: 1.9;
+  --leading-control: 1.7;
+  --leading-caption: 1.85;
+  --measure-copy: 64ch;
+  --measure-title: 22ch;
+  hyphens: none;
+}
+
+[lang|="vi"] {
+  --leading-heading: 1.35;
+  --leading-body: 1.8;
+  --leading-reading: 1.85;
+  --leading-control: 1.6;
+  --leading-caption: 1.75;
+  --measure-copy: 68ch;
+  --measure-title: 22ch;
+  hyphens: manual;
 }
 
 @media (min-width: 768px) {
   :root {
     --text-hero: 3rem;
+    --text-article-title: 2.25rem;
     --text-section: 2.25rem;
     --text-metric: 2.5rem;
     --text-lead: 1.375rem;
@@ -47,6 +96,7 @@
 @media (min-width: 1200px) {
   :root {
     --text-hero: 4rem;
+    --text-article-title: 2.5rem;
     --text-section: 2.5rem;
   }
 }
@@ -55,6 +105,8 @@ body {
   font-size: var(--text-body);
   line-height: var(--leading-body);
   -webkit-font-smoothing: antialiased;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 
 button, input, select, textarea {
@@ -68,7 +120,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Keep model identifiers intact without forcing the entire heading onto one line. */
-.model-identifier { white-space: nowrap; }
+.model-identifier { white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
 
 main p { text-wrap: pretty; }
 

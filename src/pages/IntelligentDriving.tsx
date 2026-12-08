@@ -8,7 +8,7 @@ import { drivingEditorialCopy } from "../i18n/drivingEditorial";
 import "./IntelligentDriving.css";
 
 const models = [
-  { code: "EL1", image: "el1-studio", width: 1448, height: 1086, subject: { x: 98, y: 256, width: 1263, height: 591 } },
+  { code: "AT01E", image: "el1-studio", width: 1448, height: 1086, subject: { x: 98, y: 256, width: 1263, height: 591 } },
   { code: "EPM1", image: "epm1-studio", width: 1306, height: 979, subject: { x: 14, y: 50, width: 1292, height: 818 } },
 ];
 const environments = [

@@ -65,6 +65,7 @@ export const articles: Article[] = [
         captions: [
           "The ASTRAQ team presents the company’s business and development plans to the delegation.",
           "Delegates learn about ASTRAQ’s commercial vehicle products and business direction.",
+          "The delegation learns about ASTRAQ’s commercial vehicle and supporting energy plans.",
           "The delegation attends a presentation at ASTRAQ headquarters.",
           "Members of the Jinhua Overseas Chinese Chamber of Commerce delegation and the ASTRAQ team.",
         ],
@@ -99,6 +100,7 @@ export const articles: Article[] = [
         captions: [
           "ASTRAQ 团队向金华市侨商会代表团介绍公司业务与发展规划",
           "代表团了解 ASTRAQ 商用车产品与业务布局",
+          "代表团在 ASTRAQ 总部了解商用车及配套能源规划",
           "来访嘉宾在 ASTRAQ 总部听取公司介绍",
           "金华市侨商会代表团与 ASTRAQ 团队合影",
         ],
@@ -107,10 +109,11 @@ export const articles: Article[] = [
     images: [
       "/images/news/2/astraq-headquarters-presentation.webp",
       "/images/news/2/astraq-business-overview.webp",
+      "/images/news/2/astraq-energy-planning-discussion.webp",
       "/images/news/2/astraq-delegation-meeting.webp",
       "/images/news/2/jinhua-delegation-group.webp",
     ],
-    coverImageIndex: 1,
+    coverImageIndex: 2,
     imageDimensions: [
       {
         width: 2047,
@@ -119,6 +122,10 @@ export const articles: Article[] = [
       {
         width: 2047,
         height: 1151,
+      },
+      {
+        width: 2048,
+        height: 1536,
       },
       {
         width: 1707,

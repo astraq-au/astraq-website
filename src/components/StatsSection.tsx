@@ -153,7 +153,7 @@ export default function StatsSection() {
                   fontWeight: 700,
                   fontSize: "var(--text-metric)",
                   color: "#FFFFFF",
-                  lineHeight: 1,
+                  lineHeight: "var(--leading-heading)",
                   letterSpacing: 0,
                 }}
               >
@@ -169,7 +169,7 @@ export default function StatsSection() {
                   textTransform: "none",
                   color: "rgba(255,255,255,0.35)",
                   marginTop: "0.5rem",
-                  lineHeight: 1.45,
+                  lineHeight: "var(--leading-caption)",
                 }}
               >
                 {stat.label[currentLanguage]}

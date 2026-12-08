@@ -5,7 +5,7 @@
 ## 车型展示
 
 - EPM1：项目现有 `public/electric1.png`，转为同构图 `epm1-studio.webp` 及 800 像素版本。
-- EL1：项目现有 `public/electric2.png`，转为同构图 `el1-studio.webp` 及 800 像素版本。
+- AT01E：项目现有 `public/electric2.png`，转为同构图 `el1-studio.webp` 及 800 像素版本。
 - 未生成新的车型、挂车、车道线或智能驾驶硬件；这些是车型设计展示，不标称实拍测试图。
 
 ## 作业环境摄影

@@ -42,7 +42,7 @@ function PublishDate({
   return (
     <time
       dateTime={publishedOn}
-      className="mt-3 block text-sm text-white/72 sm:text-base"
+      className="news-publication-date mt-3 block text-white/72"
     >
       {formatPublicationDate(publishedOn, locale)}
     </time>
@@ -119,6 +119,8 @@ export default function News() {
             <article className="news-article news-copy" lang={locale} dir="ltr">
               <Link
                 href="/news"
+                lang={language}
+                dir={isRTL ? "rtl" : "ltr"}
                 className={`mb-5 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-[#C9A46A] transition-colors hover:text-white sm:mb-7 ${linkFocus}`}
               >
                 <ArrowLeft
