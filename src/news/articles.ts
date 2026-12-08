@@ -13,6 +13,7 @@ export type Article = {
   publishedOn: string;
   content: Record<ArticleLocale, ArticleTranslation>;
   images: string[];
+  coverImageIndex?: number;
   imageDimensions?: { width: number; height: number }[];
 };
 
@@ -109,6 +110,7 @@ export const articles: Article[] = [
       "/images/news/2/astraq-delegation-meeting.webp",
       "/images/news/2/jinhua-delegation-group.webp",
     ],
+    coverImageIndex: 1,
     imageDimensions: [
       {
         width: 2047,

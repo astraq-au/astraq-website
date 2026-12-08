@@ -28,8 +28,7 @@ const labels: Record<Language, { title: string; back: string }> = {
 };
 
 const titleStyle =
-  "text-balance font-sans font-bold tracking-normal wrap-anywhere";
-const articleColumn = "mx-auto w-full max-w-[52rem]";
+  "text-balance font-sans font-bold tracking-normal";
 const linkFocus =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C9A46A]";
 
@@ -64,7 +63,7 @@ function NewsPhoto({
   if (!src) return null;
 
   return (
-    <figure className="mx-auto mt-6 w-full max-w-[58rem] sm:mt-8">
+    <figure className="news-photo">
       <img
         src={src}
         alt={caption}
@@ -74,7 +73,7 @@ function NewsPhoto({
         decoding="async"
         className="block h-auto w-full rounded-sm border border-white/10"
       />
-      <figcaption className="mt-3 text-sm leading-relaxed text-white/72 sm:text-base">
+      <figcaption className="news-photo-caption">
         {caption}
       </figcaption>
     </figure>
@@ -117,7 +116,7 @@ export default function News() {
       >
         {article && content ? (
           <div className={newsContainer}>
-            <div className={articleColumn}>
+            <article className="news-article news-copy" lang={locale} dir="ltr">
               <Link
                 href="/news"
                 className={`mb-5 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-[#C9A46A] transition-colors hover:text-white sm:mb-7 ${linkFocus}`}
@@ -128,22 +127,13 @@ export default function News() {
                 />
                 {back}
               </Link>
-            </div>
-
-            <article lang={locale} dir="ltr">
-              <header className={articleColumn}>
-                <h1
-                  className={`${titleStyle} text-[2rem] leading-tight sm:text-4xl lg:text-5xl`}
-                >
-                  {content.title}
-                </h1>
+              <header>
+                <h1 className="news-article-title">{content.title}</h1>
                 <PublishDate
                   publishedOn={article.publishedOn}
                   locale={locale}
                 />
-                <p className="mt-5 text-xl leading-[1.65] text-white/95 sm:mt-6 sm:text-2xl">
-                  {content.lead}
-                </p>
+                <p className="news-article-lead">{content.lead}</p>
               </header>
 
               <NewsPhoto
@@ -152,24 +142,17 @@ export default function News() {
                 dimensions={article.imageDimensions?.[0]}
               />
 
-              <div className="mt-10 space-y-10 sm:mt-14 sm:space-y-14">
+              <div className="news-article-sections">
                 {content.sections.map((section, index) => (
                   <section key={section.heading}>
-                    <div className={articleColumn}>
-                      <h2
-                        className={`${titleStyle} text-2xl leading-snug sm:text-3xl`}
-                      >
-                        {section.heading}
-                      </h2>
-                      {section.paragraphs.map(paragraph => (
-                        <p
-                          key={paragraph}
-                          className="mt-3 text-lg leading-[1.75] text-white/88 sm:mt-4 sm:text-xl"
-                        >
-                          {paragraph}
-                        </p>
-                      ))}
-                    </div>
+                    <h2 className="news-article-section-title">
+                      {section.heading}
+                    </h2>
+                    {section.paragraphs.map(paragraph => (
+                      <p key={paragraph} className="news-article-paragraph">
+                        {paragraph}
+                      </p>
+                    ))}
                     <NewsPhoto
                       src={article.images[index + 1]}
                       caption={content.captions[index + 1]}
@@ -208,21 +191,24 @@ export default function News() {
             <ul className="divide-y divide-white/15 border-y border-white/15">
               {articles.map(item => {
                 const story = item.content[locale];
+                const coverIndex = item.coverImageIndex ?? 0;
+                const coverImage = item.images[coverIndex];
+                const coverDimensions = item.imageDimensions?.[coverIndex];
 
                 return (
                   <li key={item.id} className="py-6 sm:py-8 lg:py-10">
-                    <article lang={locale} dir="ltr">
+                    <article lang={locale} dir="ltr" className="news-copy">
                       <Link
                         href={`/news/${item.id}`}
                         aria-labelledby={`news-title-${item.id}`}
-                        className={`group ${item.images[0] ? newsStoryGrid : "block"} ${linkFocus}`}
+                        className={`group ${coverImage ? newsStoryGrid : "block"} ${linkFocus}`}
                       >
-                        {item.images[0] && (
+                        {coverImage && (
                           <img
-                            src={item.images[0]}
+                            src={coverImage}
                             alt=""
-                            width={item.imageDimensions?.[0]?.width ?? 1448}
-                            height={item.imageDimensions?.[0]?.height ?? 1086}
+                            width={coverDimensions?.width ?? 1448}
+                            height={coverDimensions?.height ?? 1086}
                             decoding="async"
                             className={newsThumbnail}
                           />

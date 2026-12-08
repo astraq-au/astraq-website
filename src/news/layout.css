@@ -1,0 +1,105 @@
+.news-copy {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.news-copy :is(h1, h2, h3) {
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: none;
+}
+
+.news-copy:lang(zh) {
+  line-break: strict;
+  hyphens: none;
+  text-autospace: normal;
+}
+
+.news-copy:lang(en) {
+  line-break: auto;
+  hyphens: manual;
+}
+
+.news-article {
+  inline-size: 100%;
+  max-inline-size: 48rem;
+  margin-inline: auto;
+  font-size: 1.0625rem;
+}
+
+.news-article:lang(zh) {
+  max-inline-size: min(48rem, 40em);
+}
+
+.news-article:lang(en) {
+  max-inline-size: min(48rem, 72ch);
+}
+
+.news-article-title {
+  font-size: clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.news-article:lang(zh) .news-article-title {
+  line-height: 1.45;
+}
+
+.news-article-lead {
+  margin-block-start: 1.25rem;
+  color: rgb(255 255 255 / 94%);
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  line-height: 1.85;
+  text-wrap: pretty;
+}
+
+.news-article-sections {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 3.5rem);
+  margin-block-start: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+.news-article-section-title {
+  margin-block-end: 1rem;
+  font-size: clamp(1.375rem, 1.1rem + 0.5vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.news-article-paragraph {
+  color: rgb(255 255 255 / 88%);
+  line-height: 1.8;
+  text-align: start;
+  text-wrap: pretty;
+}
+
+.news-article-paragraph + .news-article-paragraph {
+  margin-block-start: 1em;
+}
+
+.news-article:lang(zh) :is(.news-article-lead, .news-article-paragraph) {
+  line-height: 1.9;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  text-indent: 2em;
+}
+
+.news-photo {
+  margin-block-start: clamp(1.5rem, 3vw, 2rem);
+}
+
+.news-photo-caption {
+  margin-block-start: 0.625rem;
+  color: rgb(255 255 255 / 68%);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  text-align: start;
+}
+
+@media (min-width: 640px) {
+  .news-article {
+    font-size: 1.125rem;
+  }
+}

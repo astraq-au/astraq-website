@@ -33,6 +33,9 @@ export default function HomeNewsSection() {
   const locale = language === "zh" ? "zh" : "en";
   const { title, all } = labels[language];
   const story = latestArticle.content[locale];
+  const coverIndex = latestArticle.coverImageIndex ?? 0;
+  const coverImage = latestArticle.images[coverIndex];
+  const coverDimensions = latestArticle.imageDimensions?.[coverIndex];
 
   return (
     <section
@@ -61,18 +64,18 @@ export default function HomeNewsSection() {
           </Link>
         </header>
 
-        <article lang={locale} dir="ltr" className="mt-6 sm:mt-8">
+        <article lang={locale} dir="ltr" className="news-copy mt-6 sm:mt-8">
           <Link
             href={`/news/${latestArticle.id}`}
             aria-labelledby="home-news-article-title"
-            className={`group ${latestArticle.images[0] ? newsStoryGrid : "block"} ${focusStyle}`}
+            className={`group ${coverImage ? newsStoryGrid : "block"} ${focusStyle}`}
           >
-            {latestArticle.images[0] && (
+            {coverImage && (
               <img
-                src={latestArticle.images[0]}
+                src={coverImage}
                 alt=""
-                width={latestArticle.imageDimensions?.[0]?.width ?? 1448}
-                height={latestArticle.imageDimensions?.[0]?.height ?? 1086}
+                width={coverDimensions?.width ?? 1448}
+                height={coverDimensions?.height ?? 1086}
                 loading="lazy"
                 decoding="async"
                 className={newsThumbnail}
