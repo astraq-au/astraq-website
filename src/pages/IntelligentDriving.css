@@ -24,6 +24,8 @@
   font-weight: 400;
   line-height: var(--leading-body);
   letter-spacing: 0;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 .driving-page main :where(h1, h2, h3, h4, p, a, button, span, strong, figcaption) {
   font-family: var(--font-site);
@@ -34,15 +36,15 @@
   line-height: var(--leading-heading);
   letter-spacing: 0;
 }
-.driving-page main h1 { font-size: var(--text-hero); }
+.driving-page main h1 { font-size: var(--text-hero); font-weight: 700; }
 .driving-page main h2 { font-size: var(--text-section); }
 .driving-page main h3 { font-size: var(--text-card-title); }
-.driving-page main h4 { font-size: var(--text-lead); }
+.driving-page main h4 { font-size: var(--text-body); line-height: 1.5; }
 .driving-page main p { font-size: var(--text-body); line-height: var(--leading-body); }
-.driving-page main .driving-hero-scope { font-size: var(--text-lead); font-weight: 500; }
+.driving-page main .driving-hero-scope { font-size: var(--text-lead); font-weight: 600; }
 .driving-page main :is(.driving-eyebrow, .driving-section-index, .driving-safety li > span, .driving-odd-note h4 > span, .driving-research li > span, .driving-scenario-route) {
   font-size: var(--text-label);
-  font-weight: 500;
+  font-weight: 600;
   line-height: var(--leading-body);
 }
 .driving-page main :is(.driving-status, .driving-model-figure figcaption > p, .driving-model-identity > span, .driving-context-figure figcaption) {
@@ -52,20 +54,31 @@
 .driving-page main :is(.driving-driver-note, .driving-planning-note) { font-size: var(--text-control); }
 .driving-page main :is(button, .driving-text-link, .driving-button) {
   font-size: var(--text-control);
-  font-weight: 500;
+  font-weight: 600;
   line-height: var(--leading-body);
 }
 .driving-page main .driving-model-identity strong { font-size: var(--text-card-title); font-weight: 600; }
-.driving-page main :is(.driving-route-number, .driving-section-index > span, .driving-function-code) {
+.driving-page main :is(.driving-route-number, .driving-section-index > span) {
   font-size: var(--text-metric);
-  font-weight: 500;
+  font-weight: 600;
   line-height: var(--leading-heading);
   font-variant-numeric: tabular-nums;
+}
+.driving-page main .driving-function-code {
+  font-size: var(--text-lead);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.driving-page:lang(zh) main {
+  line-break: strict;
+}
+.driving-page:lang(zh) main :is(h2, h3) {
+  line-height: 1.4;
 }
 
 .driving-page *, .driving-page *::before, .driving-page *::after { box-sizing: border-box; }
 .driving-page h1, .driving-page h2, .driving-page h3, .driving-page h4, .driving-page p, .driving-page figure { margin: 0; }
-.driving-page h1, .driving-page h2, .driving-page h3, .driving-page h4 { text-wrap: pretty; }
+.driving-page h1, .driving-page h2, .driving-page h3, .driving-page h4 { text-wrap: balance; }
 .driving-container { width: min(1280px, calc(100% - 112px)); margin-inline: auto; }
 .driving-eyebrow { color: var(--driving-accent); }
 .driving-hero { padding: 65px 0 60px; }
