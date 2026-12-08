@@ -23,6 +23,24 @@ const AI_ASSETS = [
 export function isAiAsset(relativePath: string) {
   const assetPath = relativePath.toLowerCase();
   return AI_ASSETS.some(
-    (asset) => assetPath === asset || assetPath.startsWith(`${asset}/`)
+    asset => assetPath === asset || assetPath.startsWith(`${asset}/`)
+  );
+}
+
+// Retain the source material while hiding the retired product from previews and builds.
+const HIDDEN_PRODUCT_ASSETS = [
+  "images/massage-robot",
+  "robot2.png",
+  "specifications/et-m-specification.docx",
+  "specifications/et-m-specification.pdf",
+];
+
+export function isHiddenPublicAsset(relativePath: string) {
+  const assetPath = relativePath.toLowerCase();
+  return (
+    HIDDEN_PRODUCT_ASSETS.some(
+      asset => assetPath === asset || assetPath.startsWith(`${asset}/`)
+    ) ||
+    (!SHOW_AI_CONTENT && isAiAsset(assetPath))
   );
 }

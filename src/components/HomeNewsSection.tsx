@@ -71,8 +71,8 @@ export default function HomeNewsSection() {
               <img
                 src={latestArticle.images[0]}
                 alt=""
-                width={1448}
-                height={1086}
+                width={latestArticle.imageDimensions?.[0]?.width ?? 1448}
+                height={latestArticle.imageDimensions?.[0]?.height ?? 1086}
                 loading="lazy"
                 decoding="async"
                 className={newsThumbnail}

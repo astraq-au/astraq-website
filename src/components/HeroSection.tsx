@@ -14,6 +14,9 @@ import { SHOW_AI_CONTENT } from "../siteConfig";
 import { useLanguage } from "../i18n/LanguageContext";
 
 import { FONT_FAMILY } from "../lib/typography";
+import { AI_SYSTEM_LABELS } from "../lib/aiNavigation";
+
+const HERO_POSTER = "/hero-poster.png";
 
 type LangCode = "en" | "zh" | "es" | "ar" | "fr" | "pt" | "vi";
 
@@ -94,15 +97,7 @@ const stats = [
       pt: "INTELIGÊNCIA",
       vi: "TRÍ TUỆ",
     },
-    label: {
-      en: "AI ROBOT",
-      zh: "AI 机器人",
-      es: "ROBOT IA",
-      ar: "روبوت ذكي",
-      fr: "ROBOT IA",
-      pt: "ROBÔ IA",
-      vi: "ROBOT AI",
-    },
+    label: AI_SYSTEM_LABELS,
   },
   {
     value: {
@@ -144,7 +139,7 @@ const stats = [
       vi: "DI CHUYỂN",
     },
   },
-].filter((stat) => SHOW_AI_CONTENT || !stat.requiresAi);
+].filter(stat => SHOW_AI_CONTENT || !stat.requiresAi);
 
 export default function HeroSection() {
   const { language } = useLanguage();
@@ -227,7 +222,7 @@ export default function HeroSection() {
     >
       {/* Background fallback image for mobile / WeChat */}
       <img
-        src="/hero-poster.png"
+        src={HERO_POSTER}
         alt="ASTRAQ background"
         className="absolute inset-0 z-0 w-full h-full object-cover"
         style={{
@@ -245,7 +240,7 @@ export default function HeroSection() {
         loop
         playsInline
         preload="metadata"
-        poster="/hero-poster.png"
+        poster={HERO_POSTER}
         onCanPlay={() => {
           setVideoReady(true);
           setVideoError(false);
@@ -292,9 +287,7 @@ export default function HeroSection() {
         style={{
           opacity: visible && !hideHeroContent ? 1 : 0,
           transform:
-            visible && !hideHeroContent
-              ? "translateY(0)"
-              : "translateY(24px)",
+            visible && !hideHeroContent ? "translateY(0)" : "translateY(24px)",
           transition: "opacity 1.2s ease, transform 1.2s ease",
           pointerEvents: hideHeroContent ? "none" : "auto",
           direction: "ltr",
@@ -305,8 +298,7 @@ export default function HeroSection() {
           style={{
             fontFamily: FONT_FAMILY,
             fontWeight: 700,
-            fontSize:
-              "var(--text-hero)",
+            fontSize: "var(--text-hero)",
             lineHeight: "var(--leading-heading)",
             letterSpacing: 0,
             color: "#FFFFFF",
@@ -374,8 +366,7 @@ export default function HeroSection() {
                 style={{
                   fontFamily: FONT_FAMILY,
                   fontWeight: 600,
-                  fontSize:
-                    "var(--text-lead)",
+                  fontSize: "var(--text-lead)",
                   color: "#FFFFFF",
                   lineHeight: 1.04,
                   letterSpacing: 0,
@@ -388,8 +379,7 @@ export default function HeroSection() {
                 style={{
                   fontFamily: FONT_FAMILY,
                   fontWeight: 400,
-                  fontSize:
-                    "var(--text-caption)",
+                  fontSize: "var(--text-caption)",
                   letterSpacing: 0,
                   textTransform: "none",
                   color: "rgba(255, 255, 255, 0.71)",

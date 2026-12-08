@@ -54,10 +54,12 @@ function NewsPhoto({
   src,
   caption,
   loading,
+  dimensions,
 }: {
   src: string | undefined;
   caption: string;
   loading?: "lazy";
+  dimensions?: { width: number; height: number };
 }) {
   if (!src) return null;
 
@@ -66,8 +68,8 @@ function NewsPhoto({
       <img
         src={src}
         alt={caption}
-        width={1448}
-        height={1086}
+        width={dimensions?.width ?? 1448}
+        height={dimensions?.height ?? 1086}
         loading={loading}
         decoding="async"
         className="block h-auto w-full rounded-sm border border-white/10"
@@ -147,6 +149,7 @@ export default function News() {
               <NewsPhoto
                 src={article.images[0]}
                 caption={content.captions[0]}
+                dimensions={article.imageDimensions?.[0]}
               />
 
               <div className="mt-10 space-y-10 sm:mt-14 sm:space-y-14">
@@ -170,6 +173,7 @@ export default function News() {
                     <NewsPhoto
                       src={article.images[index + 1]}
                       caption={content.captions[index + 1]}
+                      dimensions={article.imageDimensions?.[index + 1]}
                       loading="lazy"
                     />
                   </section>
@@ -180,6 +184,11 @@ export default function News() {
                     <NewsPhoto
                       key={src}
                       src={src}
+                      dimensions={
+                        article.imageDimensions?.[
+                          content.sections.length + 1 + index
+                        ]
+                      }
                       caption={
                         content.captions[content.sections.length + 1 + index]
                       }
@@ -212,8 +221,8 @@ export default function News() {
                           <img
                             src={item.images[0]}
                             alt=""
-                            width={1448}
-                            height={1086}
+                            width={item.imageDimensions?.[0]?.width ?? 1448}
+                            height={item.imageDimensions?.[0]?.height ?? 1086}
                             decoding="async"
                             className={newsThumbnail}
                           />
