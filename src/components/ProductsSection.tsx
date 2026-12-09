@@ -14,6 +14,7 @@ import { useLanguage } from "../i18n/LanguageContext";
 import { translateVi } from "../i18n/vietnameseFallback";
 import HomeNewsSection from "./HomeNewsSection";
 import { AT01D_MEDIA } from "../lib/at01dMedia";
+import { AT01E_MEDIA } from "../lib/at01eMedia";
 import { productLabels } from "./ProductInformation";
 
 import { FONT_FAMILY } from "../lib/typography";
@@ -150,10 +151,10 @@ const truckModels = [
       pt: "Caminhão Leve Elétrico",
       vi: "Xe tải nhẹ điện",
     },
-    image: "/electric2.png",
+    image: AT01E_MEDIA.studio,
     learnLink: "/products/electric-truck-2",
     buyLink: "/store",
-    imageScale: 1.2,
+    imageScale: 1,
   },
 ];
 

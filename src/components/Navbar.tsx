@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { AT01D_MEDIA } from "../lib/at01dMedia";
+import { AT01E_MEDIA } from "../lib/at01eMedia";
 import { aiLabels, aiNavigationLinks } from "../lib/aiNavigation";
 import { INTELLIGENT_DRIVING_PATH } from "../i18n/intelligentDriving";
 import {
@@ -278,10 +279,10 @@ const heavyTruckGroups = [
       {
         name: "AT01E",
         href: "/products/electric-truck-2",
-        image: "/electric2.png",
+        image: AT01E_MEDIA.studioSmall,
         catalogImage: false,
-        imageScale: 1.38,
-        imageOffsetY: 8,
+        imageScale: 1,
+        imageOffsetY: 0,
       },
     ],
   },

@@ -5,8 +5,8 @@
 ## 车型展示
 
 - EPM1：项目现有 `public/electric1.png`，转为同构图 `epm1-studio.webp` 及 800 像素版本。
-- AT01E：项目现有 `public/electric2.png`，转为同构图 `el1-studio.webp` 及 800 像素版本。
-- 未生成新的车型、挂车、车道线或智能驾驶硬件；这些是车型设计展示，不标称实拍测试图。
+- AT01E：使用新的 ASTRAQ 外观概念图 `public/images/trucks/at01e-studio.webp` 及 800 像素版本。使用内置图像生成工具，以 [SITRAK C3HE](https://cityfleetsitrak.com.au/our-range/electric-trucks/c3he-4x2-electric-truck-86kwh/) 的紧凑平头比例和原 AT01E 品牌元素为视觉参考，重新设计封闭式车头与灯组。
+- 两款车图均为车型设计展示。
 
 ## 作业环境摄影
 

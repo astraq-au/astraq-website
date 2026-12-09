@@ -5,11 +5,26 @@ import { useLanguage } from "../i18n/LanguageContext";
 import { intelligentDrivingCopy } from "../i18n/intelligentDriving";
 import { drivingTechnicalCopy } from "../i18n/drivingTechnical";
 import { drivingEditorialCopy } from "../i18n/drivingEditorial";
+import { AT01E_MEDIA } from "../lib/at01eMedia";
 import "./IntelligentDriving.css";
 
 const models = [
-  { code: "AT01E", image: "el1-studio", width: 1448, height: 1086, subject: { x: 98, y: 256, width: 1263, height: 591 } },
-  { code: "EPM1", image: "epm1-studio", width: 1306, height: 979, subject: { x: 14, y: 50, width: 1292, height: 818 } },
+  {
+    code: "AT01E",
+    image: AT01E_MEDIA.studio,
+    imageSmall: AT01E_MEDIA.studioSmall,
+    width: AT01E_MEDIA.width,
+    height: AT01E_MEDIA.height,
+    subject: AT01E_MEDIA.subject,
+  },
+  {
+    code: "EPM1",
+    image: "/images/intelligent-driving/epm1-studio.webp",
+    imageSmall: "/images/intelligent-driving/epm1-studio-800.webp",
+    width: 1306,
+    height: 979,
+    subject: { x: 14, y: 50, width: 1292, height: 818 },
+  },
 ];
 const environments = [
   { image: "port-context-v2", author: "Christian Lue", url: "https://unsplash.com/photos/GeaNU1H5dyo" },
@@ -64,7 +79,7 @@ export default function IntelligentDriving() {
               <figure id="driving-model-detail" className="driving-model-figure">
                 <div className="driving-model-canvas">
                   <div className="driving-model-artwork" style={{ aspectRatio: `${model.subject.width} / ${model.subject.height}` }}>
-                    <img src={`${imageBase}${model.image}.webp`} srcSet={`${imageBase}${model.image}-800.webp 800w, ${imageBase}${model.image}.webp ${model.width}w`} sizes="(min-width: 1100px) 52vw, (min-width: 768px) 58vw, calc(100vw - 40px)" alt={`${model.code} · ${platform.title} · ${copy.imageNote}`} width={model.width} height={model.height} fetchPriority="high" style={{ width: `${model.width / model.subject.width * 100}%`, left: `${-model.subject.x / model.subject.width * 100}%`, top: `${-model.subject.y / model.subject.height * 100}%` }} />
+                    <img src={model.image} srcSet={`${model.imageSmall} 800w, ${model.image} ${model.width}w`} sizes="(min-width: 1100px) 52vw, (min-width: 768px) 58vw, calc(100vw - 40px)" alt={`${model.code} · ${platform.title} · ${copy.imageNote}`} width={model.width} height={model.height} fetchPriority="high" style={{ width: `${model.width / model.subject.width * 100}%`, left: `${-model.subject.x / model.subject.width * 100}%`, top: `${-model.subject.y / model.subject.height * 100}%` }} />
                   </div>
                 </div>
                 <figcaption aria-live="polite">
