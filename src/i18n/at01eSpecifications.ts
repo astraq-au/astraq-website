@@ -93,6 +93,7 @@ export const at01eCopy = {
     "Cần xác nhận quãng đường mục tiêu qua thử nghiệm thực tế AT01E. Quãng đường thực tế thay đổi tùy tải trọng, tuyến đường, tốc độ và nhiệt độ.",
   ),
   safetyHeading: copy("Braking and safety systems", "制动与安全防护", "Sistemas de frenado y seguridad", "أنظمة الكبح والسلامة", "Freinage et systèmes de sécurité", "Sistemas de frenagem e segurança", "Hệ thống phanh và an toàn"),
+  safetyIntro: copy("Driver assistance and vehicle protection", "驾驶辅助与车辆防护", "Asistencia a la conducción y protección del vehículo", "مساعدة السائق وحماية المركبة", "Aide à la conduite et protection du véhicule", "Assistência à condução e proteção do veículo", "Hỗ trợ lái và bảo vệ xe"),
   powerIntro: copy(
     "The rear e-axle combines the permanent-magnet synchronous motor, reduction gear and axle in one assembly. Regenerative braking recovers energy during deceleration.",
     "后置集成式电驱桥将永磁同步电机、减速器和车桥集成在一起。减速时，再生制动可回收能量。",
@@ -103,6 +104,7 @@ export const at01eCopy = {
     "Cầu điện phía sau tích hợp động cơ đồng bộ nam châm vĩnh cửu, bộ giảm tốc và cầu xe trong một cụm. Phanh tái sinh thu hồi năng lượng khi xe giảm tốc.",
   ),
   bodyEyebrow: copy("Cargo body", "货箱配置", "Carrocería de carga", "هيكل الشحن", "Carrosserie de fret", "Carroceria de carga", "Cấu hình thùng hàng"),
+  bodyHeading: copy("Enclosed box for urban deliveries", "面向城市配送的封闭式货箱", "Caja cerrada para reparto urbano", "صندوق مغلق للتوصيل داخل المدن", "Caisse fermée pour la livraison urbaine", "Baú fechado para entregas urbanas", "Thùng kín cho giao hàng đô thị"),
   bodyIntro: copy(
     "Rear double doors and a full-opening right side provide two ways to access the load.",
     "货箱采用后部双开门和右侧全开门，方便从车尾或右侧装卸。",
