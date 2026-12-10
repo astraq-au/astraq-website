@@ -74,14 +74,14 @@ export const at01eCopy = {
     "O AT01E é um caminhão leve elétrico a bateria para frotas de entregas urbanas e operações de logística local.",
     "AT01E là xe tải nhẹ thuần điện dành cho đội xe giao hàng đô thị và vận tải nội vùng.",
   ),
-  reference: copy(
-    "Reference configuration. Confirm the final vehicle specification and charging compatibility for your market.",
-    "以下为参考配置。实际交付配置与充电兼容性以销售市场确认的信息为准。",
-    "Configuración de referencia. Confirme las especificaciones finales y la compatibilidad de carga para su mercado.",
-    "هذه مواصفات مرجعية. تحقّق من المواصفات النهائية للمركبة وتوافق الشحن في سوقك.",
-    "Configuration de référence. Vérifiez les caractéristiques définitives du véhicule et la compatibilité de recharge sur votre marché.",
-    "Configuração de referência. Confirme a especificação final e a compatibilidade de recarga para seu mercado.",
-    "Cấu hình tham chiếu. Vui lòng xác nhận thông số xe bàn giao và khả năng tương thích sạc tại thị trường của bạn.",
+  chargingNote: copy(
+    "Confirm the charging connector and compatibility for your market.",
+    "充电接口及兼容性请按销售市场确认。",
+    "Confirme el conector y la compatibilidad de carga para su mercado.",
+    "تحقّق من نوع موصل الشحن وتوافقه في سوقك.",
+    "Vérifiez le type de connecteur et la compatibilité de recharge sur votre marché.",
+    "Confirme o conector e a compatibilidade de recarga para seu mercado.",
+    "Vui lòng xác nhận loại đầu nối và khả năng tương thích sạc tại thị trường của bạn.",
   ),
   rangeNote: copy(
     "The range target is pending AT01E vehicle testing. Actual range varies with payload, route, speed and temperature.",

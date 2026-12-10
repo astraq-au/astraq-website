@@ -1,4 +1,4 @@
-import { ProductNavigation, ProductSpecifications, ProductName, productLabels } from "../components/ProductInformation";
+import { ProductNavigation, ProductSpecifications, ProductName, VehicleConfigurationNotice, productLabels } from "../components/ProductInformation";
 /**
  * DieselTruckDetail Page
  * ASTRAQ Diesel Mixer Truck — Light Homepage Matched Style
@@ -685,6 +685,7 @@ export default function DieselTruckDetail() {
           .at01d-highlight-value { font-size: 26px !important; }
         }
       `}</style>
+      <VehicleConfigurationNotice />
       <Footer />
     </main>
   );

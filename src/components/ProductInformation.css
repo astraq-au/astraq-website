@@ -58,7 +58,7 @@
 .product-action-primary:hover { background: #105b91; }
 .product-action:focus-visible { outline: 2px solid #1671b2; outline-offset: 4px; }
 
-#overview, #specifications { scroll-margin-top: 128px; }
+#overview, #specifications, #vehicle-configuration { scroll-margin-top: 128px; }
 .product-name-description { white-space: normal; }
 .product-specification-panel { min-width: 0; align-self: start; }
 .product-specifications { --spec-rule: #cbd5df; --spec-label: #455564; --spec-text: #202b35; }
@@ -81,6 +81,55 @@
 }
 .product-specifications th { width: 38%; padding-inline-end: 24px; font-size: var(--text-label); font-weight: 500; color: var(--spec-label); }
 .product-specifications td { font-size: var(--text-body); font-weight: 400; color: var(--spec-text); font-variant-numeric: tabular-nums; }
+
+.vehicle-configuration-panel {
+  --configuration-text: #455564;
+  --configuration-title: #202b35;
+  --configuration-link: #145d96;
+  --configuration-accent: #1671b2;
+  --configuration-bg: rgb(22 113 178 / 8%);
+  width: min(calc(100% - clamp(2.5rem, 8vw, 8rem)), 74rem);
+  margin-inline: auto;
+  padding-block: 1rem clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.vehicle-configuration-panel-dark {
+  --configuration-text: #c6d7e1;
+  --configuration-title: #fff;
+  --configuration-link: #8dd7ff;
+  --configuration-accent: #8dd7ff;
+  --configuration-bg: rgb(141 215 255 / 8%);
+}
+
+.product-configuration-note {
+  display: grid;
+  justify-items: start;
+  gap: 0.3rem;
+  padding: 0.75rem clamp(0.9rem, 2vw, 1.25rem);
+  border-inline-start: 3px solid var(--configuration-accent);
+  background: var(--configuration-bg);
+  color: var(--configuration-text);
+  font-size: var(--text-label);
+  line-height: var(--leading-caption);
+  text-align: start;
+}
+
+.product-configuration-note strong {
+  color: var(--configuration-title);
+  font-weight: 600;
+}
+
+.product-configuration-note a {
+  color: var(--configuration-link);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.product-configuration-note a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
 
 @media (max-width: 767px) {
   .product-navigation-inner { width: calc(100% - 40px); gap: 8px; padding-block: 20px; }

@@ -1,4 +1,4 @@
-import { ProductNavigation, ProductSpecifications, productLabels } from "../components/ProductInformation";
+import { ProductNavigation, ProductSpecifications, VehicleConfigurationNotice, productLabels } from "../components/ProductInformation";
 /**
  * ElectricLightTruckDetail Page
  * ASTRAQ AT01E Battery-Electric Light Truck
@@ -470,7 +470,7 @@ export default function ElectricLightTruckDetail() {
                   color: COLORS.textSoft,
                 }}
               >
-                {at01eCopy.reference[language]}
+                {at01eCopy.chargingNote[language]}
               </p>
               <p className="at01e-range-note">{at01eCopy.rangeNote[language]}</p>
               <a href={SPEC_PDF} target="_blank" rel="noreferrer" className="product-action">
@@ -861,6 +861,7 @@ export default function ElectricLightTruckDetail() {
         </div>
       </section>
 
+      <VehicleConfigurationNotice dark />
       <Footer />
     </main>
   );

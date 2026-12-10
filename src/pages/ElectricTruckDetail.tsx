@@ -1,4 +1,4 @@
-import { ProductNavigation, ProductSpecifications, ProductName, productLabels } from "../components/ProductInformation";
+import { ProductNavigation, ProductSpecifications, ProductName, VehicleConfigurationNotice, productLabels } from "../components/ProductInformation";
 /**
  * ElectricTruckDetail Page
  * ASTRAQ EPM1 6x4 Battery-Electric Prime Mover
@@ -1321,6 +1321,7 @@ export default function ElectricTruckDetail() {
         </div>
       </section>
 
+      <VehicleConfigurationNotice dark />
       <Footer />
     </main>
   );

@@ -1,4 +1,4 @@
-import { ProductNavigation, ProductSpecifications, ProductName, productLabels } from "../components/ProductInformation";
+import { ProductNavigation, ProductSpecifications, ProductName, VehicleConfigurationNotice, productLabels } from "../components/ProductInformation";
 /**
  * DieselTruck2Detail Page
  * ASTRAQ DPM1 6x4 Diesel Prime Mover — Light Homepage Matched Style
@@ -806,6 +806,7 @@ export default function DieselTruck2Detail() {
         </div>
       </section>
 
+      <VehicleConfigurationNotice />
       <Footer />
     </main>
   );
