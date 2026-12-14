@@ -9,7 +9,7 @@ import React, {
 
 export type Language = "en" | "zh" | "es" | "ar" | "fr" | "pt" | "vi";
 
-export const languageOptions: {
+const allLanguageOptions: {
   code: Language;
   label: string;
   shortLabel: string;
@@ -22,6 +22,11 @@ export const languageOptions: {
   { code: "pt", label: "Português", shortLabel: "PT" },
   { code: "vi", label: "Tiếng Việt", shortLabel: "VI" },
 ];
+
+// Only these languages are selectable. Keep the other translations for later.
+export const languageOptions = allLanguageOptions.filter(
+  ({ code }) => code === "en" || code === "zh"
+);
 
 type TranslationObject = Record<string, any>;
 
@@ -205,31 +210,23 @@ const LanguageContext = createContext<LanguageContextType | undefined>(
   undefined
 );
 
-function isLanguage(value: string | null): value is Language {
+function isVisibleLanguage(value: string | null): value is Language {
   return languageOptions.some((item) => item.code === value);
 }
 
-export function LanguageProvider({ children, options = languageOptions }: {
-  children: React.ReactNode;
-  options?: typeof languageOptions;
-}) {
-  const [preferredLanguage, setPreferredLanguage] = useState<Language>(() => {
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+  const [language, setCurrentLanguage] = useState<Language>(() => {
     const savedLanguage = localStorage.getItem("astraq-language");
-
-    if (isLanguage(savedLanguage)) {
-      return savedLanguage;
-    }
-
-    return "en";
+    // Only a manual menu choice overrides the language declared by the page.
+    return [savedLanguage, document.documentElement.lang].find(isVisibleLanguage)
+      ?? languageOptions[0].code;
   });
 
-  // A page-specific fallback must not overwrite the visitor's saved site language.
-  const language = options.some(item => item.code === preferredLanguage) ? preferredLanguage : "en";
   const setLanguage = useCallback((newLanguage: Language) => {
-    if (!options.some(item => item.code === newLanguage)) return;
-    setPreferredLanguage(newLanguage);
+    if (!isVisibleLanguage(newLanguage)) return;
+    setCurrentLanguage(newLanguage);
     localStorage.setItem("astraq-language", newLanguage);
-  }, [options]);
+  }, []);
 
   const isRTL = language === "ar";
 
@@ -243,12 +240,12 @@ export function LanguageProvider({ children, options = languageOptions }: {
   const value = useMemo(
     () => ({
       language,
-      languageOptions: options,
+      languageOptions,
       setLanguage,
       isRTL,
       t: translations[language],
     }),
-    [language, options, setLanguage, isRTL]
+    [language, setLanguage, isRTL]
   );
 
   return (
