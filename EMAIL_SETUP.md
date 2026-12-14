@@ -1,5 +1,7 @@
 # Store 邮件功能
 
+> “服务商加盟”使用独立的验证码和邮件接口。配置方法见[服务商加盟邮件与验收说明](docs/alliance.md)。下文中的 FormSubmit 配置仅适用于 Store 咨询。
+
 真实网站项目：`C:\Users\WEI ZHANG\Documents\GitHub\astraq-website`。
 
 Store 表单通过 FormSubmit 将客户姓名、邮箱、公司、产品兴趣、留言和页面语言转发至 **contact@astraq.com.au**。在收到的邮件里直接点击“回复”，收件人会是客户填写的邮箱。此静态 Vite/Vercel 网站不需要把邮箱密码或 API 密钥放进前端。

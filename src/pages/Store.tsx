@@ -11,6 +11,7 @@ import Footer from "../components/Footer";
 import { SHOW_AI_CONTENT } from "../siteConfig";
 import { useLanguage } from "../i18n/LanguageContext";
 import { translateVi } from "../i18n/vietnameseFallback";
+import { documentLabels, PRIVACY_PATH } from "../lib/siteDocuments";
 import { intelligentDrivingLabels } from "../i18n/intelligentDriving";
 import { createStoreEnquiryPayload, EnquirySubmissionError, sendStoreEnquiry, STORE_ENQUIRY_EMAIL, STORE_ENQUIRY_FORM_ENDPOINT } from "../lib/storeEnquiry";
 import "./Store.css";
@@ -448,8 +449,11 @@ export default function Store() {
                     "Seus dados são processados pelo FormSubmit para entregar esta consulta e usados pela ASTRAQ para responder.",
                     "Thông tin của bạn được FormSubmit xử lý để chuyển yêu cầu và được ASTRAQ sử dụng để phản hồi."
                   )}{" "}
+                  <a href={PRIVACY_PATH} target="_blank" rel="noopener noreferrer" className="underline">
+                    ASTRAQ {documentLabels[language].privacy}
+                  </a>{" · "}
                   <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noreferrer" className="underline">
-                    {getLabel("Privacy", "隐私说明", "Privacidad", "الخصوصية", "Confidentialité", "Privacidade", "Quyền riêng tư")}
+                    FormSubmit {getLabel("Privacy", "隐私说明", "Privacidad", "الخصوصية", "Confidentialité", "Privacidade", "Quyền riêng tư")}
                   </a>
                 </p>
               </form>

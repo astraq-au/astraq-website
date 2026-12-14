@@ -1,11 +1,11 @@
 import { Toaster } from "./components/ui/sonner";
 import { TooltipProvider } from "./components/ui/tooltip";
 import NotFound from "./pages/NotFound";
-import { Redirect, Route, Switch } from "wouter";
+import { Redirect, Route, Switch, useRoute } from "wouter";
 import { SHOW_AI_PAGES } from "./siteConfig";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import { LanguageProvider } from "./i18n/LanguageContext";
+import { LanguageProvider, languageOptions } from "./i18n/LanguageContext";
 import Home from "./pages/Home";
 import DieselTruckDetail from "./pages/DieselTruckDetail";
 import DieselTruck2Detail from "./pages/DieselTruck2Detail";
@@ -20,6 +20,13 @@ import About from "./pages/About";
 import Store from "./pages/Store";
 import News from "./pages/News";
 import { FONT_FAMILY } from "./lib/typography";
+import { lazy, Suspense } from "react";
+import { ALLIANCE_PATH } from "./lib/allianceNavigation";
+import { PRIVACY_PATH } from "./lib/siteDocuments";
+
+const Alliance = lazy(() => import("./pages/Alliance"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const allianceLanguages = languageOptions.filter(({ code }) => code === "en" || code === "zh");
 
 function Router() {
   return (
@@ -53,6 +60,16 @@ function Router() {
         <Route path="/massage-ai"><Redirect to={INTELLIGENT_DRIVING_PATH} /></Route>
 
         <Route path="/about" component={About} />
+        <Route path={PRIVACY_PATH}>
+          <Suspense fallback={<main className="min-h-screen bg-white" aria-busy="true" />}>
+            <Privacy />
+          </Suspense>
+        </Route>
+        <Route path={ALLIANCE_PATH}>
+          <Suspense fallback={<main className="min-h-screen bg-white" aria-busy="true" />}>
+            <Alliance />
+          </Suspense>
+        </Route>
         <Route path="/store" component={Store} />
         <Route path="/news" component={News} />
         <Route path="/news/:id" component={News} />
@@ -65,10 +82,12 @@ function Router() {
 }
 
 function App() {
+  const [isAlliance] = useRoute(ALLIANCE_PATH);
+
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="dark">
-        <LanguageProvider>
+        <LanguageProvider options={isAlliance ? allianceLanguages : languageOptions}>
           <TooltipProvider>
             <Toaster
               theme="dark"

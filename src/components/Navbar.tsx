@@ -8,12 +8,10 @@ import { useLocation } from "wouter";
 import { AT01D_MEDIA } from "../lib/at01dMedia";
 import { AT01E_MEDIA } from "../lib/at01eMedia";
 import { aiLabels, aiNavigationLinks } from "../lib/aiNavigation";
+import { ALLIANCE_PATH, allianceLabels } from "../lib/allianceNavigation";
+import { PRIVACY_PATH } from "../lib/siteDocuments";
 import { INTELLIGENT_DRIVING_PATH } from "../i18n/intelligentDriving";
-import {
-  languageOptions,
-  type Language,
-  useLanguage,
-} from "../i18n/LanguageContext";
+import { type Language, useLanguage } from "../i18n/LanguageContext";
 
 import { FONT_FAMILY } from "../lib/typography";
 
@@ -92,91 +90,21 @@ const navLinks = [
   },
 ];
 
-const mobileNavLinks = [
-  {
-    key: "home",
-    labels: {
-      en: "HOME",
-      zh: "首页",
-      es: "INICIO",
-      ar: "الرئيسية",
-      fr: "ACCUEIL",
-      pt: "INÍCIO",
-      vi: "TRANG CHỦ",
-    },
-    href: "/",
+const newsLink = {
+  key: "news",
+  labels: {
+    en: "NEWS",
+    zh: "新闻",
+    es: "NOTICIAS",
+    ar: "الأخبار",
+    fr: "ACTUALITÉS",
+    pt: "NOTÍCIAS",
+    vi: "TIN TỨC",
   },
-  {
-    key: "heavyTruck",
-    labels: {
-      en: "HEAVY TRUCK",
-      zh: "重型卡车",
-      es: "CAMIONES PESADOS",
-      ar: "الشاحنات الثقيلة",
-      fr: "POIDS LOURDS",
-      pt: "CAMINHÕES PESADOS",
-      vi: "XE TẢI HẠNG NẶNG",
-    },
-    href: "/#products",
-  },
-  {
-    key: "energySystem",
-    labels: {
-      en: "ENERGY SYSTEM",
-      zh: "能源系统",
-      es: "SISTEMA ENERGÉTICO",
-      ar: "نظام الطاقة",
-      fr: "SYSTÈME ÉNERGÉTIQUE",
-      pt: "SISTEMA DE ENERGIA",
-      vi: "HỆ THỐNG NĂNG LƯỢNG",
-    },
-    href: "/products/solar-charging-station",
-  },
-  {
-    key: "aiTechnology",
-    labels: aiLabels,
-    href: INTELLIGENT_DRIVING_PATH,
-  },
-  {
-    key: "store",
-    labels: {
-      en: "STORE",
-      zh: "商店",
-      es: "TIENDA",
-      ar: "المتجر",
-      fr: "BOUTIQUE",
-      pt: "LOJA",
-      vi: "CỬA HÀNG",
-    },
-    href: "/store",
-  },
-  {
-    key: "about",
-    labels: {
-      en: "ABOUT",
-      zh: "关于我们",
-      es: "SOBRE NOSOTROS",
-      ar: "من نحن",
-      fr: "À PROPOS",
-      pt: "SOBRE",
-      vi: "GIỚI THIỆU",
-    },
-    href: "/about",
-  },
-  {
-    key: "news",
-    labels: {
-      en: "NEWS",
-      zh: "新闻",
-      es: "NOTICIAS",
-      ar: "الأخبار",
-      fr: "ACTUALITÉS",
-      pt: "NOTÍCIAS",
-      vi: "TIN TỨC",
-    },
-    href: "/news",
-  },
-];
+  href: "/news",
+};
+
+const mobileNavLinks = [...navLinks, newsLink];
 
 const aboutLinks = [
   {
@@ -187,20 +115,12 @@ const aboutLinks = [
       ar: "من نحن",
       fr: "À PROPOS",
       pt: "SOBRE",
+      vi: "GIỚI THIỆU",
     },
     href: "/about",
   },
-  {
-    labels: {
-      en: "NEWS",
-      zh: "新闻",
-      es: "NOTICIAS",
-      ar: "الأخبار",
-      fr: "ACTUALITÉS",
-      pt: "NOTÍCIAS",
-    },
-    href: "/news",
-  },
+  newsLink,
+  { labels: allianceLabels, href: ALLIANCE_PATH },
   {
     labels: {
       en: "INVESTOR RELATIONS",
@@ -224,6 +144,8 @@ const aboutLinks = [
     href: "#",
   },
 ];
+
+const mobileAboutLinks = aboutLinks.filter(item => item.href !== "#" && item.href !== newsLink.href);
 
 const heavyTruckGroups = [
   {
@@ -322,11 +244,12 @@ const modelNameTextStyle = {
 };
 
 export default function Navbar() {
-  const { language, setLanguage } = useLanguage();
+  const { language, languageOptions, setLanguage } = useLanguage();
   const [location] = useLocation();
   const [scrolled, setScrolled] = useState(false);
-  const isStorePage = location === "/store";
-  const lightHeader = isStorePage || location === "/products/intelligent-driving" || (scrolled && ["/products/diesel-truck", "/products/diesel-truck-2"].includes(location));
+  const lightHeader =
+    ["/store", ALLIANCE_PATH, PRIVACY_PATH, INTELLIGENT_DRIVING_PATH].includes(location) ||
+    (scrolled && ["/products/diesel-truck", "/products/diesel-truck-2"].includes(location));
   const navTextStyle = {
     ...defaultNavTextStyle,
     color: lightHeader ? "#1f283e" : defaultNavTextStyle.color,
@@ -339,12 +262,13 @@ export default function Navbar() {
     languageOptions[0];
 
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileAiOpen, setMobileAiOpen] = useState(false);
+  const [mobileSection, setMobileSection] = useState<string | null>(null);
 
   const [truckMenuOpen, setTruckMenuOpen] = useState(false);
   const [activeTruckType, setActiveTruckType] = useState("diesel");
 
   const [aiMenuOpen, setAiMenuOpen] = useState(false);
+  const [aboutMenuOpen, setAboutMenuOpen] = useState(false);
 
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
 
@@ -431,17 +355,6 @@ export default function Navbar() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = currentLanguage;
-
-    /**
-     * 这里不要改成 rtl。
-     * 当前网页整体布局是按照英文/中文从左到右设计的，
-     * 直接 rtl 会导致导航栏、下拉菜单和页面排版错位。
-     */
-    document.documentElement.dir = "ltr";
-  }, [currentLanguage]);
 
   return (
     <nav
@@ -697,10 +610,26 @@ export default function Navbar() {
                 return (
                   <div
                     key={link.key}
-                    className="relative group h-[44px] flex items-center"
+                    className="relative h-[44px] flex items-center"
+                    onMouseEnter={() => setAboutMenuOpen(true)}
+                    onMouseLeave={() => setAboutMenuOpen(false)}
+                    onBlur={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget)) {
+                        setAboutMenuOpen(false);
+                      }
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") {
+                        setAboutMenuOpen(false);
+                        event.currentTarget.querySelector("button")?.focus();
+                      }
+                    }}
                   >
                     <button
                       type="button"
+                      onClick={() => setAboutMenuOpen(true)}
+                      aria-expanded={aboutMenuOpen}
+                      aria-controls="about-menu"
                       className="relative hover:text-[#C9A46A] transition-colors"
                       style={{
                         ...navTextStyle,
@@ -714,9 +643,13 @@ export default function Navbar() {
                       {getLabel(link.labels)}
                     </button>
 
-                    <div className="absolute left-1/2 top-full hidden min-w-[clamp(240px,16vw,340px)] -translate-x-1/2 pt-5 group-hover:block">
+                    <div
+                      id="about-menu"
+                      hidden={!aboutMenuOpen}
+                      className="absolute left-1/2 top-full w-max min-w-[clamp(240px,16vw,340px)] -translate-x-1/2 pt-5"
+                    >
                       <div
-                        className="overflow-hidden"
+                        className="max-h-[calc(100dvh-112px)] overflow-y-auto"
                         style={{
                           background: "rgba(20,20,20,0.92)",
                           backdropFilter: "blur(18px)",
@@ -739,7 +672,7 @@ export default function Navbar() {
                               fontSize: "var(--text-control)",
                               lineHeight: "var(--leading-control)",
                               letterSpacing: 0,
-                              textTransform: "none",
+                              textTransform: "uppercase",
                               color:
                                 item.href === "#"
                                   ? "rgba(255,255,255,0.38)"
@@ -952,6 +885,8 @@ export default function Navbar() {
               className="text-white text-2xl"
               onClick={() => setMobileOpen(!mobileOpen)}
               aria-label="Toggle menu"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-menu"
               style={{
                 fontFamily: FONT_FAMILY,
                 lineHeight: 1,
@@ -966,6 +901,8 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       <div
+        id="mobile-menu"
+        inert={!mobileOpen}
         className="xl:hidden transition-all duration-300 overflow-y-auto"
         style={{
           maxHeight: mobileOpen ? "min(680px, calc(100dvh - 72px))" : "0",
@@ -974,64 +911,56 @@ export default function Navbar() {
         }}
       >
         <div className="px-6 py-6 flex flex-col gap-6 border-t border-white/5">
-          {mobileNavLinks.map((link) => link.key === "aiTechnology" ? (
-            <div key={link.key}>
-              <button
-                type="button"
-                onClick={() => setMobileAiOpen((open) => !open)}
-                aria-expanded={mobileAiOpen}
-                aria-controls="mobile-ai-menu"
-                className="flex w-full items-center justify-between"
-                style={{
-                  ...defaultNavTextStyle,
-                  width: "100%",
-                  height: "auto",
-                  padding: 0,
-                  border: "none",
-                  background: "transparent",
-                  cursor: "pointer",
-                }}
-              >
-                {getLabel(link.labels)}
-                <span aria-hidden="true">{mobileAiOpen ? "−" : "+"}</span>
-              </button>
-              <div id="mobile-ai-menu" hidden={!mobileAiOpen}>
-                <div className="mt-5 flex flex-col gap-5 border-l border-white/20 pl-5">
-                  {aiNavigationLinks.map((item) => (
-                    <a
-                      key={item.key}
-                      href={item.href}
-                      onClick={() => {
-                        setMobileOpen(false);
-                        setMobileAiOpen(false);
-                      }}
-                      style={{ ...defaultNavTextStyle, height: "auto" }}
-                    >
-                      {getLabel(item.labels)}
-                    </a>
-                  ))}
+          {mobileNavLinks.map((link) => {
+            const items = link.key === "aiTechnology" ? aiNavigationLinks
+              : link.key === "about" ? mobileAboutLinks : null;
+            if (!items) {
+              return (
+                <a
+                  key={link.key}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  style={{ ...defaultNavTextStyle, height: "auto" }}
+                >
+                  {getLabel(link.labels)}
+                </a>
+              );
+            }
+
+            const expanded = mobileSection === link.key;
+            const menuId = link.key === "about" ? "mobile-about-menu" : "mobile-ai-menu";
+            return (
+              <div key={link.key}>
+                <button
+                  type="button"
+                  onClick={() => setMobileSection(expanded ? null : link.key)}
+                  aria-expanded={expanded}
+                  aria-controls={menuId}
+                  style={{ ...defaultNavTextStyle, width: "100%", height: "auto", justifyContent: "space-between" }}
+                >
+                  {getLabel(link.labels)}
+                  <span aria-hidden="true">{expanded ? "−" : "+"}</span>
+                </button>
+                <div id={menuId} hidden={!expanded}>
+                  <div className="mt-5 flex flex-col gap-5 border-l border-white/20 pl-5">
+                    {items.map((item) => (
+                      <a
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => {
+                          setMobileOpen(false);
+                          setMobileSection(null);
+                        }}
+                        style={{ ...defaultNavTextStyle, height: "auto" }}
+                      >
+                        {getLabel(item.labels)}
+                      </a>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          ) : (
-            <a
-              key={link.key}
-              href={link.href}
-              onClick={() => setMobileOpen(false)}
-              style={{
-                fontFamily: FONT_FAMILY,
-                fontWeight: 600,
-                fontSize: "var(--text-control)",
-                lineHeight: "var(--leading-control)",
-                letterSpacing: 0,
-                textTransform: "none",
-                color: "rgba(255,255,255,0.85)",
-                textDecoration: "none",
-              }}
-            >
-              {getLabel(link.labels)}
-            </a>
-          ))}
+            );
+          })}
         </div>
       </div>
     </nav>

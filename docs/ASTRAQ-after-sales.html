@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <title>ASTRAQ | After-sales service manual | 售后服务手册</title>
+  <!-- Open locally in Chrome with Microsoft YaHei installed. Print to
+       public/manuals/ASTRAQ-after-sales.pdf using A4, 100%, background
+       graphics on, browser headers and footers off. Keep both languages
+       aligned and update the website's #page=4 link if pagination changes. -->
+  <style>
+    @font-face {
+      font-family: Roboto;
+      src: url("../public/fonts/Roboto-Variable.ttf");
+      font-weight: 100 900;
+    }
+    @page { size: A4; margin: 0; }
+    :root {
+      --ink: #14252b;
+      --body: #2d373c;
+      --muted: #505e65;
+      --petrol: #006574;
+      --accent: #007b88;
+      --rule: #bec9cb;
+      --field: #75858b;
+      --silver: #edf1f2;
+      --alert: #922e28;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--body); font: 10.6pt/1.43 Roboto, "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+    main {
+      display: flex; flex-direction: column; width: 210mm; height: 296.8mm;
+      padding: 8mm 14mm; background: white;
+      print-color-adjust: exact; -webkit-print-color-adjust: exact;
+    }
+    main + main { break-before: page; }
+    main:lang(zh) { line-height: 1.67; }
+    main > *, article > * { flex-shrink: 0; }
+    h1, h2, h3, p, dl, dd { margin: 0; }
+    h1, h2, h3, dt, strong { color: var(--ink); font-weight: 660; }
+    h1 { font-size: 25pt; line-height: 1.1; letter-spacing: -0.55pt; }
+    h1:lang(zh) { letter-spacing: 1pt; line-height: 1.3; }
+    h2 { margin-bottom: 2.1mm; font-size: 15pt; line-height: 1.25; }
+    h3 { font-size: 11.5pt; }
+    a { color: var(--petrol); text-underline-offset: 0.7mm; text-decoration-thickness: 0.5pt; }
+    header, footer, nav { display: flex; justify-content: space-between; align-items: center; }
+    header { padding-bottom: 4mm; font-size: 9.5pt; }
+    header img { width: 24mm; }
+    header span { margin-right: auto; margin-left: 6mm; padding-left: 6mm; border-left: 1px solid var(--field); font-weight: 560; color: var(--muted); }
+    footer { border-top: 1px solid var(--field); padding-top: 3mm; font-size: 9pt; color: var(--muted); }
+    footer a { color: var(--muted); }
+    footer b { color: var(--ink); font-variant-numeric: tabular-nums; }
+    nav { justify-content: flex-start; gap: 8mm; font-size: 9.5pt; font-weight: 540; }
+    nav span { color: var(--ink); }
+    .hero {
+      display: flex; flex-direction: column; justify-content: center;
+      height: 55mm; margin: 0 -14mm; padding: 0 14mm;
+      background: linear-gradient(90deg, #091c21fa, #102e34e8 29%, #14272d66 52%, transparent 69%),
+                  url("../public/images/trucks/at01d-hero-road-v2.webp") center 74% / cover;
+      color: white;
+      box-shadow: inset 0 -1mm var(--accent);
+    }
+    .hero h1 { color: white; font-size: 29pt; }
+    .hero p { margin-top: 3mm; font-weight: 480; font-size: 11.5pt; color: #e1f1f1; }
+    .example .hero {
+      height: 43mm;
+      background: linear-gradient(90deg, #091c21, #102e34 49%, transparent 72%),
+                  #102e34 url("../public/images/trucks/at01e-hero.webp") right 61% / 51% auto no-repeat;
+    }
+    .example h1 { font-size: 24pt; }
+    article { display: flex; flex-direction: column; justify-content: space-evenly; flex: 1; }
+    .alert { padding-left: 4mm; border-left: 1mm solid var(--alert); }
+    .alert strong, .alert a { color: var(--alert); }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; }
+    .pair > div { border-top: 1px solid var(--accent); padding-top: 2mm; }
+    .pair p { margin-top: 1.4mm; }
+    .pair a { font-size: 11.8pt; font-weight: 640; }
+    .pair a.small { font: inherit; }
+    .requests h2 { margin-bottom: 3mm; }
+    dl { display: grid; grid-template-columns: 45mm 1fr; }
+    dt, dd { padding: 2.5mm 0; border-top: 1px solid var(--rule); }
+    dt { padding-right: 4mm; }
+    .note { font-size: 9.6pt; color: var(--muted); }
+    .example .pair { margin-top: 4mm; }
+    .example .pair h3 { color: var(--petrol); }
+    .subject { font-weight: 570; color: var(--ink); }
+    .sample { padding: 4.5mm 5mm; background: var(--silver); border-left: 1mm solid var(--petrol); }
+    .sample h3 { margin-bottom: 1.5mm; }
+    .steps { grid-template-columns: 45mm 1fr; }
+    .steps dt, .steps dd { padding-block: 2.3mm; }
+    .steps dt { display: flex; gap: 2.5mm; }
+    .steps b { font-weight: 500; color: var(--petrol); }
+    .record { line-height: 1.3; }
+    .record h1 { font-size: 22pt; border-top: 1px solid var(--petrol); padding-top: 4mm; margin-bottom: 2mm; }
+    .record h2 {
+      display: flex; align-items: center; margin: 0; background: var(--silver);
+      border-top: 1.5px solid var(--petrol); font-size: 11.5pt;
+    }
+    .record h2 b {
+      font-weight: 550; font-variant-numeric: tabular-nums;
+      color: white; background: var(--petrol); padding: 1.6mm 3mm; margin-right: 3mm;
+    }
+    .row, .choices { display: flex; align-items: center; gap: 4mm; }
+    .row span {
+      flex: 1; font-size: 9.1pt; color: var(--body); align-self: stretch;
+      padding-top: 1mm; line-height: 1.25; height: 12mm; border-bottom: 0.8px solid var(--field);
+    }
+    .row .wide { flex: 1.7; }
+    .row .notes { height: 16mm; }
+    .choices { min-height: 9mm; font-size: 9.6pt; gap: 5mm; }
+    .choices span { display: inline-flex; align-items: center; gap: 1.6mm; }
+    .choices span::before { content: ""; width: 3.1mm; height: 3.1mm; border: 1px solid var(--muted); }
+    .record .note { font-size: 9.4pt; }
+    @media screen {
+      body { background: #dfe4e5; }
+      main { margin: 5mm auto; }
+    }
+  </style>
+</head>
+<body>
+  <main id="en" class="intro" lang="en-AU">
+    <header>
+      <img src="../public/astraq-logo.png" alt="ASTRAQ">
+      <span>Australia | Owner and fleet services</span>
+      <a href="#zh" lang="zh-Hans">中文第 4 页</a>
+    </header>
+    <div class="hero">
+      <h1>After-sales<br>service manual</h1>
+      <p>Diesel and electric trucks</p>
+    </div>
+    <article>
+      <aside class="alert">
+        <p><strong>In a life-threatening emergency in Australia, call <a href="https://www.healthdirect.gov.au/healthcare-and-services/emergency-and-urgent-care/calling-triple-zero">Triple Zero (000)</a>.</strong></p>
+        <p>ASTRAQ email and web enquiries cannot dispatch emergency or roadside assistance.</p>
+      </aside>
+      <section>
+        <h2>Contact ASTRAQ</h2>
+        <div class="pair">
+          <div>
+            <a href="mailto:contact@astraq.com.au">contact@astraq.com.au</a>
+            <p>Attach photos, documents or a <a class="small" href="#en-form">service form</a>. In the subject, include the request type, truck model and registration.</p>
+          </div>
+          <div>
+            <a href="https://www.astraq.com.au/store">www.astraq.com.au/store</a>
+            <p>Select Diesel Truck or Electric Truck and describe your request in the message field. Send attachments by email.</p>
+          </div>
+        </div>
+      </section>
+      <section>
+        <h2>Identify the vehicle</h2>
+        <p>Include your name, phone, email and fleet or business name. Give the model, vehicle identification number (VIN), registration, odometer reading and the truck’s suburb, state or territory and postcode. For a fleet, match each request to a unit number and VIN.</p>
+      </section>
+      <section class="requests">
+        <h2>What do you need?</h2>
+        <dl>
+          <dt>Scheduled service</dt>
+          <dd>Give the date and odometer reading at the last service. Suggest dates when the truck is available. Ask which work is due and confirm the booking before travel.</dd>
+          <dt>Fault or breakdown</dt>
+          <dd>Give the time, location, symptoms and effect on operations. Say if the truck is out of service. For immediate recovery, contact your roadside provider.</dd>
+          <dt>Replacement parts</dt>
+          <dd>List the part name, quantity, delivery postcode and part number if known. Email a label photo if available. Ask if the part matches the VIN.</dd>
+          <dt>Warranty assessment</dt>
+          <dd>Include the purchase date, seller, proof of purchase and relevant service records. Ask the seller or ASTRAQ how to arrange an assessment.</dd>
+        </dl>
+      </section>
+      <p class="note">This guide does not set warranty terms or confirm coverage. It does not limit any rights or remedies you have under the <a href="https://www.accc.gov.au/consumers/buying-products-and-services/warranties">Australian Consumer Law</a>.</p>
+      <nav><span>Service enquiries</span><a href="#en-steps">Examples and next steps</a><a href="#en-form">Printable service form</a></nav>
+    </article>
+    <footer>
+      <span>December 2026</span>
+      <a href="mailto:contact@astraq.com.au">contact@astraq.com.au</a>
+      <a href="https://www.astraq.com.au/store">www.astraq.com.au/store</a>
+      <b>01 / 06</b>
+    </footer>
+  </main>
+  <main id="en-steps" class="example" lang="en-AU">
+    <header>
+      <img src="../public/astraq-logo.png" alt="ASTRAQ">
+      <span>Australia | Owner and fleet services</span>
+      <a href="#zh-steps" lang="zh-Hans">中文第 5 页</a>
+    </header>
+    <div class="hero">
+      <h1>From fault report<br>to collection</h1>
+    </div>
+    <article>
+      <section>
+        <h2>How to describe a fault</h2>
+        <p>Adapt these sample emails. Include your <a href="#en">vehicle and contact details</a> and describe what happened.</p>
+        <div class="pair">
+          <div>
+            <h3>Diesel truck</h3>
+            <p class="subject">AT01D | Unit 17 | Slow starting</p>
+            <p>At 6.30 am on Monday and Tuesday, the truck was slow to start after parking overnight. No warning appeared. Can we book an inspection?</p>
+          </div>
+          <div>
+            <h3>Electric truck</h3>
+            <p class="subject">AT01E | Unit 24 | Charging interrupted</p>
+            <p>Charging stopped at 42% on Tuesday at 8.10 pm at depot charger 3. We missed a run. I’ve attached the log. What else would help?</p>
+          </div>
+        </div>
+      </section>
+      <aside class="sample">
+        <h3>Supporting records</h3>
+        <p>Copy any warning exactly. Attach photos or records you already have, including the date and unit number in each file name. For charging issues, add the charger ID, session reference and displayed battery level if available. Remove unrelated personal or payment details.</p>
+      </aside>
+      <section>
+        <h2>What to check with the workshop</h2>
+        <dl class="steps">
+          <dt><b>01</b>Parts match</dt>
+          <dd>Give the fitting position and body type. Confirm part number, availability, price, freight and any substitute before ordering.</dd>
+          <dt><b>02</b>Job card</dt>
+          <dd>Confirm the booking and log each fault, the truck’s condition and items left. Note who approves work and if a purchase order is needed.</dd>
+          <dt><b>03</b>Cost approval</dt>
+          <dd>Request an <a href="https://www.consumer.vic.gov.au/consumers-and-businesses/cars/maintenance-and-repairs/services-and-repairs">itemised written quote</a> for assessment, labour, parts and any other charges. Check GST and the expected finish date. Record the scope and limit in writing. Require a new approval for extra work.</dd>
+          <dt><b>04</b>Collection</dt>
+          <dd>Check work and charges against the quote and job card. Confirm items returned, pending work, who will handle it and the next contact date.</dd>
+          <dt><b>05</b>Follow-up</dt>
+          <dd>File records by VIN. If the fault recurs, reply to the original email with the job number, date, kilometres and changes. Ask for a review.</dd>
+        </dl>
+      </section>
+      <nav><a href="#en">Service enquiries</a><span>Examples and next steps</span><a href="#en-form">Printable service form</a></nav>
+    </article>
+    <footer>
+      <span>December 2026</span>
+      <a href="mailto:contact@astraq.com.au">contact@astraq.com.au</a>
+      <a href="https://www.astraq.com.au/store">www.astraq.com.au/store</a>
+      <b>02 / 06</b>
+    </footer>
+  </main>
+  <main id="en-form" class="record" lang="en-AU">
+    <header>
+      <img src="../public/astraq-logo.png" alt="ASTRAQ">
+      <span>Australia | Owner and fleet services</span>
+      <a href="#zh-form" lang="zh-Hans">中文第 6 页</a>
+    </header>
+    <h1>Service request and handover record</h1>
+    <p class="note">Print one sheet per vehicle. Keep a copy with the workshop’s quote, job card and invoice.</p>
+    <article>
+      <section>
+        <h2><b>01</b>Contact and vehicle</h2>
+        <div class="row"><span>Name and business</span><span>Phone</span><span>Request date</span></div>
+        <div class="row"><span>Email</span><span>Vehicle location including postcode</span></div>
+        <div class="row"><span>Model and power type</span><span class="wide">Vehicle identification number (VIN)</span></div>
+        <div class="row"><span>Registration and state</span><span>Fleet unit number</span><span>Odometer in (km)</span></div>
+      </section>
+      <section>
+        <h2><b>02</b>Reason for request</h2>
+        <div class="choices"><span>Service</span><span>Fault</span><span>Parts</span><span>Warranty assessment</span></div>
+        <div class="row"><span>First occurrence or last service date</span><span>Frequency and effect on operations</span></div>
+        <div class="row"><span class="notes">Symptoms and exact warnings, service requested or parts and quantities</span></div>
+        <div class="row"><span>Evidence attached</span><span>Vehicle condition, keys and items left</span></div>
+      </section>
+      <section>
+        <h2><b>03</b>Quote and approval record</h2>
+        <div class="choices"><span>Awaiting quote</span><span>Assessment only</span><span>Work approved as recorded below</span></div>
+        <div class="row"><span>Workshop and job number</span><span>Quote reference</span><span>Purchase order</span></div>
+        <div class="row"><span class="wide">Agreed scope and exclusions</span><span>Limit in AUD incl. GST</span></div>
+        <div class="row"><span>Approver and role</span><span>Approval date and method</span><span>Revised quote reference</span></div>
+      </section>
+      <section>
+        <h2><b>04</b>Collection and outstanding work</h2>
+        <div class="choices"><span>Work reviewed</span><span>Invoice checked</span><span>Keys and accessories returned</span></div>
+        <div class="row"><span>Collected by and date</span><span>Odometer out (km)</span><span>Invoice number</span></div>
+        <div class="row"><span class="wide">Outstanding issues and agreed action</span><span>Responsible person and follow-up date</span></div>
+      </section>
+    </article>
+    <footer>
+      <span>December 2026</span><a href="#en">Service enquiries</a>
+      <a href="mailto:contact@astraq.com.au">contact@astraq.com.au</a>
+      <a href="https://www.astraq.com.au/store">www.astraq.com.au/store</a>
+      <b>03 / 06</b>
+    </footer>
+  </main>
+  <main id="zh" class="intro" lang="zh-Hans">
+    <header>
+      <img src="../public/astraq-logo.png" alt="ASTRAQ">
+      <span>澳大利亚 | 车主及车队服务</span>
+      <a href="#en" lang="en">English on page 1</a>
+    </header>
+    <div class="hero">
+      <h1>售后服务手册</h1>
+      <p>柴油卡车与电动卡车</p>
+    </div>
+    <article>
+      <aside class="alert">
+        <p><strong>在澳大利亚遇到危及生命的紧急情况，请立即拨打 <a href="https://www.healthdirect.gov.au/healthcare-and-services/emergency-and-urgent-care/calling-triple-zero">000</a>。</strong></p>
+        <p>ASTRAQ 邮箱和网站表单仅处理一般咨询，无法调派紧急救援或道路救援。</p>
+      </aside>
+      <section>
+        <h2>联系 ASTRAQ</h2>
+        <div class="pair">
+          <div>
+            <a href="mailto:contact@astraq.com.au">contact@astraq.com.au</a>
+            <p>请将照片、资料或<a class="small" href="#zh-form">交接单</a>作为附件发送，并在邮件主题中注明服务类型、车型和车牌号。</p>
+          </div>
+          <div>
+            <a href="https://www.astraq.com.au/store">www.astraq.com.au/store</a>
+            <p>请选择“柴油卡车”或“电动卡车”，在留言栏写明需求。在线表单只接受文字，附件请通过邮箱发送。</p>
+          </div>
+        </div>
+      </section>
+      <section>
+        <h2>说明车辆和联系人信息</h2>
+        <p>请留下姓名、电话、电子邮箱及车队或公司名称，并提供车型、车辆识别代号（VIN）、车牌号、当前里程，以及车辆所在的城区、州或领地和邮编。若涉及多辆车，请逐车列明车队内部编号、VIN 及对应需求。</p>
+      </section>
+      <section class="requests">
+        <h2>按需求补充资料</h2>
+        <dl>
+          <dt>预约保养</dt>
+          <dd>请提供上次保养的日期、当时的里程及本次方便送车的日期。询问本次应做的保养项目，待预约确认后再安排送车。</dd>
+          <dt>故障报修</dt>
+          <dd>请写明故障发生的时间、地点、具体现象、对运营的影响及车辆是否已停运。如需立即拖车，请直接联系您的道路救援服务商。</dd>
+          <dt>配件咨询</dt>
+          <dd>请提供配件名称、数量、收货邮编及已知的配件编号。如有标签照片，可用邮件发送。请对方按 VIN 核实配件是否适用。</dd>
+          <dt>申请保修评估</dt>
+          <dd>请提供购车日期、销售方、购车凭证和相关保养维修记录，并向销售方或 ASTRAQ 了解如何安排评估。</dd>
+        </dl>
+      </section>
+      <p class="note">本手册不设定保修条款或确认保修范围。您依据<a href="https://www.accc.gov.au/consumers/buying-products-and-services/warranties">《澳大利亚消费者法》</a>享有的权利及救济不受影响。</p>
+      <nav><span>联系及申请须知</span><a href="#zh-steps">报修示例与流程</a><a href="#zh-form">交接单打印页</a></nav>
+    </article>
+    <footer>
+      <span>2026 年 12 月版</span>
+      <a href="mailto:contact@astraq.com.au">contact@astraq.com.au</a>
+      <a href="https://www.astraq.com.au/store">www.astraq.com.au/store</a>
+      <b>04 / 06</b>
+    </footer>
+  </main>
+  <main id="zh-steps" class="example" lang="zh-Hans">
+    <header>
+      <img src="../public/astraq-logo.png" alt="ASTRAQ">
+      <span>澳大利亚 | 车主及车队服务</span>
+      <a href="#en-steps" lang="en">English on page 2</a>
+    </header>
+    <div class="hero">
+      <h1>从报修到取车</h1>
+    </div>
+    <article>
+      <section>
+        <h2>怎样描述故障</h2>
+        <p>可参考以下邮件示例，附上<a href="#zh">车辆和联系人信息</a>，写明故障现象、时间和频率。</p>
+        <div class="pair">
+          <div>
+            <h3>柴油卡车</h3>
+            <p class="subject">AT01D | 17 号车 | 启动时间变长</p>
+            <p>本周一和周二早上 6 点半，车辆在停放一夜后，发动机启动所需时间比平时长。仪表盘没有显示警告。请问能否安排检查？</p>
+          </div>
+          <div>
+            <h3>电动卡车</h3>
+            <p class="subject">AT01E | 24 号车 | 充电中断</p>
+            <p>周二晚上 8 点 10 分，车辆在车场 3 号充电桩充至 42% 时中断充电，未能按时出车。已附上本次充电记录。请问还需要补充哪些资料？</p>
+          </div>
+        </div>
+      </section>
+      <aside class="sample">
+        <h3>如何准备佐证资料</h3>
+        <p>请按原文记录警告信息。发送已有的照片或记录时，在文件名中注明日期和车辆编号。若涉及充电问题，可补充充电桩编号、充电订单号和当时显示的电量。发送前请遮盖无关的个人信息和付款资料。</p>
+      </aside>
+      <section>
+        <h2>与维修方核对的事项</h2>
+        <dl class="steps">
+          <dt><b>01</b>配件匹配</dt>
+          <dd>请说明安装位置及车身、上装或设备的具体型号。请对方确认匹配的零件编号、数量、供货情况、价格及运费。如建议使用替代件，请在下单前确认。</dd>
+          <dt><b>02</b>送修与工单</dt>
+          <dd>请在工单上逐项记录问题，核对维修地点、预约时间、交车时的车况及移交的钥匙和随车物品。注明谁有权批准作业，以及车队是否需要采购单。</dd>
+          <dt><b>03</b>报价与授权</dt>
+          <dd>请索取<a href="https://www.consumer.vic.gov.au/consumers-and-businesses/cars/maintenance-and-repairs/services-and-repairs">书面报价</a>，核对检测费、工时费、配件费、其他费用、GST 和预计完工日期。书面注明批准范围和金额上限，增项须先征得同意。</dd>
+          <dt><b>04</b>取车复核</dt>
+          <dd>请对照已批准的报价，核对工单、已完成项目及发票，清点归还物品。记录待办项目、负责人及约定的下次联系日期。</dd>
+          <dt><b>05</b>后续跟进</dt>
+          <dd>请按 VIN 归档。若问题再次出现，请回复原邮件，注明工单号、复发日期、当前里程及症状变化，并说明需要复查的事项。</dd>
+        </dl>
+      </section>
+      <nav><a href="#zh">联系及申请须知</a><span>报修示例与流程</span><a href="#zh-form">交接单打印页</a></nav>
+    </article>
+    <footer>
+      <span>2026 年 12 月版</span>
+      <a href="mailto:contact@astraq.com.au">contact@astraq.com.au</a>
+      <a href="https://www.astraq.com.au/store">www.astraq.com.au/store</a>
+      <b>05 / 06</b>
+    </footer>
+  </main>
+  <main id="zh-form" class="record" lang="zh-Hans">
+    <header>
+      <img src="../public/astraq-logo.png" alt="ASTRAQ">
+      <span>澳大利亚 | 车主及车队服务</span>
+      <a href="#en-form" lang="en">English on page 3</a>
+    </header>
+    <h1>服务申请与交接单</h1>
+    <p class="note">请按每车一份打印填写。留存副本，与维修方的报价单、工单及发票一并归档。</p>
+    <article>
+      <section>
+        <h2><b>01</b>联系人及车辆信息</h2>
+        <div class="row"><span>姓名及公司</span><span>联系电话</span><span>申请日期</span></div>
+        <div class="row"><span>电子邮箱</span><span>车辆所在地及邮编</span></div>
+        <div class="row"><span>车型及动力类型</span><span class="wide">车辆识别代号（VIN）</span></div>
+        <div class="row"><span>车牌号及注册州或领地</span><span>车队内部编号</span><span>送修里程（公里）</span></div>
+      </section>
+      <section>
+        <h2><b>02</b>服务需求</h2>
+        <div class="choices"><span>保养</span><span>故障报修</span><span>配件</span><span>保修评估</span></div>
+        <div class="row"><span>故障首次出现时间或上次保养日期</span><span>发生频率及对运营的影响</span></div>
+        <div class="row"><span class="notes">故障现象及警告原文、保养需求或所需配件及数量</span></div>
+        <div class="row"><span>所附资料</span><span>送修时的车况、钥匙及随车物品</span></div>
+      </section>
+      <section>
+        <h2><b>03</b>报价与费用授权记录</h2>
+        <div class="choices"><span>等待报价</span><span>仅同意检测</span><span>已按以下记录批准作业</span></div>
+        <div class="row"><span>维修单位及工单号</span><span>报价单号</span><span>采购单号</span></div>
+        <div class="row"><span class="wide">批准的作业范围及排除项目</span><span>含 GST 的金额上限（澳元）</span></div>
+        <div class="row"><span>批准人及职务</span><span>批准日期及方式</span><span>修订后的报价单号</span></div>
+      </section>
+      <section>
+        <h2><b>04</b>取车复核与后续事项</h2>
+        <div class="choices"><span>核对已完成项目</span><span>核对发票</span><span>收回钥匙及随车物品</span></div>
+        <div class="row"><span>取车人及日期</span><span>取车里程（公里）</span><span>发票号码</span></div>
+        <div class="row"><span class="wide">待处理问题及约定措施</span><span>负责人及跟进日期</span></div>
+      </section>
+    </article>
+    <footer>
+      <span>2026 年 12 月版</span><a href="#zh">申请须知</a>
+      <a href="mailto:contact@astraq.com.au">contact@astraq.com.au</a>
+      <a href="https://www.astraq.com.au/store">www.astraq.com.au/store</a>
+      <b>06 / 06</b>
+    </footer>
+  </main>
+</body>
+</html>

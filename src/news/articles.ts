@@ -13,6 +13,7 @@ export type Article = {
   publishedOn: string;
   content: Record<ArticleLocale, ArticleTranslation>;
   images: string[];
+  videoSrc?: string;
   coverImageIndex?: number;
   imageDimensions?: { width: number; height: number }[];
 };
@@ -136,6 +137,66 @@ export const articles: Article[] = [
         height: 1280,
       },
     ],
+  },
+  {
+    id: "3",
+    publishedOn: "2026-11-20",
+    content: {
+      en: {
+        title:
+          "ASTRAQ continues fitting interior trim to its heavy-duty truck cabs",
+        summary:
+          "Footage from the assembly line shows how technicians fit the armrest and trim to the cab door.",
+        lead: "Cab assembly is under way for ASTRAQ’s heavy-duty trucks. On the assembly line, technicians are fitting the doors and interior trim. The way they secure, align and press each part into place shapes how the cab feels to drivers in everyday use.",
+        sections: [
+          {
+            heading: "Fitting the door armrest and trim",
+            paragraphs: [
+              "The cab is a driver’s daily workspace. Wearing gloves, technicians tighten the fasteners, position the armrest and trim by hand, then press each section into place against the door panel. They pay particular attention to the edges of the trim and the surfaces drivers touch.",
+              "The armrest supports the driver’s arm, and the interior door handle and window controls sit within easy reach on the same panel. Fitting each part in the right position brings these everyday controls together.",
+            ],
+          },
+          {
+            heading: "Visibility and everyday use",
+            paragraphs: [
+              "The windscreen, side windows and exterior mirrors give drivers a view of the road and the area around the truck. Drivers rely on these sightlines when turning, manoeuvring at low speed and entering or leaving work sites.",
+              "For drivers working in freight and construction, opening the door, adjusting the window and resting an arm on the door panel are familiar parts of a shift. These everyday movements guide how ASTRAQ fits and positions the cab interior.",
+              "As assembly continues, ASTRAQ will refine the cab around the day-to-day needs of drivers on the road and on site.",
+            ],
+          },
+        ],
+        captions: [
+          "A technician fits the armrest to the door panel of an ASTRAQ truck cab.",
+        ],
+      },
+      zh: {
+        title: "ASTRAQ 有序推进重卡驾驶室内饰装配",
+        summary:
+          "从扶手定位到饰件压合，视频记录了重卡驾驶室车门内饰的装配过程。",
+        lead: "ASTRAQ 重卡驾驶室装配工作正有序推进。在装配现场，工作人员围绕车门及驾驶室内饰部件开展作业，从工具紧固到饰件定位、压合，逐步完善驾驶室内部细节，将装配工艺与驾驶员的日常使用需求相结合。",
+        sections: [
+          {
+            heading: "车门扶手与饰件的装配",
+            paragraphs: [
+              "驾驶室是驾驶员日常工作的空间，部件安装的细致程度，关系到每一次接触和操作的体验。装配过程中，工作人员佩戴手套，使用工具完成相关紧固，并通过手工定位与分步压合，使扶手及饰件与门板贴合。对安装位置、部件边缘和接触表面的细致处理，体现了 ASTRAQ 对装配细节的重视。",
+              "这些装配细节，也对应着驾驶员每天都会使用的功能。门内扶手为手臂提供支撑，内开门把手与车窗控制区域集中布置在车门内侧，便于日常操作。将各部件准确安装到位，是实现这些使用功能的基础，也让驾驶室内部形成完整、协调的操作环境。",
+            ],
+          },
+          {
+            heading: "驾驶视野与日常操作",
+            paragraphs: [
+              "在驾驶视野方面，前风窗、侧窗与多组外后视镜共同为驾驶员观察道路及车身周边提供条件。对于转弯、低速通行和进出作业场地等场景，周边环境的观察是日常驾驶的重要环节。驾驶室的实用性，也体现在这些与实际作业密切相关的布局之中。",
+              "对于承担运输与工程任务的重卡，驾驶室需要兼顾操作便利与日常使用。从扶手和门板的装配，到门窗操作区域的完善，ASTRAQ 关注驾驶员在工作中反复接触的细节，让产品的实用价值落实到具体部件与使用环节。",
+              "随着驾驶室装配工作的推进，ASTRAQ 将继续围绕实际运输与工程作业需求完善产品细节，为驾驶员打造便于操作、适合日常工作的驾驶空间。",
+            ],
+          },
+        ],
+        captions: ["装配人员将驾驶室扶手压合到车门内板上"],
+      },
+    },
+    videoSrc: "/videos/news/3/astraq-cab-assembly.mp4?v=cb18268b",
+    images: ["/images/news/3/astraq-cab-assembly.webp"],
+    imageDimensions: [{ width: 1280, height: 532 }],
   },
   {
     id: "1",

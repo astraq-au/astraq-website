@@ -1,5 +1,6 @@
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -26,6 +27,7 @@ type TranslationObject = Record<string, any>;
 
 type LanguageContextType = {
   language: Language;
+  languageOptions: typeof languageOptions;
   setLanguage: (language: Language) => void;
   isRTL: boolean;
   t: TranslationObject;
@@ -207,8 +209,11 @@ function isLanguage(value: string | null): value is Language {
   return languageOptions.some((item) => item.code === value);
 }
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>(() => {
+export function LanguageProvider({ children, options = languageOptions }: {
+  children: React.ReactNode;
+  options?: typeof languageOptions;
+}) {
+  const [preferredLanguage, setPreferredLanguage] = useState<Language>(() => {
     const savedLanguage = localStorage.getItem("astraq-language");
 
     if (isLanguage(savedLanguage)) {
@@ -218,10 +223,13 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     return "en";
   });
 
-  const setLanguage = (newLanguage: Language) => {
-    setLanguageState(newLanguage);
+  // A page-specific fallback must not overwrite the visitor's saved site language.
+  const language = options.some(item => item.code === preferredLanguage) ? preferredLanguage : "en";
+  const setLanguage = useCallback((newLanguage: Language) => {
+    if (!options.some(item => item.code === newLanguage)) return;
+    setPreferredLanguage(newLanguage);
     localStorage.setItem("astraq-language", newLanguage);
-  };
+  }, [options]);
 
   const isRTL = language === "ar";
 
@@ -235,11 +243,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(
     () => ({
       language,
+      languageOptions: options,
       setLanguage,
       isRTL,
       t: translations[language],
     }),
-    [language, isRTL]
+    [language, options, setLanguage, isRTL]
   );
 
   return (

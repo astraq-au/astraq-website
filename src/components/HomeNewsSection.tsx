@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { useLanguage, type Language } from "../i18n/LanguageContext";
 import { articles, formatPublicationDate } from "../news/articles";
 import { newsContainer } from "../news/layout";
+import NewsCover from "../news/NewsCover";
 
 const labels: Record<Language, { title: string; all: string }> = {
   en: { title: "Latest News", all: "View all news" },
@@ -57,9 +58,6 @@ export default function HomeNewsSection() {
         <ul className="home-news-grid mt-6 sm:mt-8">
           {latestArticles.map(article => {
             const story = article.content[locale];
-            const coverIndex = article.coverImageIndex ?? 0;
-            const coverImage = article.images[coverIndex];
-            const coverDimensions = article.imageDimensions?.[coverIndex];
             const titleId = `home-news-title-${article.id}`;
 
             return (
@@ -68,19 +66,14 @@ export default function HomeNewsSection() {
                   <Link
                     href={`/news/${article.id}`}
                     aria-labelledby={titleId}
-                    className={`home-news-card ${coverImage ? "" : "home-news-card--text-only"} ${focusStyle}`}
+                    className={`home-news-card ${article.images.length ? "" : "home-news-card--text-only"} ${focusStyle}`}
                   >
-                    {coverImage && (
-                      <img
-                        src={coverImage}
-                        alt=""
-                        width={coverDimensions?.width ?? 1448}
-                        height={coverDimensions?.height ?? 1086}
-                        loading="lazy"
-                        decoding="async"
-                        className="home-news-card-image"
-                      />
-                    )}
+                    <NewsCover
+                      article={article}
+                      locale={locale}
+                      loading="lazy"
+                      className="home-news-card-image"
+                    />
                     <div className="home-news-card-body">
                       <time
                         dateTime={article.publishedOn}

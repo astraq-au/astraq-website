@@ -1,5 +1,5 @@
 {
-  "include": ["src/**/*", "scripts/**/*", "vite.config.ts"],
+  "include": ["src/**/*", "scripts/**/*", "api/**/*", "server/**/*", "vite.config.ts"],
   "exclude": ["node_modules", "dist"],
   "compilerOptions": {
     "target": "ES2022",

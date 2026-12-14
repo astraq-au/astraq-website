@@ -15,6 +15,7 @@ import {
   newsSummary,
   newsThumbnail,
 } from "../news/layout";
+import NewsCover from "../news/NewsCover";
 import NotFound from "./NotFound";
 
 const labels: Record<Language, { title: string; back: string }> = {
@@ -49,13 +50,15 @@ function PublishDate({
   );
 }
 
-function NewsPhoto({
+function NewsMedia({
   src,
+  videoSrc,
   caption,
   loading,
   dimensions,
 }: {
   src: string | undefined;
+  videoSrc?: string;
   caption: string;
   loading?: "lazy";
   dimensions?: { width: number; height: number };
@@ -64,15 +67,27 @@ function NewsPhoto({
 
   return (
     <figure className="news-photo">
-      <img
-        src={src}
-        alt={caption}
-        width={dimensions?.width ?? 1448}
-        height={dimensions?.height ?? 1086}
-        loading={loading}
-        decoding="async"
-        className="block h-auto w-full rounded-sm border border-white/10"
-      />
+      {videoSrc ? (
+        <video
+          src={videoSrc}
+          poster={src}
+          controls
+          playsInline
+          preload="metadata"
+          aria-label={caption}
+          className="block aspect-video w-full rounded-sm border border-white/10 bg-black"
+        />
+      ) : (
+        <img
+          src={src}
+          alt={caption}
+          width={dimensions?.width ?? 1448}
+          height={dimensions?.height ?? 1086}
+          loading={loading}
+          decoding="async"
+          className="block h-auto w-full rounded-sm border border-white/10"
+        />
+      )}
       <figcaption className="news-photo-caption">
         {caption}
       </figcaption>
@@ -138,8 +153,9 @@ export default function News() {
                 <p className="news-article-lead">{content.lead}</p>
               </header>
 
-              <NewsPhoto
+              <NewsMedia
                 src={article.images[0]}
+                videoSrc={article.videoSrc}
                 caption={content.captions[0]}
                 dimensions={article.imageDimensions?.[0]}
               />
@@ -155,7 +171,7 @@ export default function News() {
                         {paragraph}
                       </p>
                     ))}
-                    <NewsPhoto
+                    <NewsMedia
                       src={article.images[index + 1]}
                       caption={content.captions[index + 1]}
                       dimensions={article.imageDimensions?.[index + 1]}
@@ -166,7 +182,7 @@ export default function News() {
                 {article.images
                   .slice(content.sections.length + 1)
                   .map((src, index) => (
-                    <NewsPhoto
+                    <NewsMedia
                       key={src}
                       src={src}
                       dimensions={
@@ -193,9 +209,6 @@ export default function News() {
             <ul className="divide-y divide-white/15 border-y border-white/15">
               {articles.map(item => {
                 const story = item.content[locale];
-                const coverIndex = item.coverImageIndex ?? 0;
-                const coverImage = item.images[coverIndex];
-                const coverDimensions = item.imageDimensions?.[coverIndex];
 
                 return (
                   <li key={item.id} className="py-6 sm:py-8 lg:py-10">
@@ -203,18 +216,13 @@ export default function News() {
                       <Link
                         href={`/news/${item.id}`}
                         aria-labelledby={`news-title-${item.id}`}
-                        className={`group ${coverImage ? newsStoryGrid : "block"} ${linkFocus}`}
+                        className={`group ${item.images.length ? newsStoryGrid : "block"} ${linkFocus}`}
                       >
-                        {coverImage && (
-                          <img
-                            src={coverImage}
-                            alt=""
-                            width={coverDimensions?.width ?? 1448}
-                            height={coverDimensions?.height ?? 1086}
-                            decoding="async"
-                            className={newsThumbnail}
-                          />
-                        )}
+                        <NewsCover
+                          article={item}
+                          locale={locale}
+                          className={newsThumbnail}
+                        />
                         <div className="min-w-0">
                           <h2
                             id={`news-title-${item.id}`}

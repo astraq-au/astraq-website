@@ -8,6 +8,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "../i18n/LanguageContext";
 import { aiLabels, aiNavigationLinks } from "../lib/aiNavigation";
+import { ALLIANCE_PATH, allianceLabels } from "../lib/allianceNavigation";
+import { documentLabels, MANUAL_PDF, PRIVACY_PATH } from "../lib/siteDocuments";
 import { INTELLIGENT_DRIVING_PATH } from "../i18n/intelligentDriving";
 
 import { FONT_FAMILY } from "../lib/typography";
@@ -133,6 +135,11 @@ const aboutLinks: FooterLink[] = [
     active: true,
   },
   {
+    label: allianceLabels,
+    href: ALLIANCE_PATH,
+    active: true,
+  },
+  {
     label: {
       en: "Investor Relations",
       zh: "投资者关系",
@@ -221,12 +228,10 @@ function normalizeLanguage(language: string): LangCode {
 export default function Footer() {
   const { language } = useLanguage();
   const currentLanguage = normalizeLanguage(language);
+  const documents = documentLabels[currentLanguage];
 
   const [aiOpen, setAiOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
-
-  const isZh = currentLanguage === "zh";
-  const isAr = currentLanguage === "ar";
 
   const getLabel = (
     label: Partial<Record<LangCode, string>> & { en: string }
@@ -294,35 +299,30 @@ export default function Footer() {
 };
 
   const dropdownWrapperStyle = {
-    position: "relative" as const,
     paddingTop: "0.75rem",
     paddingBottom: "0.75rem",
     marginTop: "-0.75rem",
     marginBottom: "-0.75rem",
   };
 
-    const renderDropdown = (links: FooterLink[], id?: string) => (
-  <div
-    id={id}
-    style={{
-      position: "absolute",
-      left: "50%",
-      top: id === "footer-ai-menu" ? undefined : "100%",
-      bottom: id === "footer-ai-menu" ? "100%" : undefined,
-      transform: "translateX(-50%)",
-      minWidth: "clamp(220px, 13vw, 300px)",
-      background: id === "footer-ai-menu" ? FOOTER_DROPDOWN_BG : "transparent",
-      padding: id === "footer-ai-menu" ? "0.7rem 1.2rem" : "0.7rem 0 0",
-      marginTop: id === "footer-ai-menu" ? undefined : "0.2rem",
-      marginBottom: id === "footer-ai-menu" ? "0.2rem" : undefined,
-      border: id === "footer-ai-menu" ? `1px solid ${FOOTER_LINE}` : undefined,
-      borderRadius: id === "footer-ai-menu" ? "10px" : undefined,
-      zIndex: 999,
-      backdropFilter: "none",
-      boxShadow: id === "footer-ai-menu" ? "0 12px 32px rgba(0,0,0,0.12)" : "none",
-      fontFamily: FONT_FAMILY,
-    }}
-  >
+  const renderDropdown = (links: FooterLink[], id: string) => (
+    <div
+      id={id}
+      className={id === "footer-about-menu" ? "inset-x-0 lg:left-auto" : "left-1/2 -translate-x-1/2"}
+      style={{
+        position: "absolute",
+        bottom: "100%",
+        minWidth: "clamp(220px, 13vw, 300px)",
+        background: FOOTER_DROPDOWN_BG,
+        padding: "0.7rem 1.2rem",
+        border: `1px solid ${FOOTER_LINE}`,
+        borderRadius: "10px",
+        zIndex: 999,
+        backdropFilter: "none",
+        boxShadow: "0 12px 32px rgba(0,0,0,0.12)",
+        fontFamily: FONT_FAMILY,
+      }}
+    >
       {links.map((item) => (
         <a
           key={item.label.en}
@@ -397,12 +397,13 @@ export default function Footer() {
           </div>
 
           {/* Nav links */}
-          <div className="flex flex-wrap items-center gap-x-[clamp(1.2rem,2vw,3rem)] gap-y-4 whitespace-nowrap">
+          <div className="relative flex flex-wrap items-center gap-x-[clamp(1.2rem,2vw,3rem)] gap-y-4 whitespace-nowrap">
             {footerLinks.map((link) => {
               if (link.label.en === "AI") {
                 return (
                   <div
                     key={link.label.en}
+                    className="relative"
                     style={dropdownWrapperStyle}
                     onMouseEnter={() => setAiOpen(true)}
                     onMouseLeave={() => setAiOpen(false)}
@@ -440,12 +441,27 @@ export default function Footer() {
                 return (
                   <div
                     key={link.label.en}
+                    className="lg:relative"
                     style={dropdownWrapperStyle}
                     onMouseEnter={() => setAboutOpen(true)}
                     onMouseLeave={() => setAboutOpen(false)}
+                    onFocus={() => setAboutOpen(true)}
+                    onBlur={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget)) {
+                        setAboutOpen(false);
+                      }
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") {
+                        event.currentTarget.querySelector("a")?.focus();
+                        setAboutOpen(false);
+                      }
+                    }}
                   >
                     <a
                       href={link.href}
+                      aria-expanded={aboutOpen}
+                      aria-controls="footer-about-menu"
                       onClick={(e) => handleClick(link, e)}
                       style={footerLinkStyle}
                       onMouseEnter={(e) => {
@@ -458,7 +474,7 @@ export default function Footer() {
                       {getLabel(link.label)}
                     </a>
 
-                    {aboutOpen && renderDropdown(aboutLinks)}
+                    {aboutOpen && renderDropdown(aboutLinks, "footer-about-menu")}
                   </div>
                 );
               }
@@ -495,18 +511,31 @@ export default function Footer() {
 
         {/* Bottom row */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p
-            style={{
-              fontFamily: FONT_FAMILY,
-              fontWeight: 400,
-              fontSize: "var(--text-body)",
-              color: FOOTER_TEXT_MUTED,
-              letterSpacing: 0,
-            }}
-          >
-            © {new Date().getFullYear()} ASTRAQ.{" "}
-            {footerText[currentLanguage].rights}
-          </p>
+          <div className="min-w-0 text-center sm:text-left">
+            <div
+              className="mb-2 flex flex-wrap justify-center gap-x-7 gap-y-2 font-medium sm:justify-start"
+              style={{ fontSize: "var(--text-control)", color: FOOTER_TEXT_STRONG }}
+            >
+              <a href={PRIVACY_PATH} target="_blank" rel="noopener noreferrer"
+                className="py-1 underline-offset-4 hover:underline focus-visible:underline">
+                {documents.privacy}
+              </a>
+              <a href={currentLanguage === "zh" ? MANUAL_PDF + "#page=4" : MANUAL_PDF}
+                target="_blank" rel="noopener noreferrer" type="application/pdf"
+                className="inline-flex flex-wrap items-baseline justify-center gap-x-2 py-1 underline-offset-4 hover:underline focus-visible:underline">
+                <span dir="auto">{documents.manual}</span>
+                {currentLanguage !== "en" && currentLanguage !== "zh" && (
+                  <span className="text-xs" style={{ color: FOOTER_TEXT_MUTED }} dir="ltr">
+                    EN / 中文
+                  </span>
+                )}
+              </a>
+            </div>
+            <p style={{ fontSize: "var(--text-body)", color: FOOTER_TEXT_MUTED }}>
+              © {new Date().getFullYear()} ASTRAQ.{" "}
+              {footerText[currentLanguage].rights}
+            </p>
+          </div>
 
           <div className="flex min-w-0 flex-col items-center gap-2 text-center">
             <div className="flex items-center gap-2">

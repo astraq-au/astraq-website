@@ -1,7 +1,13 @@
-  {
+{
+  "headers": [
+    {
+      "source": "/manuals/ASTRAQ-after-sales.pdf",
+      "headers": [{ "key": "Content-Disposition", "value": "inline" }]
+    }
+  ],
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!api/|manuals/).*)",
       "destination": "/index.html"
     }
   ]

@@ -59,7 +59,6 @@
 .news-article-paragraph {
   color: rgb(255 255 255 / 88%);
   line-height: var(--leading-reading);
-  text-align: start;
   text-wrap: pretty;
 }
 
@@ -67,8 +66,18 @@
   margin-block-start: 1em;
 }
 
-.news-article:lang(zh) :is(.news-article-lead, .news-article-paragraph) {
+.news-article :is(.news-article-lead, .news-article-paragraph) {
   text-align: justify;
+  text-align-last: start;
+}
+
+.news-article:lang(en) :is(.news-article-lead, .news-article-paragraph) {
+  text-justify: inter-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 6 3 3;
+}
+
+.news-article:lang(zh) :is(.news-article-lead, .news-article-paragraph) {
   text-justify: inter-ideograph;
   text-indent: 2em;
 }

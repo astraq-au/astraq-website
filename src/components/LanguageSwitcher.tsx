@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { languageOptions, useLanguage } from "../i18n";
+import { useLanguage } from "../i18n";
 
 export default function LanguageSwitcher() {
   const [open, setOpen] = useState(false);
-  const { language, setLanguage } = useLanguage();
+  const { language, languageOptions, setLanguage } = useLanguage();
 
   const currentLanguage = languageOptions.find((item) => item.code === language);
 
