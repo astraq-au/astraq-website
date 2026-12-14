@@ -1,4 +1,4 @@
-import type { Language } from "./LanguageContext";
+import type { Language } from "./LanguageContext.js";
 
 const en = {
   title: "Become a service partner",
