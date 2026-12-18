@@ -4,12 +4,6 @@
   --driving-secondary: #40515e;
   --driving-accent: #16678c;
   --driving-line: #d9e0e5;
-  --footer-bg: #f4f6f8;
-  --footer-text: #40515e;
-  --footer-text-strong: #1c2a38;
-  --footer-text-muted: #4b5b69;
-  --footer-line: #d6dee6;
-  --footer-accent: #16678c;
   padding-top: clamp(72px, 6vw, 120px);
   background: #fff;
   color: var(--driving-ink);

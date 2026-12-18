@@ -13,6 +13,7 @@ import { ALLIANCE_PATH, allianceLabels } from "../lib/allianceNavigation";
 import { PRIVACY_PATH } from "../lib/siteDocuments";
 import { INTELLIGENT_DRIVING_PATH } from "../i18n/intelligentDriving";
 import { type Language, useLanguage } from "../i18n/LanguageContext";
+import { useHeaderScroll } from "../hooks/useHeaderScroll";
 
 import LanguageSwitcher from "./LanguageSwitcher";
 import { FONT_FAMILY } from "../lib/typography";
@@ -193,14 +194,14 @@ const heavyTruckGroups = [
   },
 ];
 
-const defaultNavTextStyle = {
+const linkClass = "relative nav-link transition-colors";
+const navTextStyle = {
   fontFamily: FONT_FAMILY,
-  fontWeight: 600,
+  fontWeight: 550,
   fontSize: "var(--text-control)",
   lineHeight: "var(--leading-control)",
   letterSpacing: 0,
   textTransform: "none" as const,
-  color: "rgba(255,255,255,0.85)",
   textDecoration: "none",
   whiteSpace: "nowrap" as const,
   display: "inline-flex",
@@ -229,20 +230,11 @@ const modelNameTextStyle = {
 export default function Navbar() {
   const { language } = useLanguage();
   const [location] = useLocation();
-  const isHome = location === "/";
-  const [scrolled, setScrolled] = useState(false);
-  const lightHeader =
-    ["/store", ALLIANCE_PATH, PRIVACY_PATH, INTELLIGENT_DRIVING_PATH].includes(location) ||
-    (scrolled && ["/products/diesel-truck", "/products/diesel-truck-2"].includes(location));
-  const navTextStyle = {
-    ...defaultNavTextStyle,
-    color: isHome ? undefined : lightHeader ? "#1f283e" : defaultNavTextStyle.color,
-    fontWeight: isHome ? 550 : defaultNavTextStyle.fontWeight,
-  };
-  const mobileTextStyle = isHome ? navTextStyle : defaultNavTextStyle;
-  const linkClass = isHome
-    ? "relative nav-link transition-colors"
-    : "relative hover:text-[#C9A46A] transition-colors";
+  const path = location.replace(/\/$/, "").toLowerCase();
+  const lightHero = ["/store", ALLIANCE_PATH, PRIVACY_PATH, INTELLIGENT_DRIVING_PATH].includes(path);
+  const dieselHero = path === "/products/diesel-truck" || path === "/products/diesel-truck-2";
+  // Diesel pages have a light background immediately below the header on mobile.
+  const scrolled = useHeaderScroll(dieselHero ? 0 : 60);
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState<string | null>(null);
@@ -295,49 +287,19 @@ export default function Navbar() {
     };
   }, [aboutMenuOpen]);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 60);
-    };
-
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200${isHome ? " home-nav" : ""}`}
-      data-solid={isHome ? scrolled || mobileOpen || aboutMenuOpen : undefined}
-      style={isHome ? undefined : {
-        background: lightHeader
-          ? "rgba(245,247,250,0.96)"
-          : aboutMenuOpen
-          ? "rgba(9,27,48,0.95)"
-          : scrolled
-          ? "rgba(5,5,5,0.85)"
-          : "transparent",
-        backdropFilter: scrolled || aboutMenuOpen ? "blur(16px)" : "none",
-        borderBottom: lightHeader
-          ? "1px solid rgba(15,23,42,0.10)"
-          : scrolled
-          ? "1px solid rgba(255,255,255,0.06)"
-          : "none",
-        fontFamily: FONT_FAMILY,
-      }}
+      className="home-nav fixed top-0 left-0 right-0 z-50 transition-colors duration-200"
+      data-solid={lightHero || scrolled || mobileOpen || aboutMenuOpen}
     >
-      <div className={isHome ? "home-wrap" : "w-full max-w-[96vw] 2xl:max-w-[1800px] mx-auto px-6 sm:px-8 lg:px-12 xl:px-20 2xl:px-24"}>
+      <div className="home-wrap">
         <div className="flex items-center justify-between h-[clamp(72px,6vw,120px)]">
           {/* Logo */}
-          <a
-            href="/"
-            className={isHome ? "nav-logo" : "flex items-center gap-3 group -ml-2 lg:-ml-6 xl:-ml-10 2xl:-ml-16"}
-          >
+          <a href="/" className="nav-logo">
             <img
               src="/astraq-logo.png"
               alt="ASTRAQ Logo"
-              className="w-[clamp(95px,7vw,170px)] h-auto object-contain transition-all duration-300 group-hover:drop-shadow-[0_0_12px_rgba(255,255,255,0.4)]"
-              style={{ filter: lightHeader ? "none" : "brightness(0) invert(1)" }}
+              className="h-auto object-contain"
             />
           </a>
 
@@ -413,7 +375,7 @@ export default function Navbar() {
                                       activeTruckType === group.typeKey
                                         ? "100%"
                                         : "0",
-                                    background: isHome ? "#1671b2" : "#C9A46A",
+                                    background: "#1671b2",
                                   }}
                                 />
                               </button>
@@ -562,7 +524,6 @@ export default function Navbar() {
                     key={link.key}
                     ref={aboutRoot}
                     className="about-nav"
-                    data-light={lightHeader}
                     onPointerEnter={event => {
                       if (event.pointerType === "mouse") {
                         showMenu(desktopMenu === "about" ? "about" : "about-hover");
@@ -611,28 +572,27 @@ export default function Navbar() {
               );
             })}
 
-            <LanguageSwitcher lightBackground={lightHeader} />
+            <LanguageSwitcher />
           </div>
 
           {/* Mobile Right Controls */}
           <div className="xl:hidden flex items-center gap-3">
-            <LanguageSwitcher lightBackground={lightHeader} />
+            <LanguageSwitcher />
 
             {/* Mobile Menu Button */}
             <button
               type="button"
               className="nav-toggle text-white text-2xl"
               onClick={() => setMobileOpen(!mobileOpen)}
-              aria-label={isHome && language === "zh" ? "切换菜单" : "Toggle menu"}
+              aria-label={language === "zh" ? "切换菜单" : "Toggle menu"}
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu"
               style={{
                 fontFamily: FONT_FAMILY,
                 lineHeight: 1,
-                color: lightHeader ? "#1f283e" : "#FFFFFF",
               }}
             >
-              {isHome ? (mobileOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />) : "☰"}
+              {mobileOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
             </button>
           </div>
         </div>
@@ -645,11 +605,10 @@ export default function Navbar() {
         className="xl:hidden transition-all duration-300 overflow-y-auto"
         style={{
           maxHeight: mobileOpen ? "min(680px, calc(100dvh - 72px))" : "0",
-          background: isHome ? "transparent" : "rgba(5,5,5,0.95)",
           backdropFilter: "blur(16px)",
         }}
       >
-        <div className={isHome ? "mobile-nav-list home-wrap" : "mobile-nav-list px-6"}>
+        <div className="mobile-nav-list home-wrap">
           {mobileNavLinks.map((link) => {
             const items = link.key === "aiTechnology" ? aiNavigationLinks
               : link.key === "about" ? mobileAboutLinks : null;
@@ -659,7 +618,7 @@ export default function Navbar() {
                   key={link.key}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  style={{ ...mobileTextStyle, height: "auto" }}
+                  style={{ ...navTextStyle, height: "auto" }}
                 >
                   {getLabel(link.labels)}
                 </a>
@@ -675,7 +634,7 @@ export default function Navbar() {
                   onClick={() => setMobileSection(expanded ? null : link.key)}
                   aria-expanded={expanded}
                   aria-controls={menuId}
-                  style={{ ...mobileTextStyle, width: "100%", height: "auto", justifyContent: "space-between" }}
+                  style={{ ...navTextStyle, width: "100%", height: "auto", justifyContent: "space-between" }}
                 >
                   {getLabel(link.labels)}
                   <ChevronDown size={18} aria-hidden="true" />

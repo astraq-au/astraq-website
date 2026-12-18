@@ -2,7 +2,7 @@ import { Globe } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import "./LanguageSwitcher.css";
 
-export default function LanguageSwitcher({ lightBackground = false }: { lightBackground?: boolean }) {
+export default function LanguageSwitcher() {
   const { language, setLanguage } = useLanguage();
   const target = language === "zh" ? "en" : "zh";
 
@@ -10,7 +10,6 @@ export default function LanguageSwitcher({ lightBackground = false }: { lightBac
     <button
       type="button"
       className="language-switcher"
-      data-light={lightBackground}
       lang={target}
       aria-label={target === "en" ? "Switch to English" : "切换至中文"}
       onClick={() => setLanguage(target)}

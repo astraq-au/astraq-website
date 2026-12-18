@@ -3,24 +3,14 @@
   --home-muted: #506479;
   --home-line: #cad6e1;
   --home-accent: #096ab0;
-  --home-night: #091b30;
-  --footer-bg: var(--home-night);
-  --footer-text: #c3d0df;
-  --footer-text-strong: white;
-  --footer-text-muted: #9fb0c4;
-  --footer-line: #ffffff26;
-  --footer-accent: #e5edf7;
-  --footer-accent-line: #4887b5;
   background: white;
   color: var(--home-ink);
   color-scheme: light;
 }
-.home-wrap, .home-page .footer-inner {
-  width: min(86%, 1480px);
+.home-wrap {
+  width: var(--site-width);
   margin-inline: auto;
 }
-.home-page .footer-logo img { filter: brightness(0) invert(1); opacity: 1; }
-.home-page .site-footer { border-top: 0; }
 .home-section {
   padding-block: clamp(60px, 6.4vw, 110px);
   scroll-margin-top: clamp(72px, 6vw, 120px);
@@ -72,7 +62,7 @@
 .home-hero, .home-about {
   position: relative;
   isolation: isolate;
-  background-color: var(--home-night);
+  background-color: var(--site-night);
   color: white;
   --home-focus: white;
 }
@@ -197,7 +187,7 @@
   --arrow-tip: #007fc7;
   --fill: white;
   --edge: white;
-  color: var(--home-night);
+  color: var(--site-night);
 }
 .home-hero-actions .home-hero-explore:hover {
   --edge: #dcedfa;
@@ -378,7 +368,6 @@
   .home-shortcuts a { min-height: 48px; padding-top: 0; }
 }
 @media (max-width: 840px) {
-  .home-wrap, .home-page .footer-inner { width: 89%; }
   .home-section { padding-block: 48px; }
   .home-hero-inner { min-height: max(580px, 89svh); }
   .home-showroom {

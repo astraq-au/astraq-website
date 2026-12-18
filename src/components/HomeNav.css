@@ -6,11 +6,11 @@
 }
 
 .home-nav[data-solid="true"] {
-  background: rgb(9 27 48 / 95%);
+  background: var(--site-nav-bg);
   backdrop-filter: blur(16px);
 }
 
-.home-nav .nav-logo img { width: clamp(86px, 22vw, 96px); }
+.home-nav .nav-logo img { width: clamp(86px, 22vw, 96px); filter: brightness(0) invert(1); }
 .home-nav .nav-items { gap: clamp(24px, 2vw, 44px); }
 
 @media (min-width: 80rem) {
@@ -21,16 +21,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 44px;
   min-height: 44px;
   gap: 7px;
   font-size: 15px;
   font-weight: 550;
   transition: color 160ms ease;
 }
-.home-nav .nav-toggle { width: 44px; }
 
 .home-nav :is(.nav-link, #mobile-menu a, #mobile-menu button):is(:hover, :focus-visible, [aria-expanded="true"]) {
-  color: #8bceff;
+  color: var(--site-nav-hover);
 }
 .home-nav :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 

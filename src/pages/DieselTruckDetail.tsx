@@ -286,12 +286,17 @@ export default function DieselTruckDetail() {
       {/* Hero Banner */}
       <section id="overview"
         dir={isRtl ? "rtl" : "ltr"}
-        className="diesel-truck-hero relative overflow-hidden flex items-center"
+        className="diesel-truck-hero at01d-hero relative overflow-hidden flex items-center"
         style={{
           background: COLORS.sectionBg,
         }}
       >
-        <DieselHeroMedia src={AT01D_MEDIA.heroScene} alt={AT01D_MEDIA.alt} width={1900} height={828} />
+        <DieselHeroMedia
+          src={AT01D_MEDIA.heroScene}
+          alt={isZh ? "行驶在公路上的 ASTRAQ AT01D 8×4 混凝土搅拌车" : "ASTRAQ AT01D 8×4 concrete mixer truck on the road"}
+          width={1899}
+          height={828}
+        />
 
         <div className="diesel-hero-copy relative z-10 w-full max-w-[96vw] 2xl:max-w-[1900px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 2xl:px-28">
           <h1
@@ -520,7 +525,12 @@ export default function DieselTruckDetail() {
                 </span>
               </h2>
 
-              <DieselProductPhoto src={AT01D_MEDIA.chassisScene} alt={AT01D_MEDIA.alt} width={1448} height={1086} />
+              <DieselProductPhoto
+                src={AT01D_MEDIA.mixerScene}
+                alt={isZh ? "ASTRAQ AT01D 8×4 搅拌车俯视图，可见白色搅拌筒和后部爬梯" : "Elevated view of the ASTRAQ AT01D 8×4 with a white mixer drum and rear ladder"}
+                width={1448}
+                height={1086}
+              />
             </div>
 
             <div className="product-specification-panel">

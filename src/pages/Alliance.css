@@ -3,13 +3,6 @@
   --ink: #12243a;
   --muted: #536477;
   --blue: #1068a5;
-  --footer-bg: #eef2f6;
-  --footer-text: #526177;
-  --footer-text-strong: #1f283e;
-  --footer-text-muted: #61718a;
-  --footer-line: #cfdae6;
-  --footer-accent: var(--blue);
-  --footer-accent-line: #90b4d0;
   color: var(--ink);
   background: white;
   color-scheme: light;

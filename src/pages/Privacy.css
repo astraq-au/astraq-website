@@ -1,12 +1,6 @@
 .privacy-page {
   --nav-height: clamp(72px, 6vw, 120px);
-  --footer-bg: #eef2f6;
-  --footer-text: #526177;
-  --footer-text-strong: #1f283e;
-  --footer-text-muted: #61718a;
-  --footer-line: #cfdae6;
-  --footer-accent: #1068a5;
-  --footer-accent-line: #90b4d0;
+  --privacy-accent: #1068a5;
   background: #fff;
   color: #13263c;
 }
@@ -70,7 +64,7 @@
   font-weight: 500;
 }
 .privacy-index a[aria-current] {
-  color: var(--footer-accent);
+  color: var(--privacy-accent);
   border-color: currentColor;
   background: #eff6fc;
   font-weight: 600;
@@ -97,7 +91,7 @@
   text-wrap: pretty;
 }
 .privacy-text h2 span {
-  color: var(--footer-accent);
+  color: var(--privacy-accent);
   font-size: 0.72em;
 }
 .privacy-text p {
