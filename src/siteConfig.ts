@@ -1,5 +1,6 @@
 export const COOKIE_NAME = "app_session_id";
 export const ONE_YEAR_MS = 1000 * 60 * 60 * 24 * 365;
+export const MELBOURNE_ADDRESS = "SUITE 2, LEVEL 50, 525 COLLINS ST, MELBOURNE VIC 3000";
 
 // Controls AI content and imagery independently of page visibility.
 export const SHOW_AI_CONTENT = true;

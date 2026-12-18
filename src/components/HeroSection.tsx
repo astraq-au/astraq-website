@@ -1,397 +1,148 @@
-/**
- * ASTRAQ Hero Section — Dark Sci-Fi Design
- * - Full viewport height, cinematic background
- * - Mobile / WeChat video fallback with hero-poster.png
- * - Animated headline entrance
- * - CTA buttons
- * - Stats grid
- * - English / Chinese / Spanish / Arabic supported
- */
-
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "wouter";
+import { Pause, Play } from "lucide-react";
+import { useLanguage, type Language } from "../i18n/LanguageContext";
+import { aiNavigationLinks } from "../lib/aiNavigation";
 import { SHOW_AI_CONTENT } from "../siteConfig";
-import { useLanguage } from "../i18n/LanguageContext";
 
-import { FONT_FAMILY } from "../lib/typography";
-import { AI_SYSTEM_LABELS } from "../lib/aiNavigation";
-
-const HERO_POSTER = "/hero-poster.png";
-
-type LangCode = "en" | "zh" | "es" | "ar" | "fr" | "pt" | "vi";
-
-const heroText: Record<
-  LangCode,
-  {
-    title: string;
-    exploreProducts: string;
-    learnMore: string;
-  }
-> = {
-  en: {
-    title: "Redefining Future",
-    exploreProducts: "Explore Products",
-    learnMore: "Learn More",
-  },
+const heroText: Record<Language, {
+  title: string;
+  intro: string;
+  explore: string;
+  about: string;
+  trucks: string;
+  energy: string;
+  pause: string;
+  play: string;
+}> = {
   zh: {
     title: "重塑未来",
-    exploreProducts: "探索产品",
-    learnMore: "了解更多",
+    intro: "为商用运输打造重型卡车与清洁能源系统。",
+    explore: "探索产品", about: "了解 ASTRAQ", trucks: "重型卡车", energy: "清洁能源",
+    pause: "暂停背景视频", play: "播放背景视频",
+  },
+  en: {
+    title: "Redefining Future",
+    intro: "Heavy trucks and clean energy systems for commercial transport.",
+    explore: "Explore products", about: "About ASTRAQ", trucks: "Heavy trucks", energy: "Clean energy",
+    pause: "Pause background video", play: "Play background video",
   },
   es: {
     title: "Redefiniendo el Futuro",
-    exploreProducts: "Explorar Productos",
-    learnMore: "Más Información",
+    intro: "Camiones pesados y sistemas de energía limpia para el transporte comercial.",
+    explore: "Explorar productos", about: "Sobre ASTRAQ", trucks: "Camiones pesados", energy: "Energía limpia",
+    pause: "Pausar vídeo", play: "Reproducir vídeo",
   },
   ar: {
     title: "إعادة تعريف المستقبل",
-    exploreProducts: "استكشف المنتجات",
-    learnMore: "اعرف المزيد",
+    intro: "شاحنات ثقيلة وأنظمة طاقة نظيفة للنقل التجاري.",
+    explore: "استكشف المنتجات", about: "عن ASTRAQ", trucks: "الشاحنات الثقيلة", energy: "الطاقة النظيفة",
+    pause: "إيقاف الفيديو مؤقتًا", play: "تشغيل الفيديو",
   },
   fr: {
     title: "Redéfinir l'Avenir",
-    exploreProducts: "Explorer les Produits",
-    learnMore: "En Savoir Plus",
+    intro: "Poids lourds et systèmes d’énergie propre pour le transport commercial.",
+    explore: "Explorer les produits", about: "À propos d’ASTRAQ", trucks: "Poids lourds", energy: "Énergie propre",
+    pause: "Mettre en pause", play: "Lire la vidéo",
   },
   pt: {
     title: "Redefinindo o Futuro",
-    exploreProducts: "Explorar Produtos",
-    learnMore: "Saiba Mais",
+    intro: "Caminhões pesados e sistemas de energia limpa para o transporte comercial.",
+    explore: "Explorar produtos", about: "Sobre a ASTRAQ", trucks: "Caminhões pesados", energy: "Energia limpa",
+    pause: "Pausar vídeo", play: "Reproduzir vídeo",
   },
   vi: {
     title: "Định Nghĩa Lại Tương Lai",
-    exploreProducts: "Khám Phá Sản Phẩm",
-    learnMore: "Tìm Hiểu Thêm",
+    intro: "Xe tải hạng nặng và hệ thống năng lượng sạch cho vận tải thương mại.",
+    explore: "Khám phá sản phẩm", about: "Về ASTRAQ", trucks: "Xe tải", energy: "Năng lượng sạch",
+    pause: "Tạm dừng video", play: "Phát video",
   },
 };
 
-const stats = [
-  {
-    value: {
-      en: "POWER",
-      zh: "能源",
-      es: "ENERGÍA",
-      ar: "الطاقة",
-      fr: "ÉNERGIE",
-      pt: "ENERGIA",
-      vi: "NĂNG LƯỢNG",
-    },
-    label: {
-      en: "ENERGY",
-      zh: "清洁能源",
-      es: "ENERGÍA LIMPIA",
-      ar: "طاقة نظيفة",
-      fr: "ÉNERGIE PROPRE",
-      pt: "ENERGIA LIMPA",
-      vi: "NĂNG LƯỢNG SẠCH",
-    },
-  },
-  {
-    requiresAi: true,
-    value: {
-      en: "INTELLIGENCE",
-      zh: "智能",
-      es: "INTELIGENCIA",
-      ar: "الذكاء",
-      fr: "INTELLIGENCE",
-      pt: "INTELIGÊNCIA",
-      vi: "TRÍ TUỆ",
-    },
-    label: AI_SYSTEM_LABELS,
-  },
-  {
-    value: {
-      en: "SYSTEMS",
-      zh: "系统",
-      es: "SISTEMAS",
-      ar: "الأنظمة",
-      fr: "SYSTÈMES",
-      pt: "SISTEMAS",
-      vi: "HỆ THỐNG",
-    },
-    label: {
-      en: "INTEGRATION",
-      zh: "集成方案",
-      es: "INTEGRACIÓN",
-      ar: "حلول متكاملة",
-      fr: "INTÉGRATION",
-      pt: "INTEGRAÇÃO",
-      vi: "TÍCH HỢP",
-    },
-  },
-  {
-    value: {
-      en: "FUTURE",
-      zh: "未来",
-      es: "FUTURO",
-      ar: "المستقبل",
-      fr: "AVENIR",
-      pt: "FUTURO",
-      vi: "TƯƠNG LAI",
-    },
-    label: {
-      en: "MOBILITY",
-      zh: "智慧出行",
-      es: "MOVILIDAD",
-      ar: "التنقل الذكي",
-      fr: "MOBILITÉ",
-      pt: "MOBILIDADE",
-      vi: "DI CHUYỂN",
-    },
-  },
-].filter(stat => SHOW_AI_CONTENT || !stat.requiresAi);
+function HeroArrow() {
+  return (
+    <svg className="home-arrow" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+      <path d="M0 14.75h4v2.5H0zm7 0h11.25L10.5 7H14l9 9-9 9h-3.5l7.75-7.75H7z" />
+      <path d="M18 7h4.5l9 9-9 9H18l9-9z" fill="var(--arrow-tip)" />
+    </svg>
+  );
+}
 
 export default function HeroSection() {
-  const { language } = useLanguage();
-
-  const currentLanguage: LangCode =
-    language === "zh" ||
-    language === "es" ||
-    language === "ar" ||
-    language === "fr" ||
-    language === "pt" ||
-    language === "vi"
-      ? language
-      : "en";
-
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-
-  const [visible, setVisible] = useState(false);
-  const [hideHeroContent, setHideHeroContent] = useState(false);
-  const [videoReady, setVideoReady] = useState(false);
-  const [videoError, setVideoError] = useState(false);
-
-  const [, setLocation] = useLocation();
-
-  const isZh = currentLanguage === "zh";
-  const isAr = currentLanguage === "ar";
-
-  const handleLearnMore = () => {
-    setLocation("/about");
-  };
+  const { language, isRTL } = useLanguage();
+  const copy = heroText[language];
+  const video = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const shortcuts = [
+    { href: "#products", title: copy.trucks },
+    { href: "#energy", title: copy.energy },
+    ...(SHOW_AI_CONTENT ? aiNavigationLinks.map(item => ({
+      href: item.href, title: item.labels[language],
+    })) : []),
+  ];
 
   useEffect(() => {
-    const showTimer = setTimeout(() => setVisible(true), 100);
-
-    const hideTimer = setTimeout(() => {
-      setHideHeroContent(true);
-    }, 5000);
-
-    return () => {
-      clearTimeout(showTimer);
-      clearTimeout(hideTimer);
+    const player = video.current;
+    if (!player) return;
+    player.setAttribute("webkit-playsinline", "true");
+    player.setAttribute("x5-playsinline", "true");
+    player.muted = true;
+    player.defaultMuted = true;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const pauseIfNeeded = () => {
+      if (motion.matches) player.pause();
     };
+    if (!motion.matches) player.play().catch(() => setPlaying(false));
+    motion.addEventListener("change", pauseIfNeeded);
+    return () => motion.removeEventListener("change", pauseIfNeeded);
   }, []);
 
-  useEffect(() => {
-    const video = videoRef.current;
-
-    if (!video) return;
-
-    video.setAttribute("playsinline", "true");
-    video.setAttribute("webkit-playsinline", "true");
-    video.setAttribute("x5-playsinline", "true");
-    video.setAttribute("x5-video-player-type", "h5");
-    video.setAttribute("x5-video-player-fullscreen", "false");
-
-    video.muted = true;
-    video.defaultMuted = true;
-
-    const playPromise = video.play();
-
-    if (playPromise !== undefined) {
-      playPromise
-        .then(() => {
-          setVideoReady(true);
-          setVideoError(false);
-        })
-        .catch(() => {
-          setVideoError(true);
-        });
-    }
-  }, []);
+  function toggleVideo() {
+    const player = video.current;
+    if (!player) return;
+    if (player.paused) player.play().catch(() => setFailed(true));
+    else player.pause();
+  }
 
   return (
-    <section
-      id="home"
-      className="relative w-full min-h-screen flex flex-col items-center justify-center overflow-hidden"
-      style={{
-        background: "#050505",
-        fontFamily: FONT_FAMILY,
-      }}
-    >
-      {/* Background fallback image for mobile / WeChat */}
-      <img
-        src={HERO_POSTER}
-        alt="ASTRAQ background"
-        className="absolute inset-0 z-0 w-full h-full object-cover"
-        style={{
-          opacity: videoReady && !videoError ? 0 : 1,
-          transition: "opacity 0.6s ease",
-        }}
-      />
-
-      {/* Background video */}
+    <section id="home" className="home-hero" aria-labelledby="home-title">
       <video
-        ref={videoRef}
-        className="absolute inset-0 z-0 w-full h-full object-cover"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        poster={HERO_POSTER}
-        onCanPlay={() => {
-          setVideoReady(true);
-          setVideoError(false);
-        }}
-        onLoadedData={() => {
-          setVideoReady(true);
-          setVideoError(false);
-        }}
-        onError={() => {
-          setVideoError(true);
-        }}
-        style={{
-          opacity: videoReady && !videoError ? 1 : 0,
-          transition: "opacity 0.6s ease",
-        }}
-      >
-        <source
-          src={SHOW_AI_CONTENT ? "/hero-video.mp4" : "/hero-video-no-ai.mp4"}
-          type="video/mp4"
-        />
-      </video>
-
-      {/* Gradient overlays */}
-      <div
-        className="absolute inset-0 z-[1]"
-        style={{
-          background:
-            "linear-gradient(to bottom, rgba(5,5,5,0.55) 0%, rgba(5,5,5,0.25) 40%, rgba(5,5,5,0.65) 80%, rgba(5,5,5,1) 100%)",
-        }}
+        ref={video}
+        className="home-film"
+        muted loop playsInline preload="metadata" poster="/hero-poster.png"
+        src={SHOW_AI_CONTENT ? "/hero-video.mp4" : "/hero-video-no-ai.mp4"}
+        aria-hidden="true"
+        onPlaying={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onError={() => setFailed(true)}
+        hidden={failed}
       />
-
-      {/* Subtle blue vignette */}
-      <div
-        className="absolute inset-0 z-[1]"
-        style={{
-          background:
-            "radial-gradient(ellipse at 50% 60%, rgba(74,158,255,0.06) 0%, transparent 70%)",
-        }}
-      />
-
-      {/* Content */}
-      <div
-        className="relative z-10 text-center px-6 sm:px-8 lg:px-12 max-w-[90vw] 2xl:max-w-[1500px] mx-auto flex flex-col items-center justify-center h-full"
-        lang={language}
-        dir={language === "ar" ? "rtl" : "ltr"}
-        style={{
-          opacity: visible && !hideHeroContent ? 1 : 0,
-          transform:
-            visible && !hideHeroContent ? "translateY(0)" : "translateY(24px)",
-          transition: "opacity 1.2s ease, transform 1.2s ease",
-          pointerEvents: hideHeroContent ? "none" : "auto",
-          direction: language === "ar" ? "rtl" : "ltr",
-        }}
-      >
-        {/* Main headline */}
-        <h1
-          style={{
-            fontFamily: FONT_FAMILY,
-            fontWeight: 700,
-            fontSize: "var(--text-hero)",
-            lineHeight: "var(--leading-heading)",
-            letterSpacing: 0,
-            color: "#FFFFFF",
-            textTransform: "none",
-            opacity: visible ? 1 : 0,
-            transform: visible ? "translateY(0)" : "translateY(30px)",
-            transition: "opacity 1s ease 0.3s, transform 1s ease 0.3s",
-          }}
-        >
-          {heroText[currentLanguage].title}
-        </h1>
-
-        {/* CTA Buttons */}
-        <div
-          className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 lg:gap-6 mt-8 sm:mt-10 lg:mt-12"
-          style={{
-            opacity: visible ? 1 : 0,
-            transform: visible ? "translateY(0)" : "translateY(20px)",
-            transition: "opacity 1s ease 0.7s, transform 1s ease 0.7s",
-          }}
-        >
-          <button
-            className="btn-primary-glow"
-            onClick={() => {
-              document
-                .querySelector("#products")
-                ?.scrollIntoView({ behavior: "smooth" });
-            }}
-          >
-            {heroText[currentLanguage].exploreProducts}
-          </button>
-
-          <button className="btn-outline-glow" onClick={handleLearnMore}>
-            {heroText[currentLanguage].learnMore}
-          </button>
+      <div className="home-wrap home-hero-inner" dir={isRTL ? "rtl" : "ltr"}>
+        <div className="home-hero-copy">
+          <h1 id="home-title">{copy.title}</h1>
+          <p>{copy.intro}</p>
+          <div className="home-hero-actions">
+            <a href="#products" className="home-hero-explore">
+              <span>{copy.explore}</span><HeroArrow />
+            </a>
+            <a href="/about">
+              <span>{copy.about}</span><HeroArrow />
+            </a>
+          </div>
         </div>
-
-        {/* Stats Grid */}
-        <div
-          className={`grid grid-cols-2 gap-6 sm:gap-8 lg:gap-12 w-full max-w-[90vw] 2xl:max-w-[1300px] mx-auto text-center mt-10 sm:mt-14 lg:mt-18 ${SHOW_AI_CONTENT ? "md:grid-cols-4" : "md:grid-cols-3"}`}
-          style={{
-            opacity: visible ? 1 : 0,
-            transform: visible ? "translateY(0)" : "translateY(20px)",
-            transition: "opacity 1s ease 0.9s, transform 1s ease 0.9s",
-          }}
-        >
-          {stats.map((stat, i) => (
-            <div
-              key={stat.label.en}
-              className={
-                !SHOW_AI_CONTENT && i === stats.length - 1
-                  ? "relative col-span-2 text-center md:col-span-1"
-                  : "relative text-center"
-              }
-              style={{
-                borderRight:
-                  i < stats.length - 1
-                    ? "1px solid rgba(255,255,255,0.06)"
-                    : "none",
-                paddingRight: i < stats.length - 1 ? "1rem" : "0",
-                paddingLeft: i > 0 && i < stats.length - 1 ? "1rem" : "0",
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: FONT_FAMILY,
-                  fontWeight: 600,
-                  fontSize: "var(--text-lead)",
-                  color: "#FFFFFF",
-                  lineHeight: "var(--leading-heading)",
-                  letterSpacing: 0,
-                }}
-              >
-                {stat.value[currentLanguage]}
-              </div>
-
-              <div
-                style={{
-                  fontFamily: FONT_FAMILY,
-                  fontWeight: 400,
-                  fontSize: "var(--text-caption)",
-                  letterSpacing: 0,
-                  textTransform: "none",
-                  color: "rgba(255, 255, 255, 0.71)",
-                  marginTop: "0.5rem",
-                }}
-              >
-                {stat.label[currentLanguage]}
-              </div>
-            </div>
-          ))}
+        <div className="home-hero-foot">
+          <ul className="home-shortcuts">
+            {shortcuts.map(item => (
+              <li key={item.href}>
+                <a href={item.href}><span>{item.title}</span><HeroArrow /></a>
+              </li>
+            ))}
+          </ul>
+          {!failed && (
+            <button type="button" className="home-play" onClick={toggleVideo} aria-label={playing ? copy.pause : copy.play}>
+              {playing ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
+            </button>
+          )}
         </div>
       </div>
     </section>

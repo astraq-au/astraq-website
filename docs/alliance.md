@@ -1,8 +1,21 @@
 # 服务商加盟
 
-页面路径为 `/alliance`，桌面和手机的“关于我们”菜单均有入口。页面结构参考[深向服务商加盟](https://deepway.com/alliance)。资质说明是澳洲版初稿，未引入中国维修分类、人民币首批备件款或站点间距门槛。
+页面路径为 `/alliance`，桌面和手机的“关于我们”菜单均有入口。页面结构参考[深向服务商加盟](https://deepway.com/alliance)。下列材料供 ASTRAQ 在澳洲初审服务站，审核人员须结合维修项目及经营所在地核实资质。
 
 全站只提供中文和英文两种语言，访客可通过菜单手动切换。其他语言的内容暂时隐藏，译文保留。
+
+## 初审材料
+
+| 项目 | 提交要求 | 审核要点 |
+| --- | --- | --- |
+| 企业注册证明 | 必交 | 用 [ABN Lookup](https://abr.business.gov.au/) 查询记录或 [ASIC 注册证书](https://www.asic.gov.au/for-business-and-companies/companies/register-a-company) 核对登记名称及申请填写的 ABN 或 ACN。 |
+| 重型车辆维修技师资质 | 必交 | 核对技师的相关三级职业证书或同等资质。示例包括 [AUR31120](https://training.gov.au/training/details/AUR31120) 和 [AUR32721 重型车方向](https://training.gov.au/training/details/AUR32721)。承修电动卡车时查看相关培训，涉及高压作业时核实对应能力。 |
+| 维修经营许可 | 按当地要求提供 | 按[经营地点和业务范围](https://business.gov.au/registrations/register-licences-and-permits)核实经营许可、获准工种及技师资格，参考[新州](https://www.nsw.gov.au/business-and-economy/running-a-business/industry-specific-business-requirements/working-as-a-motor-vehicle-repairer)及[西澳](https://www.wa.gov.au/organisation/service-delivery/motor-vehicle-repair-licensing)的分别规定。表单不统一强制收取。 |
+| 公众责任保险 | 初审选交，后续核实 | 查看保险公司或经纪人出具的 [Certificate of Currency](https://consumeraffairs.tas.gov.au/topics/licensing-and-registration/licensed-occupations/what-is-a-certificate-of-currency)，核对投保企业、险种、保额及有效期。 |
+| 电工执照 | 配备持证电工时必交 | 核对执照或登记记录中的姓名、编号、类别与状态。选择“否”后清除该附件。仅提供充换电设施或承修电动卡车不会触发此项。 |
+| 服务站实景照片 | 三项均必交 | 分别展示门面及招牌、重卡出入口及场地、维修工位及设备。遮挡无关人脸和车牌。 |
+
+同一项如有多份证书，可合并为一个 PDF。只提交必要资料，遮挡税号和无关个人信息，分享他人资料前先取得许可。系统核对材料是否齐全及格式、大小，证书真伪、时效和适用范围由审核人员确认。
 
 ## 在本机试填，不发邮件
 
@@ -20,7 +33,7 @@
 
 ## 重新配置或迁移
 
-`/api/alliance` 由 Vercel 的 Node.js 函数处理。Vite 本地开发及预览使用同一套服务端逻辑。加盟申请不使用 Store 的 FormSubmit。
+`/api/alliance` 由 Vercel 的 Node.js 函数处理。Vite 本地开发及预览使用同一套服务端逻辑。[Store 咨询](../EMAIL_SETUP.md)使用独立的验证码和收件地址。两页共用 Resend、Redis 和每小时发码限额。
 
 1. 在 [Resend](https://resend.com/docs/dashboard/domains/introduction) 添加专用发信子域名，例如 `notify.astraq.com.au`。在域名的 DNS 管理页面按 Resend 给出的主机名、记录类型和值逐条添加，等待发信域名验证通过。保留公司主域名的收件记录。为已验证的子域名创建[仅允许发信的 API 密钥](https://resend.com/docs/api-reference/api-keys/create-api-key)。
 2. 在 [Upstash](https://upstash.com/docs/redis/overall/getstarted) 创建 Redis 数据库，从连接信息中获取 HTTPS REST 地址和读写令牌。服务端需要写入验证码摘要、计数及加密分块。
@@ -41,7 +54,7 @@
 - 点击“获取验证码”后，服务端向填写的邮箱发送六位验证码。无论网站选择哪种语言，验证邮件的主题和正文均为英文。验证码绑定邮箱，10 分钟内有效，重新发送后旧码失效，答错 5 次即失效。同一邮箱需间隔 60 秒，每小时最多 5 次，每个 IP 每小时最多 20 次。Redis 存放限流计数、随机标识和带密钥的摘要，不存申请正文、明文附件或明文验证码。
 - 申请人必须填写 11 位 ABN 或 9 位 ACN 其中一项，可以用空格分组。网页和服务端均校验号码格式，不查询企业注册状态。申请邮件按位数标明 ABN 或 ACN，并保留前导零。
 - 点击“立即申请”后，服务端检查各项内容和验证码。成功的申请发往固定的 **info@astraq.com.au**，回复地址为已验证的申请人邮箱。邮件包含企业、ABN 或 ACN、联系人、电话、邮箱、州或领地、地址、手填 GST、维修车型、重卡和零部件品牌、充换电设备、电工情况、页面语言、同意声明和全部证明材料。验证码不会写入申请邮件。
-- 注册证明、服务站外观、场地、维修车间各需一份文件。选择配备持证电工时还需提供电工执照。五个位置均可上传 PDF、DOCX、XLSX、PPTX，或 JPG、JPEG、PNG、WebP 图片。**单个原始文件最多 10 MB，图片压缩后所有附件合计最多 20 MB**，1 MB 按 1,000,000 字节计算。浏览器优先保留证件小字，按 JPEG 质量 0.92、长边最多 3200 像素处理图片。体积较大时再降至 2800 或 2400 像素。文档保留原始内容与格式。
+- 每项可上传一份文件，共 5 至 8 份，支持 PDF、DOCX、XLSX、PPTX 或 JPG、JPEG、PNG、WebP 图片。**单个原始文件最多 10 MB，图片压缩后所有附件合计最多 20 MB**，1 MB 按 1,000,000 字节计算。浏览器优先保留证件小字，按 JPEG 质量 0.92、长边最多 3200 像素处理图片。体积较大时再降至 2800 或 2400 像素。文档保留原始内容与格式。
 - 数据量不超过 4 MB 的附件和表单一次提交。超过时，浏览器按固定顺序将附件切成最多五个 4 MB 以内的分块，逐块上传，再提交文件格式、大小及其余表单字段。每次请求都小于 [Vercel 默认请求体上限](https://vercel.com/docs/errors/function_payload_too_large)，无需启用大请求体选项。
 - 服务端逐次验证邮箱验证码，将分块用 AES-256-GCM 加密后临时存入现有 Upstash Redis。密钥与验证码会话、上传批次和分块编号绑定。合并时取出并删除匹配的分块，未完成的分块最多缓存 10 分钟。每个分块编码后约占 5.34 MB，每个满额申请峰值约 26.7 MB。请核对 Redis 的[单次请求限制](https://upstash.com/docs/redis/troubleshooting/max_request_size_exceeded)和可用容量。上传中断可在页面重新提交，验证码过期需重新获取。
 - 服务端核对附件大小、完整性和文件格式，并按类别命名[邮件附件](https://resend.com/docs/dashboard/emails/attachments)，例如 `registration.pdf`、`workshop.jpg`。文件缺失、损坏或超限时不发申请邮件。格式检查不能替代病毒扫描。全部附件随一封邮件发送，20 MB 附件经 Base64 编码后约 26.7 MB，另有正文与邮件封装开销。正式收件测试应确认公司邮箱允许接收此大小的邮件。

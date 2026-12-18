@@ -45,7 +45,7 @@ const translations: Record<Language, TranslationObject> = {
       heavyTruck: "HEAVY TRUCK",
       energySystem: "ENERGY SYSTEM",
       aiTechnology: "AI TECHNOLOGY",
-      store: "STORE",
+      store: "CONTACT US",
       about: "ABOUT",
     },
     products: {
@@ -68,7 +68,7 @@ const translations: Record<Language, TranslationObject> = {
       heavyTruck: "重型卡车",
       energySystem: "能源系统",
       aiTechnology: "AI 科技",
-      store: "商店",
+      store: "联系我们",
       about: "关于我们",
     },
     products: {
@@ -91,7 +91,7 @@ const translations: Record<Language, TranslationObject> = {
       heavyTruck: "CAMIONES PESADOS",
       energySystem: "SISTEMA ENERGÉTICO",
       aiTechnology: "TECNOLOGÍA IA",
-      store: "TIENDA",
+      store: "CONTÁCTENOS",
       about: "SOBRE NOSOTROS",
     },
     products: {
@@ -116,7 +116,7 @@ const translations: Record<Language, TranslationObject> = {
       heavyTruck: "الشاحنات الثقيلة",
       energySystem: "نظام الطاقة",
       aiTechnology: "تقنية الذكاء الاصطناعي",
-      store: "المتجر",
+      store: "تواصل معنا",
       about: "من نحن",
     },
     products: {
@@ -139,7 +139,7 @@ const translations: Record<Language, TranslationObject> = {
       heavyTruck: "POIDS LOURDS",
       energySystem: "SYSTÈME ÉNERGÉTIQUE",
       aiTechnology: "TECHNOLOGIE IA",
-      store: "BOUTIQUE",
+      store: "CONTACTEZ-NOUS",
       about: "À PROPOS",
     },
     products: {
@@ -163,7 +163,7 @@ const translations: Record<Language, TranslationObject> = {
       heavyTruck: "CAMINHÕES PESADOS",
       energySystem: "SISTEMA DE ENERGIA",
       aiTechnology: "TECNOLOGIA DE IA",
-      store: "LOJA",
+      store: "FALE CONOSCO",
       about: "SOBRE",
     },
     products: {
@@ -187,7 +187,7 @@ const translations: Record<Language, TranslationObject> = {
       heavyTruck: "XE TẢI HẠNG NẶNG",
       energySystem: "HỆ THỐNG NĂNG LƯỢNG",
       aiTechnology: "AI",
-      store: "CỬA HÀNG",
+      store: "LIÊN HỆ",
       about: "GIỚI THIỆU",
     },
     products: {

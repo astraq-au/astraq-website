@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Footer from "../components/Footer";
+import OfficeMap from "../components/OfficeMap";
 import { Link } from "wouter";
 import { useLanguage } from "../i18n/LanguageContext";
 import teamMembers from "../i18n/aboutTeam.json";
@@ -8,7 +9,6 @@ import "./About.css";
 
 const ACCENT_COLOR = "#C9A46A";
 const HERO_BG = "/images/about/about-at01d-mixer.svg";
-const GLOBAL_PLAN_IMG = "/images/about/global-plan.png";
 
 const milestones = [
   {
@@ -138,6 +138,12 @@ const TEAM_IMAGE_SUFFIX = { en: "", zh: "-cn", es: "-es", ar: "-ar", fr: "-fr", 
 
 export default function About() {
   const { language } = useLanguage();
+
+  useEffect(() => {
+    if (window.location.hash === "#global-expansion") {
+      document.getElementById("global-expansion")?.scrollIntoView();
+    }
+  }, []);
 
   const [activeYear, setActiveYear] = useState(milestones[0].year);
   const activeMilestone =
@@ -280,14 +286,15 @@ export default function About() {
 
       {/* Global Expansion */}
       <section
+        id="global-expansion"
         style={{
           padding: "clamp(4.5rem, 7vw, 8rem) 0",
           background:
             "linear-gradient(180deg, #233032 0%, #1F2A2D 48%, #192326 100%)",
         }}
       >
-        <div className="w-full max-w-none px-6 sm:px-10 lg:px-16 xl:px-20 2xl:px-24">
-          <div className="mb-[clamp(2rem,3vw,3.6rem)]">
+        <div className="office-section w-full max-w-none px-6 sm:px-10 lg:px-16 xl:px-20 2xl:px-24">
+          <div>
             <div className="mb-4 flex items-center gap-4">
               <span
                 className="block h-px"
@@ -335,26 +342,7 @@ export default function About() {
             </h2>
           </div>
 
-          <div className="relative w-full overflow-hidden bg-transparent">
-            <img
-              src={GLOBAL_PLAN_IMG}
-              alt="ASTRAQ global expansion map"
-              className="block h-auto w-full object-contain object-center"
-              style={{
-                opacity: 0.9,
-                mixBlendMode: "screen",
-                filter: "saturate(0.9) contrast(0.98)",
-              }}
-            />
-
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(ellipse at center, rgba(31,42,45,0) 34%, rgba(25,35,38,0.5) 100%)",
-              }}
-            />
-          </div>
+          <OfficeMap key={language} />
         </div>
       </section>
 

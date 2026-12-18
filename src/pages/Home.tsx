@@ -1,22 +1,19 @@
-/**
- * ASTRAQ Home Page
- * Sections: Hero → Products → Stats → Footer
- */
-
 import Footer from "../components/Footer";
 import HeroSection from "../components/HeroSection";
-import ProductsSection from "../components/ProductsSection";
-/*import StatsSection from "../components/StatsSection";*/
+import ProductsSection, { BrandAboutBanner } from "../components/ProductsSection";
+import HomeNewsSection from "../components/HomeNewsSection";
+import "./Home.css";
 
 export default function Home() {
   return (
-    <div
-      className="min-h-screen"
-      style={{ background: "#050505", color: "#ffffff" }}
-    >
-      <HeroSection />
-      <ProductsSection />
-      <Footer />
+    <div id="top" className="home-page">
+      <main>
+        <HeroSection />
+        <ProductsSection />
+        <HomeNewsSection />
+        <BrandAboutBanner />
+      </main>
+      <Footer logoHref="#top" />
     </div>
   );
 }

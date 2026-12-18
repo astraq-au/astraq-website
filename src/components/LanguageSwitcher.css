@@ -1,0 +1,17 @@
+.language-switcher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 7px;
+  min-width: 56px;
+  min-height: 44px;
+  color: white;
+  font: 550 15px/1.4 var(--font-site);
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+.language-switcher:is(:hover, :focus-visible) { color: #8bceff; }
+.language-switcher[data-light="true"] { color: #1f283e; }
+.language-switcher[data-light="true"]:is(:hover, :focus-visible) { color: #096ab0; }
+.language-switcher:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

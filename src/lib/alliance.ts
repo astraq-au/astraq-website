@@ -17,7 +17,10 @@ export const states = {
   NT: ["Northern Territory", "北领地"],
 } as const;
 
-export const fileSlots = ["registration", "licence", "frontage", "site", "workshop"] as const;
+export const documentSlots = ["registration", "qualification", "repairLicence", "insurance", "licence"] as const;
+export const photoSlots = ["frontage", "site", "workshop"] as const;
+// Browser and server use this same order when packing and reading upload parts.
+export const fileSlots = [...documentSlots, ...photoSlots] as const;
 export type FileSlot = (typeof fileSlots)[number];
 export const MAX_FILE_BYTES = 10_000_000;
 export const MAX_TOTAL_BYTES = 20_000_000;

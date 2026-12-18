@@ -1,0 +1,39 @@
+.home-nav {
+  background: transparent;
+  border-bottom: 1px solid rgb(255 255 255 / 18%);
+  color: #fff;
+  font-family: var(--font-site);
+}
+
+.home-nav[data-solid="true"] {
+  background: rgb(9 27 48 / 95%);
+  backdrop-filter: blur(16px);
+}
+
+.home-nav .nav-logo img { width: clamp(86px, 22vw, 96px); }
+.home-nav .nav-items { gap: clamp(24px, 2vw, 44px); }
+
+@media (min-width: 80rem) {
+  .home-nav .nav-logo img { width: clamp(108px, 8vw, 144px); }
+}
+
+.home-nav .nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 550;
+  transition: color 160ms ease;
+}
+.home-nav .nav-toggle { width: 44px; }
+
+.home-nav :is(.nav-link, #mobile-menu a, #mobile-menu button):is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: #8bceff;
+}
+.home-nav :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.home-nav .nav-model { color: #132e48; }
+.home-nav a:has(.nav-model):focus-visible { outline-color: #1671b2; }
+.home-nav a:is(:hover, :focus-visible) .nav-model { color: #1671b2; }

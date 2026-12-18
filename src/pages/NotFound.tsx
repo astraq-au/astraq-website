@@ -42,7 +42,7 @@ export default function NotFound() {
   return (
     <div
       dir={isRtl ? "rtl" : "ltr"}
-      className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100"
+      className="min-h-screen w-full flex items-center justify-center border-t-[clamp(72px,6vw,120px)] border-[#101f32] bg-gradient-to-br from-slate-50 to-slate-100"
     >
       <Card className="w-full max-w-lg mx-4 shadow-lg border-0 bg-white/80 backdrop-blur-sm">
         <CardContent className="pt-8 pb-8 text-center">

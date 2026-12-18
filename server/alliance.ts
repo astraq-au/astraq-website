@@ -50,11 +50,14 @@ const application = z.strictObject({
   electrician: yesNo,
   consent: z.literal("yes"),
   registration: attachment,
+  qualification: attachment,
+  repairLicence: attachment.optional(),
+  insurance: attachment.optional(),
   licence: attachment.optional(),
   frontage: attachment,
   site: attachment,
   workshop: attachment,
-}).refine(data => data.electrician !== "yes" || !!data.licence, { path: ["licence"] });
+}).refine(data => (data.electrician === "yes") === (data.licence !== undefined), { path: ["licence"] });
 
 // Older forms may still include their display language. Verification emails are always in English.
 const codeRequest = z.strictObject({ action: z.literal("code"), email, language: language.optional() });
@@ -88,7 +91,7 @@ async function readAttachments(data: Application, load?: (size: number) => Promi
         bytes.readUIntBE(0, 3) === 0xffd8ff && bytes.readUInt16BE(bytes.length - 2) === 0xffd9;
     if (!valid) throw new ServiceError("file");
     // User-supplied names never become mail headers or attachment names.
-    return { filename: slot + "." + ext, content: bytes.toString("base64") };
+    return { slot, filename: slot + "." + ext, content: bytes.toString("base64") };
   }));
 }
 
@@ -105,7 +108,7 @@ function verificationEmail(to: string, code: string): Mail {
   };
 }
 
-function applicationEmail(data: Application, files: NonNullable<Mail["attachments"]>): Mail {
+function applicationEmail(data: Application, files: Awaited<ReturnType<typeof readAttachments>>): Mail {
   const labels = allianceCopy.en;
   return {
     to: ALLIANCE_EMAIL,
@@ -126,11 +129,15 @@ function applicationEmail(data: Application, files: NonNullable<Mail["attachment
       "Component brands serviced: " + data.partsBrands,
       "Charging or battery swap equipment: " + labels[data.charging],
       "Licensed electrician on staff: " + labels[data.electrician], "",
+      data.insurance
+        ? "Public liability Certificate of Currency attached. Verify the insured business, cover limit and expiry."
+        : "Public liability Certificate of Currency not supplied. Request it during follow-up.",
       "Language: " + data.language,
       "Consent: Yes — " + labels.consent,
-      "Attachments: " + files.map(file => file.filename).join(", "),
+      "", "Attachments (" + files.length + ")",
+      ...files.map(({ slot, filename }) => labels.files[slot] + ": " + filename),
     ].join("\n"),
-    attachments: files,
+    attachments: files.map(({ filename, content }) => ({ filename, content })),
   };
 }
 

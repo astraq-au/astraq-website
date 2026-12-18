@@ -2,12 +2,12 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 import { useLanguage, type Language } from "../i18n/LanguageContext";
 import { articles, formatPublicationDate } from "../news/articles";
-import { newsContainer } from "../news/layout";
 import NewsCover from "../news/NewsCover";
+import "../news/layout.css";
 
 const labels: Record<Language, { title: string; all: string }> = {
   en: { title: "Latest News", all: "View all news" },
-  zh: { title: "最新新闻", all: "查看全部新闻" },
+  zh: { title: "新闻动态", all: "查看全部新闻" },
   es: { title: "Últimas noticias", all: "Ver todas las noticias" },
   ar: { title: "آخر الأخبار", all: "عرض كل الأخبار" },
   fr: { title: "Dernières actualités", all: "Voir toutes les actualités" },
@@ -18,8 +18,6 @@ const labels: Record<Language, { title: string; all: string }> = {
 const latestArticles = [...articles]
   .sort((a, b) => b.publishedOn.localeCompare(a.publishedOn))
   .slice(0, 4);
-const focusStyle =
-  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#876635]";
 
 export default function HomeNewsSection() {
   const { language, isRTL } = useLanguage();
@@ -33,29 +31,18 @@ export default function HomeNewsSection() {
       id="home-news"
       aria-labelledby="home-news-heading"
       dir={isRTL ? "rtl" : "ltr"}
-      className="border-t border-black/8 bg-[#F7F6F3] py-10 text-black/88 sm:py-14 lg:py-16"
+      className="home-section home-news"
     >
-      <div className={newsContainer}>
-        <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-black/12 pb-5 sm:pb-6">
-          <h2
-            id="home-news-heading"
-            className="text-[length:var(--text-section)] leading-tight font-semibold tracking-normal"
-          >
-            {title}
-          </h2>
-          <Link
-            href="/news"
-            className={`inline-flex min-h-11 max-w-full items-center gap-2 border border-black/42 px-4 py-2 text-base font-semibold transition-colors hover:border-black/75 hover:bg-black/5 ${focusStyle}`}
-          >
+      <div className="home-wrap">
+        <header className="home-news-header">
+          <h2 id="home-news-heading" className="home-heading">{title}</h2>
+          <Link href="/news" className="home-link">
             {all}
-            <ArrowRight
-              aria-hidden="true"
-              className="size-4 shrink-0 rtl:rotate-180"
-            />
+            <ArrowRight size={18} aria-hidden="true" className="rtl:rotate-180" />
           </Link>
         </header>
 
-        <ul className="home-news-grid mt-6 sm:mt-8">
+        <ul className="home-news-grid">
           {latestArticles.map(article => {
             const story = article.content[locale];
             const titleId = `home-news-title-${article.id}`;
@@ -66,7 +53,7 @@ export default function HomeNewsSection() {
                   <Link
                     href={`/news/${article.id}`}
                     aria-labelledby={titleId}
-                    className={`home-news-card ${article.images.length ? "" : "home-news-card--text-only"} ${focusStyle}`}
+                    className="home-news-card"
                   >
                     <NewsCover
                       article={article}
@@ -75,10 +62,7 @@ export default function HomeNewsSection() {
                       className="home-news-card-image"
                     />
                     <div className="home-news-card-body">
-                      <time
-                        dateTime={article.publishedOn}
-                        className="news-publication-date block text-black/65"
-                      >
+                      <time dateTime={article.publishedOn}>
                         {formatPublicationDate(article.publishedOn, locale)}
                       </time>
                       <h3 id={titleId} className="home-news-card-title">

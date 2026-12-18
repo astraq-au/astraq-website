@@ -4,7 +4,7 @@ export const translations = {
       home: "Home",
       about: "About",
       products: "Products",
-      store: "Store",
+      store: "Contact Us",
       news: "News",
     },
 
@@ -90,7 +90,7 @@ export const translations = {
       home: "首页",
       about: "关于我们",
       products: "产品",
-      store: "商店",
+      store: "联系我们",
       news: "新闻",
     },
 

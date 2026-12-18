@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent, type ComponentProps } from "react";
-import { ArrowRight, Check, CheckCircle2, ChevronDown, FileText, LoaderCircle, Plus, X } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, ChevronDown, FileText, LoaderCircle, Plus, Upload as UploadIcon, X } from "lucide-react";
 import Footer from "../components/Footer";
 import { useLanguage } from "../i18n/LanguageContext";
-import { allianceCopy } from "../i18n/alliance";
+import { allianceCopy, evidenceGuide } from "../i18n/alliance";
 import {
   ALLIANCE_EMAIL, BUSINESS_NUMBER_MAX_LENGTH, BUSINESS_NUMBER_PATTERN,
-  RESEND_SECONDS, fileSlots, MAX_TOTAL_BYTES, states, type AllianceError, type FileSlot,
+  RESEND_SECONDS, documentSlots, fileSlots, photoSlots, MAX_TOTAL_BYTES, states, type AllianceError, type FileSlot,
 } from "../lib/alliance";
 import { fileAccept, postAlliance, prepareFile, trialMode, type TrialPreview } from "../lib/allianceClient";
 import { TrialNotice } from "./AllianceTrial";
@@ -44,9 +44,11 @@ function Choice({ name, label, options, update }: {
 
 type UploadValue = File | "file" | "fileSize" | "busy" | undefined;
 
-function Upload({ slot, copy, required, value, onChange }: {
+function Upload({ slot, copy, guide, required, value, onChange, description }: {
   slot: FileSlot;
   copy: Copy;
+  guide: typeof evidenceGuide.en;
+  description?: string;
   required: boolean;
   value: UploadValue;
   onChange: (value: UploadValue) => void;
@@ -72,17 +74,22 @@ function Upload({ slot, copy, required, value, onChange }: {
     if (!selected) return onChange(undefined);
     onChange("busy");
     try {
-      onChange(await prepareFile(selected));
+      const prepared = await prepareFile(selected);
+      if (input.current) onChange(prepared);
     } catch (problem) {
-      if (input.current) input.current.value = "";
+      if (!input.current) return;
+      input.current.value = "";
       onChange(problem instanceof Error && problem.message === "fileSize" ? "fileSize" : "file");
     }
   }
 
   return (
-    <div className="partner-upload">
+    <div className={description ? "partner-upload partner-record" : "partner-upload"}>
       <label>
-        <span>{label}{required && <em aria-hidden="true">&nbsp;*</em>}</span>
+        <span className="partner-upload-copy">
+          {label}{required && <em aria-hidden="true">&nbsp;*</em>}
+        </span>
+        {description && <span className="partner-upload-help" id={"guide-" + slot}>{description}</span>}
         <span className="partner-photo" aria-busy={value === "busy"}>
           {value === "busy" ? <LoaderCircle size={19} className="animate-spin" /> :
             file && ext !== "jpg" ? (
@@ -91,10 +98,14 @@ function Upload({ slot, copy, required, value, onChange }: {
                 <strong>{ext?.toUpperCase()}</strong>
                 <span dir="auto">{file.name}</span>
               </span>
-            ) : file && preview ? <img src={preview} alt="" /> : <Plus size={20} strokeWidth={1.5} />}
+            ) : file && preview ? <img src={preview} alt="" /> :
+              description ? <span className="partner-choose"><UploadIcon size={16} />{guide.upload}</span> :
+              <Plus size={20} strokeWidth={1.5} />}
           <input
-            type="file" ref={input} required={required} aria-label={label}
-            aria-invalid={failed} aria-describedby={failed ? "upload-error-" + slot : "upload-hint"}
+            type="file" data-slot={slot} ref={input} required={required} aria-label={label}
+            aria-invalid={failed} aria-describedby={[
+              "upload-hint", description ? "guide-" + slot : "photo-hint", failed && "upload-error-" + slot,
+            ].filter(Boolean).join(" ")}
             accept={fileAccept} disabled={value === "busy"} title={file?.name ?? label}
             onChange={event => choose(event.target.files?.[0])}
           />
@@ -119,6 +130,7 @@ function PartnerForm() {
   const total = Object.values(uploads).reduce((sum, value) => sum + (value instanceof File ? value.size : 0), 0);
   const uploadBlocked = total > MAX_TOTAL_BYTES || Object.values(uploads).some(value => typeof value === "string");
   const [needsLicence, setNeedsLicence] = useState(false);
+  const [servicesEVs, setServicesEVs] = useState(false);
   const [busy, setBusy] = useState<"code" | "apply" | null>(null);
   const [progress, setProgress] = useState("");
   const [error, setError] = useState<AllianceError | null>(null);
@@ -127,6 +139,7 @@ function PartnerForm() {
   const [complete, setComplete] = useState(false);
   const [preview, setPreview] = useState<TrialPreview>();
   const zh = language === "zh";
+  const guide = evidenceGuide[zh ? "zh" : "en"];
   const email = useRef<HTMLInputElement>(null);
   const code = useRef<HTMLInputElement>(null);
   const success = useRef<HTMLDivElement>(null);
@@ -186,6 +199,7 @@ function PartnerForm() {
     }
     setUploads({});
     setNeedsLicence(false);
+    setServicesEVs(false);
     setSeconds(0);
     setSent(false);
     setComplete(true);
@@ -217,6 +231,17 @@ function PartnerForm() {
     );
   }
 
+  function renderUpload(slot: FileSlot, description?: string) {
+    return (
+      <Upload key={slot} slot={slot} copy={copy} guide={guide} description={description}
+        required={slot !== "repairLicence" && slot !== "insurance"}
+        value={uploads[slot]} onChange={value => {
+          setError(null);
+          setUploads(previous => ({ ...previous, [slot]: value }));
+        }} />
+    );
+  }
+
   return (
     <form onSubmit={submit} onChange={() => setError(null)} aria-busy={!!busy}>
       {trialMode && <TrialNotice zh={zh} busy={!!busy} />}
@@ -243,12 +268,16 @@ function PartnerForm() {
           <div className="partner-fields">
             <Field name="gst" label="GST" maxLength={80} />
             <Choice name="repairs" label={copy.repairs}
+              update={value => setServicesEVs(value === "electric" || value === "both")}
               options={{ diesel: copy.diesel, electric: copy.electric, both: copy.both }} />
             <Field name="truckBrands" label={copy.truckBrands} maxLength={200} />
             <Field name="partsBrands" label={copy.partsBrands} maxLength={200} />
             <Choice name="charging" label={copy.charging} options={yesNo} />
             <Choice name="electrician" label={copy.electrician} options={yesNo}
-              update={value => setNeedsLicence(value === "yes")} />
+              update={value => {
+                setNeedsLicence(value === "yes");
+                if (value !== "yes") setUploads(previous => ({ ...previous, licence: undefined }));
+              }} />
           </div>
         </section>
         <section>
@@ -257,14 +286,18 @@ function PartnerForm() {
             {total > 0 && <small dir="ltr">{(Math.ceil(total / 10_000) / 100).toFixed(2)} / {MAX_TOTAL_BYTES / 1_000_000} MB</small>}
           </div>
           <p id="upload-hint" className="partner-hint">{copy.fileHint}</p>
+          <div className="partner-records">
+            {documentSlots.map(slot => {
+              if (slot === "licence" && !needsLicence) return null;
+              const extra = slot === "qualification" && servicesEVs ? " " + guide.electric : "";
+              return renderUpload(slot, guide[slot] + extra);
+            })}
+          </div>
+          <p className="partner-hint partner-file-notice">{guide.privacy}</p>
+          <h3 className="partner-photos-heading">{guide.photos}</h3>
+          <p className="partner-hint" id="photo-hint">{guide.photoHint}</p>
           <div className="partner-uploads">
-            {fileSlots.map(slot => (
-              <Upload key={slot} slot={slot} copy={copy} required={slot !== "licence" || needsLicence}
-                value={uploads[slot]} onChange={value => {
-                  setError(null);
-                  setUploads(previous => ({ ...previous, [slot]: value }));
-                }} />
-            ))}
+            {photoSlots.map(slot => renderUpload(slot))}
           </div>
           <div className="partner-upload-errors" role="alert">
             {fileSlots.map(slot => {

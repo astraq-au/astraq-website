@@ -59,6 +59,25 @@
 .store-control:focus { border-color: #1671b2; outline: none; box-shadow: 0 0 0 3px rgba(22,113,178,0.14); }
 .store-control:disabled { background: #f5f7fa; color: #64748b; }
 .store-control[type="email"] { direction: ltr; text-align: start; }
+.store-email-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+.store-send-code {
+  min-width: 128px;
+  padding: 0 18px;
+  border: 1px solid #1671b2;
+  border-radius: 6px;
+  color: #1367a4;
+  background: white;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.store-send-code:not(:disabled):hover { background: #eef6fc; }
+.store-send-code:disabled { border-color: #bdcad8; color: #526177; background: #f5f7fa; cursor: default; }
+.store-send-code:focus-visible { outline: 3px solid #1671b2; outline-offset: 3px; }
+.store-code-hint, .store-code-error { margin-top: 8px; font-size: 14px; line-height: 1.5; color: #526177; }
+.store-code-error { color: #903b32; }
+.store-control[aria-invalid="true"] { border-color: #b43331; }
+.store-control { scroll-margin-top: 130px; }
 select.store-control { padding-inline-end: 32px; }
 select.store-control:invalid { color: #68778a; }
 .store-message { height: 156px; min-height: 156px; padding: 14px 16px; resize: vertical; }
@@ -69,9 +88,7 @@ select.store-control:invalid { color: #68778a; }
 .store-status { margin: 20px 0 0; padding: 14px 16px; border: 1px solid; border-radius: 6px; font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; }
 .store-status-success { border-color: #b8dfcc; background: #edf8f2; color: #145c40; }
 .store-status-error { border-color: #efc8c4; background: #fff3f1; color: #903b32; }
-.store-alternative-submit { display: block; margin-top: 12px; padding: 8px 12px; border: 1px solid currentColor; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
-.store-alternative-submit:hover { background: #ffe7e2; }
-.store-alternative-submit:focus-visible { outline: 3px solid #1671b2; outline-offset: 3px; }
+.store-status summary { cursor: pointer; }
 .store-privacy { margin: 20px 0 0; color: #526177; font-size: var(--text-caption); line-height: 1.65; }
 .store-privacy a { color: #1671b2; text-underline-offset: 3px; }
 
@@ -98,6 +115,11 @@ select.store-control:invalid { color: #68778a; }
   .store-contact-description { max-width: none; margin-bottom: 20px; }
   .store-email { margin-bottom: 0; }
   .store-form-panel { padding: 24px; }
+}
+
+@media (max-width: 520px) {
+  .store-email-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .store-send-code { min-height: 46px; }
 }
 
 @media (max-width: 359px) {

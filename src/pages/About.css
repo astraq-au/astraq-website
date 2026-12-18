@@ -7,6 +7,11 @@
   text-wrap: balance;
 }
 
+/* Align the visible edges of the large E and M with the body copy. */
+.about-hero-title:lang(en) {
+  margin-inline-start: -0.045em;
+}
+
 .about-company-intro {
   max-inline-size: min(56rem, var(--measure-copy));
   font-size: var(--text-lead);
@@ -21,8 +26,15 @@
   margin-block-start: 1em;
 }
 
-.about-hero:lang(zh) .about-company-intro p {
-  text-indent: 2em;
+.about-company-intro:lang(zh) {
   text-align: justify;
   text-justify: inter-ideograph;
+}
+
+/* Keep natural word spacing when the English column is narrow. */
+@media (min-width: 48rem) {
+  .about-company-intro:lang(en) {
+    text-align: justify;
+    text-justify: inter-word;
+  }
 }

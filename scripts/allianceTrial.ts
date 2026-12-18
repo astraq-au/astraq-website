@@ -1,14 +1,20 @@
 // This test double is mounted by the loopback-only Vite trial, never the Vercel API.
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { processAlliance } from "../server/alliance";
-import { ServiceError } from "../server/allianceServices";
+import { processStore } from "../server/store";
+import { ServiceError, type AllianceServices } from "../server/allianceServices";
 import { createUploadStore } from "../server/allianceUploads";
 import { RESEND_SECONDS } from "../src/lib/alliance";
 
 const ttl = 10 * 60_000;
+type TrialMailService = Pick<AllianceServices, "issue" | "verify" | "consume" | "mail">;
+type TrialPreview = { code: string } | { to: string; text: string; files?: string[] };
+
+export function createStoreTrial() {
+  return createMailTrial(processStore);
+}
 
 export function createAllianceTrial() {
-  const sessions = new Map<string, { id: string; code: string; attempts: number; issued: number }>();
   const parts = new Map<string, { upload: string; value: string }>();
 
   // Only the storage of encrypted chunks is simulated. Reassembly, format
@@ -28,11 +34,20 @@ export function createAllianceTrial() {
     return part.value;
   }, randomBytes(32).toString("hex"));
 
+  return createMailTrial((request, getService) =>
+    processAlliance(request, () => ({ ...getService(), uploads }))
+  );
+}
+
+function createMailTrial(
+  run: (request: Request, getService: () => TrialMailService) => Promise<Response>,
+) {
+  // Each route owns its codes, throttling and attempts, even for the same email.
+  const sessions = new Map<string, { id: string; code: string; attempts: number; issued: number }>();
   return async (request: Request) => {
     // Request-scoped preview. No mailbox, file logs or outgoing network calls.
-    let preview: { code: string } | { to: string; text: string; files: string[] } | undefined;
-    const response = await processAlliance(request, () => ({
-      uploads,
+    let preview: TrialPreview | undefined;
+    const response = await run(request, () => ({
       async issue(email, _ip, notify) {
         const now = Date.now();
         const existing = sessions.get(email);
@@ -56,11 +71,14 @@ export function createAllianceTrial() {
         return session.id;
       },
       async consume(email, id) {
-        if (sessions.get(email)?.id === id) sessions.delete(email);
+        if (sessions.get(email)?.id !== id) throw new ServiceError("invalidCode");
+        sessions.delete(email);
       },
       async mail(message) {
         if (message.attachments) {
           preview = { to: message.to, text: message.text, files: message.attachments.map(file => file.filename) };
+        } else if (message.reply_to) {
+          preview = { to: message.to, text: message.text };
         }
       },
     }));

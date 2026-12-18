@@ -1,11 +1,4 @@
-/**
- * ASTRAQ Store Page
- * Design: Light grey-blue contact page with a responsive enquiry form
- * Content: Store enquiry form only
- * English / Chinese / Spanish / Arabic / French / Portuguese supported
- */
-
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ExternalLink, LoaderCircle, Mail, MapPin, Send } from "lucide-react";
 import Footer from "../components/Footer";
 import { SHOW_AI_CONTENT } from "../siteConfig";
@@ -13,70 +6,110 @@ import { useLanguage } from "../i18n/LanguageContext";
 import { translateVi } from "../i18n/vietnameseFallback";
 import { documentLabels, PRIVACY_PATH } from "../lib/siteDocuments";
 import { intelligentDrivingLabels } from "../i18n/intelligentDriving";
-import { createStoreEnquiryPayload, EnquirySubmissionError, sendStoreEnquiry, STORE_ENQUIRY_EMAIL, STORE_ENQUIRY_FORM_ENDPOINT } from "../lib/storeEnquiry";
+import { RESEND_SECONDS } from "../lib/alliance";
+import { postStore, storeTrial } from "../lib/storeClient";
+import { STORE_ENQUIRY_EMAIL, STORE_ENQUIRY_ENDPOINT, type StoreError, type StorePreview } from "../lib/storeEnquiry";
 import "./Store.css";
 
 export default function Store() {
   const { language } = useLanguage();
-  const [submissionStatus, setSubmissionStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
-  const [submissionError, setSubmissionError] = useState<EnquirySubmissionError["code"] | null>(null);
-  const validationError = submissionError === "validation";
+  const [busy, setBusy] = useState<"code" | "enquire" | null>(null);
+  const [error, setError] = useState<StoreError | null>(null);
+  const [codeError, setCodeError] = useState<StoreError | null>(null);
+  const [success, setSuccess] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+  const [preview, setPreview] = useState<StorePreview>();
+  const email = useRef<HTMLInputElement>(null);
+  const code = useRef<HTMLInputElement>(null);
   const inFlight = useRef(false);
-  const isSubmitting = submissionStatus === "sending";
+  const isSubmitting = busy === "enquire";
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (inFlight.current) return;
-    const form = event.currentTarget;
-    if (!form.reportValidity()) return;
-    const formData = new FormData(form);
+  useEffect(() => {
+    if (seconds <= 0) return;
+    const timer = window.setTimeout(() => setSeconds(seconds - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [seconds]);
+
+  function resetVerification() {
+    if (code.current) code.current.value = "";
+    setSeconds(0);
+    setSent(false);
+    setPreview(undefined);
+  }
+
+  async function sendCode() {
+    if (inFlight.current || seconds || !email.current?.reportValidity()) return;
+    const address = email.current.value.trim();
+    const honey = new FormData(email.current.form!).get("_honey");
     inFlight.current = true;
-    setSubmissionError(null);
-    setSubmissionStatus("sending");
-
-    try {
-      const enquiry = {
-        formData,
-        language,
-        pageUrl: `${window.location.origin}${window.location.pathname}`,
-      };
-      const submitter = (event.nativeEvent as SubmitEvent).submitter;
-      if (submitter instanceof HTMLButtonElement && submitter.value === "alternative") {
-        // A normal browser POST lets FormSubmit show any required verification.
-        // Copy before disabling controls; disabled fields are omitted from forms.
-        const payload = createStoreEnquiryPayload(enquiry);
-        const alternativeForm = document.createElement("form");
-        alternativeForm.method = "POST";
-        alternativeForm.action = STORE_ENQUIRY_FORM_ENDPOINT;
-        alternativeForm.hidden = true;
-        for (const [name, value] of Object.entries(payload)) {
-          const input = document.createElement("input");
-          input.type = "hidden";
-          input.name = name;
-          input.value = value;
-          alternativeForm.append(input);
-        }
-        document.body.append(alternativeForm);
-        try {
-          alternativeForm.submit();
-        } finally {
-          alternativeForm.remove();
-          setSubmissionStatus("idle");
-        }
-        return;
-      }
-      await sendStoreEnquiry(enquiry);
-      form.reset();
-      setSubmissionStatus("success");
-    } catch (error) {
-      setSubmissionError(error instanceof EnquirySubmissionError ? error.code : "delivery");
-      setSubmissionStatus("error");
-    } finally {
-      inFlight.current = false;
+    setBusy("code");
+    setCodeError(null);
+    setSuccess(false);
+    setError(null);
+    const problem = await postStore({ action: "code", email: address, _honey: String(honey ?? "") }, setPreview);
+    inFlight.current = false;
+    setBusy(null);
+    if (email.current?.value.trim() !== address) return;
+    if (problem) {
+      setCodeError(problem);
+      return;
     }
-  };
+    setSent(true);
+    setSeconds(RESEND_SECONDS);
+    if (code.current) {
+      code.current.value = "";
+      code.current.focus();
+    }
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (inFlight.current || !form.reportValidity()) return;
+    const data = new FormData(form);
+    const text = (key: string) => String(data.get(key) ?? "").trim();
+    if (!text("name") || !text("message")) {
+      setError("validation");
+      return;
+    }
+    inFlight.current = true;
+    setError(null);
+    setSuccess(false);
+    setBusy("enquire");
+    setCodeError(null);
+    const problem = await postStore({
+      action: "enquire", email: text("email"), code: text("code"), name: text("name"),
+      company: text("company"), product: text("product"), message: text("message"),
+      language, _honey: text("_honey"),
+    }, setPreview);
+    inFlight.current = false;
+    setBusy(null);
+    if (problem) {
+      setError(problem);
+      if (problem === "invalidCode") requestAnimationFrame(() => code.current?.select());
+      return;
+    }
+    form.reset();
+    setSeconds(0);
+    setSent(false);
+    setSuccess(true);
+  }
 
   const isZh = language === "zh";
+  const errorMessage: Record<StoreError, string> = isZh ? {
+    validation: "请检查必填信息和邮箱地址，姓名及留言不能为空。",
+    invalidCode: "验证码不正确或已失效，请重试或重新获取验证码。",
+    rateLimit: "验证码请求过于频繁，请稍后再试。",
+    unavailable: "邮箱验证服务暂不可用，请稍后重试。",
+    delivery: "暂时无法确认提交结果，已保留留言。如需重试，请重新获取验证码。",
+  } : {
+    validation: "Check your email address and complete all required fields.",
+    invalidCode: "The code is incorrect or has expired. Try again or request a new code.",
+    rateLimit: "Too many code requests. Please try again later.",
+    unavailable: "Email verification is temporarily unavailable. Please try again later.",
+    delivery: "We couldn't confirm delivery. Your message is still here. Request a new code before retrying.",
+  };
   const isEs = language === "es";
   const isAr = language === "ar";
   const isFr = language === "fr";
@@ -102,6 +135,16 @@ export default function Store() {
     return en;
   };
 
+  const pageTitle = getLabel(
+    "Contact Us", "联系我们", "Contáctenos", "تواصل معنا", "Contactez-nous", "Fale Conosco"
+  );
+
+  useEffect(() => {
+    const previous = document.title;
+    document.title = pageTitle + " | ASTRAQ";
+    return () => { document.title = previous; };
+  }, [pageTitle]);
+
   return (
     <main
       dir={isRtl ? "rtl" : "ltr"}
@@ -111,16 +154,7 @@ export default function Store() {
         <div className="store-contact-layout">
           <aside className="store-contact-info">
             <p className="store-company">ASTRAQ</p>
-            <h1>
-              {getLabel(
-                "Contact Us",
-                "联系我们",
-                "Contáctenos",
-                "تواصل معنا",
-                "Contactez-nous",
-                "Fale Conosco"
-              )}
-            </h1>
+            <h1>{pageTitle}</h1>
 
             <p className="store-contact-description">
               {getLabel(
@@ -162,12 +196,15 @@ export default function Store() {
               </p>
 
               <form
-                action={STORE_ENQUIRY_FORM_ENDPOINT}
+                action={STORE_ENQUIRY_ENDPOINT}
                 method="POST"
                 onSubmit={handleSubmit}
-                aria-busy={isSubmitting}
+                aria-busy={!!busy}
                 onChange={() => {
-                  if (!inFlight.current) setSubmissionStatus("idle");
+                  if (inFlight.current) return;
+                  setSuccess(false);
+                  setError(null);
+                  setCodeError(null);
                 }}
               >
                 <fieldset disabled={isSubmitting} className="store-fieldset">
@@ -199,34 +236,6 @@ export default function Store() {
                   />
                 </div>
 
-                {/* Email */}
-                <div className="store-field">
-                  <label
-                    htmlFor="email"
-                    className="store-field-label"
-                  >
-                    {getLabel("Email *", "邮箱 *", "Correo electrónico *", "البريد الإلكتروني *", "E-mail *", "E-mail *")}
-                  </label>
-
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    maxLength={254}
-                    placeholder={getLabel(
-                      "your.email@company.com",
-                      "your.email@company.com",
-                      "su.email@empresa.com",
-                      "your.email@company.com",
-                      "votre.email@entreprise.com",
-                      "seu.email@empresa.com"
-                    )}
-                    required
-                    className="store-control"
-                  />
-                </div>
-
                 {/* Company */}
                 <div className="store-field">
                   <label
@@ -251,6 +260,55 @@ export default function Store() {
                       "Nome da sua empresa"
                     )}
                     className="store-control"
+                  />
+                </div>
+
+                <div className="store-field store-field-wide">
+                  <label htmlFor="email" className="store-field-label">
+                    {isZh ? "邮箱 *" : "Email *"}
+                  </label>
+                  <div className="store-email-row">
+                    <input
+                      id="email" name="email" ref={email} type="email" required autoComplete="email"
+                      maxLength={254} pattern=".+@.+\..+" placeholder="your.email@company.com"
+                      className="store-control" readOnly={busy === "code"}
+                      onChange={resetVerification} aria-describedby="store-code-status"
+                    />
+                    <button type="button" className="store-send-code" onClick={sendCode}
+                      disabled={!!busy || seconds > 0}>
+                      {busy === "code" ? (isZh ? "发送中…" : "Sending…")
+                        : sent ? (isZh ? "重新发送" : "Resend") : (isZh ? "获取验证码" : "Send code")}
+                      {seconds > 0 && " (" + seconds + "s)"}
+                    </button>
+                  </div>
+                  <div id="store-code-status" aria-live="polite">
+                    {storeTrial ? (
+                      <p className="store-code-hint">
+                        {isZh ? "本地试填，不发送邮件。" : "Local test only. No email will be sent."}{" "}
+                        {preview && "code" in preview && (
+                          <>{isZh ? "测试码 " : "Test code "}<strong data-trial-code>{preview.code}</strong></>
+                        )}
+                      </p>
+                    ) : sent && !error && !codeError && (
+                      <p className="store-code-hint">
+                        {isZh ? "验证码已发送，请在 10 分钟内输入。" : "Check your inbox. The code is valid for 10 minutes."}
+                      </p>
+                    )}
+                    {codeError && (
+                      <p role="alert" className="store-code-error">{codeError === "delivery" ? (isZh ? "验证码发送失败，请稍后重试。" : "Could not send the code. Please try again.") : errorMessage[codeError]}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="store-field">
+                  <label htmlFor="store-code" className="store-field-label">
+                    {isZh ? "邮箱验证码 *" : "Verification code *"}
+                  </label>
+                  <input
+                    id="store-code" ref={code} name="code" required type="text" inputMode="numeric"
+                    pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" dir="ltr"
+                    placeholder={isZh ? "请输入 6 位验证码" : "6-digit code"} className="store-control"
+                    aria-invalid={error === "invalidCode"} aria-describedby="store-code-status"
                   />
                 </div>
 
@@ -363,7 +421,7 @@ export default function Store() {
                 {/* Button */}
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={!!busy}
                   className="store-submit"
                 >
                   {isSubmitting
@@ -383,7 +441,17 @@ export default function Store() {
                 </button>
                 </fieldset>
 
-                {submissionStatus === "success" && (
+                {success && storeTrial && preview && "to" in preview && (
+                  <div role="status" className="store-status store-status-success">
+                    {isZh ? "本地试填成功，未发送邮件。" : "Local test complete. No email was sent."}
+                    <details>
+                      <summary>{isZh ? "预览模拟咨询邮件" : "Preview test enquiry"}</summary>
+                      <p>{preview.to}</p>
+                      <pre className="whitespace-pre-wrap break-words font-sans">{preview.text}</pre>
+                    </details>
+                  </div>
+                )}
+                {success && !storeTrial && (
                   <p role="status" className="store-status store-status-success">
                     {getLabel(
                       "Your enquiry has been submitted. Our team will contact you shortly.",
@@ -396,64 +464,15 @@ export default function Store() {
                     )}
                   </p>
                 )}
-                {submissionStatus === "error" && (
-                  <p role="alert" className="store-status store-status-error">
-                    {validationError ? getLabel(
-                      "Please complete the required fields with a valid email and a non-empty message.",
-                      "请填写完整的必填信息，并确认邮箱格式正确、姓名和留言不是空白。",
-                      "Complete los campos obligatorios con un correo válido y un mensaje no vacío.",
-                      "يرجى إكمال الحقول المطلوبة ببريد إلكتروني صالح ورسالة غير فارغة.",
-                      "Veuillez remplir les champs obligatoires avec un e-mail valide et un message non vide.",
-                      "Preencha os campos obrigatórios com um e-mail válido e uma mensagem não vazia.",
-                      "Vui lòng điền đủ thông tin bắt buộc, email hợp lệ và nội dung tin nhắn."
-                    ) : submissionError === "activation" ? getLabel(
-                      "Message delivery is not ready yet. Your details are still here. Please email us directly:",
-                      "在线留言暂未开通，已保留您填写的信息。请直接发送邮件至：",
-                      "El envío de mensajes aún no está disponible. Sus datos se han conservado. Escríbanos directamente:",
-                      "إرسال الرسائل غير متاح بعد. تم الاحتفاظ ببياناتك. يرجى مراسلتنا مباشرة عبر:",
-                      "L'envoi de messages n'est pas encore disponible. Vos données sont conservées. Écrivez-nous directement :",
-                      "O envio de mensagens ainda não está disponível. Seus dados foram mantidos. Escreva-nos diretamente:",
-                      "Tính năng gửi tin nhắn chưa sẵn sàng. Thông tin của bạn vẫn được giữ lại. Vui lòng gửi email trực tiếp đến:"
-                    ) : getLabel(
-                      "We could not confirm submission. Your details are still here. Please try again or email us:",
-                      "暂时无法确认提交结果，已保留您填写的信息。请稍后重试，或直接发送邮件至：",
-                      "No pudimos confirmar el envío. Sus datos se han conservado. Inténtelo de nuevo o escríbanos:",
-                      "تعذر تأكيد الإرسال. تم الاحتفاظ ببياناتك. حاول مجددًا أو راسلنا عبر:",
-                      "L'envoi n'a pas pu être confirmé. Vos données sont conservées. Réessayez ou écrivez-nous :",
-                      "Não foi possível confirmar o envio. Seus dados foram mantidos. Tente novamente ou escreva para:",
-                      "Chưa thể xác nhận việc gửi. Thông tin của bạn vẫn được giữ lại. Hãy thử lại hoặc gửi email đến:"
-                    )}
-                    {!validationError && <>{" "}<a href={`mailto:${STORE_ENQUIRY_EMAIL}`} className="underline break-all">{STORE_ENQUIRY_EMAIL}</a></>}
-                    {!validationError && (
-                      <button type="submit" name="delivery-method" value="alternative" className="store-alternative-submit" disabled={isSubmitting}>
-                        {getLabel(
-                          "Use alternative form (verification may be required)",
-                          "使用备用表单发送（可能需要完成验证）",
-                          "Usar formulario alternativo (puede requerir verificación)",
-                          "استخدام النموذج البديل (قد يتطلب التحقق)",
-                          "Utiliser le formulaire alternatif (vérification possible)",
-                          "Usar formulário alternativo (pode exigir verificação)",
-                          "Dùng biểu mẫu khác (có thể cần xác minh)"
-                        )}
-                      </button>
-                    )}
-                  </p>
+                {error && (
+                  <p role="alert" className="store-status store-status-error">{errorMessage[error]}</p>
                 )}
                 <p className="store-privacy">
-                  {getLabel(
-                    "Your details are processed by FormSubmit to deliver this enquiry and used by ASTRAQ to respond.",
-                    "您的资料经 FormSubmit 处理并转交 ASTRAQ，仅用于回复本次咨询。",
-                    "FormSubmit procesa sus datos para entregar esta consulta y ASTRAQ los utiliza para responder.",
-                    "تُعالج بياناتك عبر FormSubmit لإيصال الاستفسار وتستخدمها ASTRAQ للرد عليك.",
-                    "Vos données sont traitées par FormSubmit pour transmettre cette demande et par ASTRAQ pour y répondre.",
-                    "Seus dados são processados pelo FormSubmit para entregar esta consulta e usados pela ASTRAQ para responder.",
-                    "Thông tin của bạn được FormSubmit xử lý để chuyển yêu cầu và được ASTRAQ sử dụng để phản hồi."
-                  )}{" "}
+                  {isZh
+                    ? "提交前请验证邮箱。ASTRAQ 通过 Resend 发送验证码并接收咨询。"
+                    : "Please verify your email before submitting. ASTRAQ uses Resend to deliver codes and enquiries."}{" "}
                   <a href={PRIVACY_PATH} target="_blank" rel="noopener noreferrer" className="underline">
                     ASTRAQ {documentLabels[language].privacy}
-                  </a>{" · "}
-                  <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noreferrer" className="underline">
-                    FormSubmit {getLabel("Privacy", "隐私说明", "Privacidad", "الخصوصية", "Confidentialité", "Privacidade", "Quyền riêng tư")}
                   </a>
                 </p>
               </form>

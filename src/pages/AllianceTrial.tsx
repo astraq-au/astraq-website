@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { photoSlots } from "../lib/alliance";
 
 // Loaded only by the local trial. Use the same inputs and file preparation as a manual submission.
 async function fillExample(form: HTMLFormElement) {
@@ -16,10 +17,8 @@ async function fillExample(form: HTMLFormElement) {
     }
   }
 
-  const samplesBySlot = [
-    "/specifications/AT01D-specification.pdf", "/specifications/electric-light-specification.pdf",
-    "/images/alliance/workshop.webp", "/images/alliance/workshop.webp", "/images/alliance/workshop.webp",
-  ];
+  // Allow React to show the applicable document fields after the selection changes.
+  await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
   const urls = new Map<string, Promise<Blob>>();
   function sample(url: string) {
     if (!urls.has(url)) urls.set(url, fetch(url).then(response => {
@@ -29,9 +28,11 @@ async function fillExample(form: HTMLFormElement) {
     return urls.get(url)!;
   }
   const inputs = Array.from(form.querySelectorAll<HTMLInputElement>('input[type="file"]'));
-  await Promise.all(inputs.map(async (input, i) => {
+  await Promise.all(inputs.map(async input => {
     if (!input.required || input.disabled || input.files?.length) return;
-    const url = samplesBySlot[i];
+    const url = photoSlots.some(slot => slot === input.dataset.slot)
+      ? "/images/alliance/workshop.webp"
+      : "/specifications/AT01D-specification.pdf";
     const blob = await sample(url);
     if (input.files?.length || !input.isConnected) return;
     const files = new DataTransfer();

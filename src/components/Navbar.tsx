@@ -4,6 +4,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
+import { Building2, ChevronDown, Handshake, Menu, Newspaper, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { AT01D_MEDIA } from "../lib/at01dMedia";
 import { AT01E_MEDIA } from "../lib/at01eMedia";
@@ -13,9 +14,10 @@ import { PRIVACY_PATH } from "../lib/siteDocuments";
 import { INTELLIGENT_DRIVING_PATH } from "../i18n/intelligentDriving";
 import { type Language, useLanguage } from "../i18n/LanguageContext";
 
+import LanguageSwitcher from "./LanguageSwitcher";
 import { FONT_FAMILY } from "../lib/typography";
-
-type LangCode = Language;
+import "./HomeNav.css";
+import "./AboutMenu.css";
 
 const navLinks = [
   {
@@ -65,13 +67,13 @@ const navLinks = [
   {
     key: "store",
     labels: {
-      en: "STORE",
-      zh: "商店",
-      es: "TIENDA",
-      ar: "المتجر",
-      fr: "BOUTIQUE",
-      pt: "LOJA",
-      vi: "CỬA HÀNG",
+      en: "CONTACT US",
+      zh: "联系我们",
+      es: "CONTÁCTENOS",
+      ar: "تواصل معنا",
+      fr: "CONTACTEZ-NOUS",
+      pt: "FALE CONOSCO",
+      vi: "LIÊN HỆ",
     },
     href: "/store",
   },
@@ -108,44 +110,25 @@ const mobileNavLinks = [...navLinks, newsLink];
 
 const aboutLinks = [
   {
+    Icon: Building2,
     labels: {
-      en: "ABOUT US",
-      zh: "关于我们",
-      es: "SOBRE NOSOTROS",
-      ar: "من نحن",
-      fr: "À PROPOS",
-      pt: "SOBRE",
-      vi: "GIỚI THIỆU",
+      en: "Company Overview",
+      zh: "公司简介",
+      es: "La empresa",
+      ar: "نبذة عن الشركة",
+      fr: "Notre entreprise",
+      pt: "A empresa",
+      vi: "Về công ty",
     },
     href: "/about",
   },
-  newsLink,
-  { labels: allianceLabels, href: ALLIANCE_PATH },
-  {
-    labels: {
-      en: "INVESTOR RELATIONS",
-      zh: "投资者关系",
-      es: "RELACIÓN CON INVERSORES",
-      ar: "علاقات المستثمرين",
-      fr: "RELATIONS INVESTISSEURS",
-      pt: "RELAÇÕES COM INVESTIDORES",
-    },
-    href: "#",
-  },
-  {
-    labels: {
-      en: "JOIN US",
-      zh: "加入我们",
-      es: "ÚNETE A NOSOTROS",
-      ar: "انضم إلينا",
-      fr: "NOUS REJOINDRE",
-      pt: "JUNTE-SE A NÓS",
-    },
-    href: "#",
-  },
+  { Icon: Newspaper, href: newsLink.href, labels: { ...newsLink.labels, en: "News" } },
+  { Icon: Handshake, labels: allianceLabels, href: ALLIANCE_PATH },
 ];
 
-const mobileAboutLinks = aboutLinks.filter(item => item.href !== "#" && item.href !== newsLink.href);
+const mobileAboutLinks = aboutLinks.filter(item => item.href !== newsLink.href);
+
+type DesktopMenu = "trucks" | "ai" | "about-hover" | "about" | null;
 
 const heavyTruckGroups = [
   {
@@ -244,128 +227,97 @@ const modelNameTextStyle = {
 };
 
 export default function Navbar() {
-  const { language, languageOptions, setLanguage } = useLanguage();
+  const { language } = useLanguage();
   const [location] = useLocation();
+  const isHome = location === "/";
   const [scrolled, setScrolled] = useState(false);
   const lightHeader =
     ["/store", ALLIANCE_PATH, PRIVACY_PATH, INTELLIGENT_DRIVING_PATH].includes(location) ||
     (scrolled && ["/products/diesel-truck", "/products/diesel-truck-2"].includes(location));
   const navTextStyle = {
     ...defaultNavTextStyle,
-    color: lightHeader ? "#1f283e" : defaultNavTextStyle.color,
+    color: isHome ? undefined : lightHeader ? "#1f283e" : defaultNavTextStyle.color,
+    fontWeight: isHome ? 550 : defaultNavTextStyle.fontWeight,
   };
-
-  const currentLanguage: LangCode = language;
-
-  const currentLanguageOption =
-    languageOptions.find((item) => item.code === currentLanguage) ||
-    languageOptions[0];
+  const mobileTextStyle = isHome ? navTextStyle : defaultNavTextStyle;
+  const linkClass = isHome
+    ? "relative nav-link transition-colors"
+    : "relative hover:text-[#C9A46A] transition-colors";
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState<string | null>(null);
 
-  const [truckMenuOpen, setTruckMenuOpen] = useState(false);
+  const [desktopMenu, setDesktopMenu] = useState<DesktopMenu>(null);
   const [activeTruckType, setActiveTruckType] = useState("diesel");
+  const aboutMenuOpen = desktopMenu === "about" || desktopMenu === "about-hover";
+  const aboutRoot = useRef<HTMLDivElement>(null);
+  const menuTimer = useRef<number | undefined>(undefined);
 
-  const [aiMenuOpen, setAiMenuOpen] = useState(false);
-  const [aboutMenuOpen, setAboutMenuOpen] = useState(false);
+  const getLabel = (labels: Partial<Record<Language, string>> & { en: string }) =>
+    labels[language] || labels.en;
 
-  const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
-
-  const closeTruckMenuTimer = useRef<number | null>(null);
-  const closeAiMenuTimer = useRef<number | null>(null);
-  const desktopLanguageMenuRef = useRef<HTMLDivElement | null>(null);
-  const mobileLanguageMenuRef = useRef<HTMLDivElement | null>(null);
-
-  const getLabel = (
-    labels: Partial<Record<LangCode, string>> & { en: string }
-  ) => {
-    return labels[currentLanguage] || labels.en;
-  };
-
-  const changeLanguage = (newLanguage: LangCode) => {
-    setLanguage(newLanguage);
-    setLanguageMenuOpen(false);
-  };
-
-  const openTruckMenu = () => {
-    if (closeTruckMenuTimer.current) {
-      window.clearTimeout(closeTruckMenuTimer.current);
+  function showMenu(menu: DesktopMenu, delay = 0) {
+    window.clearTimeout(menuTimer.current);
+    if (delay) {
+      menuTimer.current = window.setTimeout(() => setDesktopMenu(menu), delay);
+    } else {
+      setDesktopMenu(menu);
     }
+  }
 
-    if (closeAiMenuTimer.current) {
-      window.clearTimeout(closeAiMenuTimer.current);
-    }
+  // Allow diagonal travel from the rightmost trigger across the other headings.
+  function hoverProduct(menu: "trucks" | "ai", event: React.PointerEvent) {
+    if (event.pointerType === "mouse") showMenu(menu, aboutMenuOpen ? 200 : 0);
+  }
 
-    setTruckMenuOpen(true);
-    setAiMenuOpen(false);
-  };
+  function scheduleClose(event: React.PointerEvent) {
+    if (event.pointerType === "mouse") showMenu(null, aboutMenuOpen ? 300 : 160);
+  }
 
-  const closeTruckMenu = () => {
-    closeTruckMenuTimer.current = window.setTimeout(() => {
-      setTruckMenuOpen(false);
-    }, 200);
-  };
+  useEffect(() => () => window.clearTimeout(menuTimer.current), []);
 
-  const openAiMenu = () => {
-    if (closeAiMenuTimer.current) {
-      window.clearTimeout(closeAiMenuTimer.current);
-    }
-
-    if (closeTruckMenuTimer.current) {
-      window.clearTimeout(closeTruckMenuTimer.current);
-    }
-
-    setAiMenuOpen(true);
-    setTruckMenuOpen(false);
-  };
-
-  const closeAiMenu = () => {
-    closeAiMenuTimer.current = window.setTimeout(() => {
-      setAiMenuOpen(false);
-    }, 200);
-  };
+  useEffect(() => {
+    if (!aboutMenuOpen) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (!aboutRoot.current?.contains(event.target as Node)) showMenu(null);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      const root = aboutRoot.current;
+      if (root?.contains(document.activeElement)) root.querySelector("button")?.focus();
+      showMenu(null);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [aboutMenuOpen]);
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 60);
     };
 
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Node;
-
-      const clickedDesktopMenu =
-        desktopLanguageMenuRef.current &&
-        desktopLanguageMenuRef.current.contains(target);
-
-      const clickedMobileMenu =
-        mobileLanguageMenuRef.current &&
-        mobileLanguageMenuRef.current.contains(target);
-
-      if (!clickedDesktopMenu && !clickedMobileMenu) {
-        setLanguageMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
   return (
     <nav
-      className="fixed top-0 left-0 right-0 z-50 transition-all duration-500"
-      style={{
+      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200${isHome ? " home-nav" : ""}`}
+      data-solid={isHome ? scrolled || mobileOpen || aboutMenuOpen : undefined}
+      style={isHome ? undefined : {
         background: lightHeader
           ? "rgba(245,247,250,0.96)"
+          : aboutMenuOpen
+          ? "rgba(9,27,48,0.95)"
           : scrolled
           ? "rgba(5,5,5,0.85)"
           : "transparent",
-        backdropFilter: scrolled ? "blur(16px)" : "none",
+        backdropFilter: scrolled || aboutMenuOpen ? "blur(16px)" : "none",
         borderBottom: lightHeader
           ? "1px solid rgba(15,23,42,0.10)"
           : scrolled
@@ -374,12 +326,12 @@ export default function Navbar() {
         fontFamily: FONT_FAMILY,
       }}
     >
-      <div className="w-full max-w-[96vw] 2xl:max-w-[1800px] mx-auto px-6 sm:px-8 lg:px-12 xl:px-20 2xl:px-24">
+      <div className={isHome ? "home-wrap" : "w-full max-w-[96vw] 2xl:max-w-[1800px] mx-auto px-6 sm:px-8 lg:px-12 xl:px-20 2xl:px-24"}>
         <div className="flex items-center justify-between h-[clamp(72px,6vw,120px)]">
           {/* Logo */}
           <a
             href="/"
-            className="flex items-center gap-3 group -ml-2 lg:-ml-6 xl:-ml-10 2xl:-ml-16"
+            className={isHome ? "nav-logo" : "flex items-center gap-3 group -ml-2 lg:-ml-6 xl:-ml-10 2xl:-ml-16"}
           >
             <img
               src="/astraq-logo.png"
@@ -390,19 +342,21 @@ export default function Navbar() {
           </a>
 
           {/* Desktop Nav */}
-          <div className="hidden xl:flex items-center gap-[clamp(0.75rem,1.25vw,2.4rem)] ml-auto h-[44px]">
+          <div className="nav-items hidden xl:flex items-center gap-[clamp(0.75rem,1.25vw,2.4rem)] ml-auto h-full">
             {navLinks.map((link) => {
               if (link.key === "heavyTruck") {
                 return (
                   <div
                     key={link.key}
                     className="relative h-[44px] flex items-center"
-                    onMouseEnter={openTruckMenu}
-                    onMouseLeave={closeTruckMenu}
+                    onPointerEnter={event => hoverProduct("trucks", event)}
+                    onPointerLeave={scheduleClose}
                   >
                     <button
                       type="button"
-                      className="relative hover:text-[#C9A46A] transition-colors"
+                      onClick={() => showMenu("trucks")}
+                      aria-expanded={desktopMenu === "trucks"}
+                      className={linkClass}
                       style={{
                         ...navTextStyle,
                         background: "transparent",
@@ -417,10 +371,8 @@ export default function Navbar() {
 
                     {/* Heavy Truck Mega Menu */}
                     <div
-                      onMouseEnter={openTruckMenu}
-                      onMouseLeave={closeTruckMenu}
                       className={`fixed left-0 right-0 top-[clamp(68px,6vw,116px)] ${
-                        truckMenuOpen ? "block" : "hidden"
+                        desktopMenu === "trucks" ? "block" : "hidden"
                       }`}
                     >
                       <div
@@ -461,7 +413,7 @@ export default function Navbar() {
                                       activeTruckType === group.typeKey
                                         ? "100%"
                                         : "0",
-                                    background: "#C9A46A",
+                                    background: isHome ? "#1671b2" : "#C9A46A",
                                   }}
                                 />
                               </button>
@@ -501,7 +453,7 @@ export default function Navbar() {
                                         </div>
 
                                         <div
-                                          className="mt-4 text-black/80 group-hover/card:text-black transition-colors"
+                                          className="nav-model mt-4 text-black/80 group-hover/card:text-black transition-colors"
                                           style={modelNameTextStyle}
                                         >
                                           {model.name}
@@ -524,23 +476,23 @@ export default function Navbar() {
                   <div
                     key={link.key}
                     className="relative h-[44px] flex items-center"
-                    onMouseEnter={openAiMenu}
-                    onMouseLeave={closeAiMenu}
+                    onPointerEnter={event => hoverProduct("ai", event)}
+                    onPointerLeave={scheduleClose}
                     onBlur={(event) => {
-                      if (!event.currentTarget.contains(event.relatedTarget)) {
-                        setAiMenuOpen(false);
+                      if (desktopMenu === "ai" && !event.currentTarget.contains(event.relatedTarget)) {
+                        showMenu(null);
                       }
                     }}
                     onKeyDown={(event) => {
-                      if (event.key === "Escape") setAiMenuOpen(false);
+                      if (event.key === "Escape") showMenu(null);
                     }}
                   >
                     <button
                       type="button"
-                      onClick={openAiMenu}
-                      aria-expanded={aiMenuOpen}
+                      onClick={() => showMenu("ai")}
+                      aria-expanded={desktopMenu === "ai"}
                       aria-controls="ai-technology-menu"
-                      className="relative hover:text-[#C9A46A] transition-colors"
+                      className={linkClass}
                       style={{
                         ...navTextStyle,
                         background: "transparent",
@@ -556,10 +508,8 @@ export default function Navbar() {
                     {/* AI Technology Mega Menu */}
                     <div
                       id="ai-technology-menu"
-                      onMouseEnter={openAiMenu}
-                      onMouseLeave={closeAiMenu}
                       className={`fixed left-0 right-0 top-[clamp(68px,6vw,116px)] ${
-                        aiMenuOpen ? "block" : "hidden"
+                        desktopMenu === "ai" ? "block" : "hidden"
                       }`}
                     >
                       <div
@@ -578,7 +528,7 @@ export default function Navbar() {
                                   key={model.href}
                                   href={model.href}
                                   aria-label={getLabel(model.labels)}
-                                  onClick={() => setAiMenuOpen(false)}
+                                  onClick={() => showMenu(null)}
                                   className="group/card block text-center no-underline"
                                 >
                                   <div className="h-[clamp(180px,13vw,260px)] flex items-center justify-center px-4">
@@ -590,7 +540,7 @@ export default function Navbar() {
                                     />
                                   </div>
                                   <div
-                                    className="mt-2 text-black/80 group-hover/card:text-black transition-colors"
+                                    className="nav-model mt-2 text-black/80 group-hover/card:text-black transition-colors"
                                     style={modelNameTextStyle}
                                   >
                                     {getLabel(model.labels)}
@@ -610,83 +560,40 @@ export default function Navbar() {
                 return (
                   <div
                     key={link.key}
-                    className="relative h-[44px] flex items-center"
-                    onMouseEnter={() => setAboutMenuOpen(true)}
-                    onMouseLeave={() => setAboutMenuOpen(false)}
-                    onBlur={(event) => {
-                      if (!event.currentTarget.contains(event.relatedTarget)) {
-                        setAboutMenuOpen(false);
+                    ref={aboutRoot}
+                    className="about-nav"
+                    data-light={lightHeader}
+                    onPointerEnter={event => {
+                      if (event.pointerType === "mouse") {
+                        showMenu(desktopMenu === "about" ? "about" : "about-hover");
                       }
                     }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Escape") {
-                        setAboutMenuOpen(false);
-                        event.currentTarget.querySelector("button")?.focus();
-                      }
+                    onPointerLeave={scheduleClose}
+                    onBlur={event => {
+                      if (aboutMenuOpen && !event.currentTarget.contains(event.relatedTarget)) showMenu(null);
                     }}
                   >
                     <button
                       type="button"
-                      onClick={() => setAboutMenuOpen(true)}
+                      className="about-trigger"
+                      onClick={() => showMenu(desktopMenu === "about" ? null : "about")}
                       aria-expanded={aboutMenuOpen}
                       aria-controls="about-menu"
-                      className="relative hover:text-[#C9A46A] transition-colors"
-                      style={{
-                        ...navTextStyle,
-                        background: "transparent",
-                        border: "none",
-                        padding: 0,
-                        margin: 0,
-                        cursor: "pointer",
-                      }}
                     >
                       {getLabel(link.labels)}
                     </button>
-
-                    <div
-                      id="about-menu"
-                      hidden={!aboutMenuOpen}
-                      className="absolute left-1/2 top-full w-max min-w-[clamp(240px,16vw,340px)] -translate-x-1/2 pt-5"
-                    >
-                      <div
-                        className="max-h-[calc(100dvh-112px)] overflow-y-auto"
-                        style={{
-                          background: "rgba(20,20,20,0.92)",
-                          backdropFilter: "blur(18px)",
-                          boxShadow: "0 18px 45px rgba(0,0,0,0.35)",
-                        }}
-                      >
-                        {aboutLinks.map((item) => (
-                          <a
-                            key={item.labels.en}
-                            href={item.href}
-                            onClick={(e) => {
-                              if (item.href === "#") {
-                                e.preventDefault();
-                              }
-                            }}
-                            className="block px-6 py-4 hover:bg-white/10 transition-colors"
-                            style={{
-                              fontFamily: FONT_FAMILY,
-                              fontWeight: 600,
-                              fontSize: "var(--text-control)",
-                              lineHeight: "var(--leading-control)",
-                              letterSpacing: 0,
-                              textTransform: "uppercase",
-                              color:
-                                item.href === "#"
-                                  ? "rgba(255,255,255,0.38)"
-                                  : "rgba(255,255,255,0.85)",
-                              textDecoration: "none",
-                              cursor:
-                                item.href === "#" ? "default" : "pointer",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            {getLabel(item.labels)}
-                          </a>
-                        ))}
-                      </div>
+                    <div id="about-menu" className="about-strip" hidden={!aboutMenuOpen}>
+                      {aboutLinks.map(({ href, labels, Icon }) => (
+                        <a
+                          key={href}
+                          href={href}
+                          aria-current={location === href ? "page" : undefined}
+                          onClick={() => showMenu(null)}
+                        >
+                          <Icon className="about-icon" size={22} strokeWidth={1.6} aria-hidden="true" />
+                          {getLabel(labels)}
+                        </a>
+                      ))}
                     </div>
                   </div>
                 );
@@ -696,7 +603,7 @@ export default function Navbar() {
                 <a
                   key={link.key}
                   href={link.href}
-                  className="relative hover:text-[#C9A46A] transition-colors"
+                  className={linkClass}
                   style={navTextStyle}
                 >
                   {getLabel(link.labels)}
@@ -704,187 +611,19 @@ export default function Navbar() {
               );
             })}
 
-            {/* Desktop Globe Language Selector */}
-            <div
-              className="relative h-[44px] flex items-center"
-              ref={desktopLanguageMenuRef}
-            >
-              <button
-                type="button"
-                onClick={() => setLanguageMenuOpen(!languageMenuOpen)}
-                aria-label="Select language"
-                className="relative hover:text-[#C9A46A] transition-colors"
-                style={{
-                  fontFamily: FONT_FAMILY,
-                  fontWeight: 600,
-                  fontSize: "var(--text-control)",
-                  lineHeight: "var(--leading-control)",
-                  letterSpacing: 0,
-                  color: lightHeader ? "#1f283e" : "rgba(255,255,255,0.92)",
-                  background: lightHeader ? "#FFFFFF" : "rgba(255,255,255,0.08)",
-                  border: lightHeader ? "1px solid rgba(15,23,42,0.20)" : "1px solid rgba(255,255,255,0.28)",
-                  borderRadius: "999px",
-                  padding: "0 clamp(12px, 1vw, 18px)",
-                  height: "44px",
-                  cursor: "pointer",
-                  whiteSpace: "nowrap",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "8px",
-                }}
-              >
-                <span style={{ fontSize: "1.05em", lineHeight: 1 }}>🌐</span>
-                <span>{currentLanguageOption.label}</span>
-                <span
-                  style={{
-                    fontSize: "0.7em",
-                    lineHeight: 1,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    transform: languageMenuOpen
-                      ? "rotate(180deg)"
-                      : "rotate(0)",
-                    transition: "transform 0.25s ease",
-                  }}
-                >
-                  ▼
-                </span>
-              </button>
-
-              {languageMenuOpen && (
-                <div
-                  className="absolute right-0 mt-3 overflow-hidden"
-                  style={{
-                    width: "190px",
-                    background: "rgba(20,20,20,0.96)",
-                    border: "1px solid rgba(255,255,255,0.16)",
-                    borderRadius: "18px",
-                    backdropFilter: "blur(18px)",
-                    boxShadow: "0 18px 45px rgba(0,0,0,0.38)",
-                    zIndex: 80,
-                    top: "100%",
-                  }}
-                >
-                  {languageOptions.map((item) => (
-                    <button
-                      key={item.code}
-                      type="button"
-                      onClick={() => changeLanguage(item.code)}
-                      style={{
-                        width: "100%",
-                        display: "block",
-                        padding: "13px 18px",
-                        background:
-                          currentLanguage === item.code
-                            ? "rgba(201,164,106,0.18)"
-                            : "transparent",
-                        border: "none",
-                        borderBottom: "1px solid rgba(255,255,255,0.06)",
-                        color:
-                          currentLanguage === item.code
-                            ? "#FFFFFF"
-                            : "rgba(255,255,255,0.76)",
-                        textAlign: "left",
-                        fontFamily: FONT_FAMILY,
-                        fontWeight: currentLanguage === item.code ? 700 : 500,
-                        fontSize: "var(--text-control)",
-                        lineHeight: "var(--leading-control)",
-                        cursor: "pointer",
-                      }}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            <LanguageSwitcher lightBackground={lightHeader} />
           </div>
 
           {/* Mobile Right Controls */}
           <div className="xl:hidden flex items-center gap-3">
-            {/* Mobile Globe Language Selector */}
-            <div className="relative" ref={mobileLanguageMenuRef}>
-              <button
-                type="button"
-                onClick={() => setLanguageMenuOpen(!languageMenuOpen)}
-                aria-label="Select language"
-                style={{
-                  fontFamily: FONT_FAMILY,
-                  fontWeight: 600,
-                  fontSize: "var(--text-control)",
-                  lineHeight: "var(--leading-control)",
-                  letterSpacing: 0,
-                  color: lightHeader ? "#1f283e" : "rgba(255,255,255,0.92)",
-                  background: lightHeader ? "#FFFFFF" : "rgba(255,255,255,0.08)",
-                  border: lightHeader ? "1px solid rgba(15,23,42,0.20)" : "1px solid rgba(255,255,255,0.28)",
-                  borderRadius: "999px",
-                  padding: "0 11px",
-                  height: "36px",
-                  cursor: "pointer",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "6px",
-                }}
-              >
-                <span style={{ lineHeight: 1 }}>🌐</span>
-                <span>{currentLanguageOption.shortLabel}</span>
-              </button>
-
-              {languageMenuOpen && (
-                <div
-                  className="absolute right-0 mt-3 overflow-hidden"
-                  style={{
-                    width: "175px",
-                    background: "rgba(20,20,20,0.96)",
-                    border: "1px solid rgba(255,255,255,0.16)",
-                    borderRadius: "18px",
-                    backdropFilter: "blur(18px)",
-                    boxShadow: "0 18px 45px rgba(0,0,0,0.38)",
-                    zIndex: 80,
-                  }}
-                >
-                  {languageOptions.map((item) => (
-                    <button
-                      key={item.code}
-                      type="button"
-                      onClick={() => changeLanguage(item.code)}
-                      style={{
-                        width: "100%",
-                        display: "block",
-                        padding: "13px 18px",
-                        background:
-                          currentLanguage === item.code
-                            ? "rgba(201,164,106,0.18)"
-                            : "transparent",
-                        border: "none",
-                        borderBottom: "1px solid rgba(255,255,255,0.06)",
-                        color:
-                          currentLanguage === item.code
-                            ? "#FFFFFF"
-                            : "rgba(255,255,255,0.76)",
-                        textAlign: "left",
-                        fontFamily: FONT_FAMILY,
-                        fontWeight: currentLanguage === item.code ? 700 : 500,
-                        fontSize: "var(--text-control)",
-                        lineHeight: "var(--leading-control)",
-                        cursor: "pointer",
-                      }}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            <LanguageSwitcher lightBackground={lightHeader} />
 
             {/* Mobile Menu Button */}
             <button
               type="button"
-              className="text-white text-2xl"
+              className="nav-toggle text-white text-2xl"
               onClick={() => setMobileOpen(!mobileOpen)}
-              aria-label="Toggle menu"
+              aria-label={isHome && language === "zh" ? "切换菜单" : "Toggle menu"}
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu"
               style={{
@@ -893,7 +632,7 @@ export default function Navbar() {
                 color: lightHeader ? "#1f283e" : "#FFFFFF",
               }}
             >
-              ☰
+              {isHome ? (mobileOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />) : "☰"}
             </button>
           </div>
         </div>
@@ -906,11 +645,11 @@ export default function Navbar() {
         className="xl:hidden transition-all duration-300 overflow-y-auto"
         style={{
           maxHeight: mobileOpen ? "min(680px, calc(100dvh - 72px))" : "0",
-          background: "rgba(5,5,5,0.95)",
+          background: isHome ? "transparent" : "rgba(5,5,5,0.95)",
           backdropFilter: "blur(16px)",
         }}
       >
-        <div className="px-6 py-6 flex flex-col gap-6 border-t border-white/5">
+        <div className={isHome ? "mobile-nav-list home-wrap" : "mobile-nav-list px-6"}>
           {mobileNavLinks.map((link) => {
             const items = link.key === "aiTechnology" ? aiNavigationLinks
               : link.key === "about" ? mobileAboutLinks : null;
@@ -920,7 +659,7 @@ export default function Navbar() {
                   key={link.key}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  style={{ ...defaultNavTextStyle, height: "auto" }}
+                  style={{ ...mobileTextStyle, height: "auto" }}
                 >
                   {getLabel(link.labels)}
                 </a>
@@ -930,19 +669,19 @@ export default function Navbar() {
             const expanded = mobileSection === link.key;
             const menuId = link.key === "about" ? "mobile-about-menu" : "mobile-ai-menu";
             return (
-              <div key={link.key}>
+              <div key={link.key} className="flex flex-col">
                 <button
                   type="button"
                   onClick={() => setMobileSection(expanded ? null : link.key)}
                   aria-expanded={expanded}
                   aria-controls={menuId}
-                  style={{ ...defaultNavTextStyle, width: "100%", height: "auto", justifyContent: "space-between" }}
+                  style={{ ...mobileTextStyle, width: "100%", height: "auto", justifyContent: "space-between" }}
                 >
                   {getLabel(link.labels)}
-                  <span aria-hidden="true">{expanded ? "−" : "+"}</span>
+                  <ChevronDown size={18} aria-hidden="true" />
                 </button>
                 <div id={menuId} hidden={!expanded}>
-                  <div className="mt-5 flex flex-col gap-5 border-l border-white/20 pl-5">
+                  <div className="mobile-subnav">
                     {items.map((item) => (
                       <a
                         key={item.href}
@@ -951,8 +690,9 @@ export default function Navbar() {
                           setMobileOpen(false);
                           setMobileSection(null);
                         }}
-                        style={{ ...defaultNavTextStyle, height: "auto" }}
+                        aria-current={location === item.href ? "page" : undefined}
                       >
+                        {"Icon" in item && <item.Icon className="about-icon" size={17} strokeWidth={1.6} aria-hidden="true" />}
                         {getLabel(item.labels)}
                       </a>
                     ))}

@@ -56,6 +56,16 @@ const consume = `
 `;
 
 export function allianceServices(env: Record<string, string | undefined>): AllianceServices {
+  return createServices(env, "alliance");
+}
+
+export type StoreServices = Omit<AllianceServices, "uploads">;
+
+export function storeServices(env: Record<string, string | undefined>): StoreServices {
+  return createServices(env, "store");
+}
+
+function createServices(env: Record<string, string | undefined>, purpose: "alliance" | "store"): AllianceServices {
   const key = env.RESEND_API_KEY;
   const from = env.ALLIANCE_FROM;
   const url = env.UPSTASH_REDIS_REST_URL || env.KV_REST_API_URL;
@@ -65,6 +75,10 @@ export function allianceServices(env: Record<string, string | undefined>): Allia
   }
 
   const digest = (value: string) => createHmac("sha256", key).update(value).digest("hex");
+  // The route determines the purpose. Existing partner sessions retain their original keys.
+  const session = (email: string) => purpose + ":" + digest(email);
+  const codeDigest = (email: string, code: string) =>
+    digest((purpose === "store" ? "store:" : "") + email + ":" + code);
   const redis = async (script: string, keys: string[], ...args: string[]) => {
     const response = await fetch(url, {
       method: "POST",
@@ -81,24 +95,27 @@ export function allianceServices(env: Record<string, string | undefined>): Allia
 
   return {
     async issue(email, ip, notify) {
-      const prefix = "alliance:" + digest(email);
+      const prefix = session(email);
+      // Separate resend timers, with shared hourly limits across both forms.
       const allowed = await redis(reserve, [
-        prefix + ":cooldown", "alliance:ip:" + digest(ip), prefix + ":hour",
+        prefix + ":cooldown", "alliance:ip:" + digest(ip), "alliance:" + digest(email) + ":hour",
       ], String(RESEND_SECONDS));
       if (allowed !== 1) throw new ServiceError("rateLimit");
       const code = String(randomInt(1_000_000)).padStart(6, "0");
       await notify(code);
-      await redis(save, [prefix], randomUUID(), digest(email + ":" + code));
+      const saved = await redis(save, [prefix], randomUUID(), codeDigest(email, code));
+      if (saved !== 1) throw new ServiceError("unavailable");
     },
     uploads: createUploadStore(redis, key),
     async verify(email, code) {
-      const prefix = "alliance:" + digest(email);
-      const id = await redis(check, [prefix], digest(email + ":" + code));
+      const id = await redis(check, [session(email)], codeDigest(email, code));
       if (typeof id !== "string" || !id) throw new ServiceError("invalidCode");
       return id;
     },
     async consume(email, id) {
-      await redis(consume, ["alliance:" + digest(email)], id);
+      const deleted = await redis(consume, [session(email)], id);
+      // A Store enquiry must win the atomic compare-and-delete before it can send.
+      if (purpose === "store" && deleted !== 1) throw new ServiceError("invalidCode");
     },
     async mail(message, id) {
       const response = await fetch("https://api.resend.com/emails", {
@@ -106,7 +123,7 @@ export function allianceServices(env: Record<string, string | undefined>): Allia
         headers: {
           Authorization: `Bearer ${key}`,
           "Content-Type": "application/json",
-          ...(id && { "Idempotency-Key": `alliance/${id}` }),
+          ...(id && { "Idempotency-Key": `${purpose}/${id}` }),
         },
         body: JSON.stringify({ from, ...message }),
         signal: AbortSignal.timeout(id ? 60_000 : 15_000),

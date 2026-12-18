@@ -18,20 +18,22 @@ const jpeg = (slot: string, id: number, size = 105) => new File([
   new Uint8Array([0xff, 0xd8, 0xff]), new Uint8Array(size - 5).fill(id), new Uint8Array([0xff, 0xd9]),
 ], slot + ".jpg", { type: "image/jpeg" });
 const images = {
-  registration: jpeg("registration", 1), licence: jpeg("licence", 2), frontage: jpeg("frontage", 3),
-  site: jpeg("site", 4), workshop: jpeg("workshop", 5),
+  registration: jpeg("registration", 1), qualification: jpeg("qualification", 2),
+  repairLicence: jpeg("repairLicence", 3), insurance: jpeg("insurance", 4), licence: jpeg("licence", 5),
+  frontage: jpeg("frontage", 6), site: jpeg("site", 7), workshop: jpeg("workshop", 8),
 };
 const pdf = readFileSync(new URL("../public/specifications/AT01D-specification.pdf", import.meta.url));
 const docx = readFileSync(new URL("../public/specifications/AT01D-specification.docx", import.meta.url));
 const wordType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const excelType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-const application = {
+const details = {
   ...codeRequest, action: "apply", code: "024680", business: "Example Truck Repairs",
   abn: "12 345 678 901", contact: "Alex Smith", phone: "+61 2 5550 0100",
   state: "NSW", address: "1 Example St, Sydney NSW 2000", gst: "Registered since July 2021", repairs: "both",
   truckBrands: "ASTRAQ", partsBrands: "Example Parts", charging: "no", electrician: "yes",
-  consent: "yes", ...images,
+  consent: "yes",
 };
+const application = { ...details, ...images };
 
 function makeRequest(data: Record<string, string | File | undefined>) {
   let body: FormData | string;
@@ -143,6 +145,12 @@ describe("service partner applications", () => {
     expect(message.attachments).toEqual(await Promise.all(Object.values(images).map(async file => ({
       filename: file.name, content: Buffer.from(await file.arrayBuffer()).toString("base64"),
     }))));
+    expect(message.text).toContain("Attachments (8)");
+    expect(message.text).toMatch(/technician qualifications: qualification\.jpg/i);
+    expect(message.text).toMatch(/repair business licence: repairLicence\.jpg/i);
+    expect(message.text).toMatch(/liability insurance: insurance\.jpg/i);
+    expect(message.text).toContain("Certificate of Currency attached.");
+    expect(message.text).not.toContain("undefined");
     for (const detail of [
       application.business, "ABN: " + application.abn, application.contact, application.phone, application.email,
       "New South Wales (NSW)", application.address, "GST: " + application.gst, "Diesel and electric trucks",
@@ -156,34 +164,62 @@ describe("service partner applications", () => {
     allowSend("verification-id");
     const response = await post({
       ...application,
-      registration: new File([pdf], "registration.pdf", { type: "application/pdf" }),
-      licence: new File([docx], "licence.docx", { type: wordType }),
+      registration: new File([pdf], "business-document.pdf", { type: "application/pdf" }),
+      qualification: new File([docx], "training.docx", { type: wordType }),
+      repairLicence: undefined, insurance: undefined,
     });
     expect(response.status).toBe(200);
     const message = mail();
     expect(message.to).toBe("info@astraq.com.au");
-    expect(message.attachments).toHaveLength(5);
+    expect(message.attachments).toHaveLength(6);
     expect(message.attachments).toEqual(expect.arrayContaining([
       { filename: "registration.pdf", content: pdf.toString("base64") },
-      { filename: "licence.docx", content: docx.toString("base64") },
-      ...["frontage.jpg", "site.jpg", "workshop.jpg"].map(filename => expect.objectContaining({ filename })),
+      { filename: "qualification.docx", content: docx.toString("base64") },
+      ...["licence.jpg", "frontage.jpg", "site.jpg", "workshop.jpg"].map(filename => expect.objectContaining({ filename })),
     ]));
+    expect(message.text).not.toMatch(/repairLicence\.|insurance\.|training\.docx|business-document\.pdf/);
   });
 
   it("accepts an ACN instead of an ABN for a diesel-only workshop without an electrician", async () => {
     allowSend("verification-id");
     const response = await post({
       ...application, abn: "001 234 567", repairs: "diesel", charging: "no", electrician: "no",
-      licence: undefined,
+      repairLicence: undefined, insurance: undefined, licence: undefined,
     });
     expect(response.status).toBe(200);
     const message = mail();
     expect(message.to).toBe("info@astraq.com.au");
-    expect(message.attachments).toHaveLength(4);
+    expect(message.attachments.map((item: { filename: string }) => item.filename)).toEqual([
+      "registration.jpg", "qualification.jpg", "frontage.jpg", "site.jpg", "workshop.jpg",
+    ]);
     expect(message.text).toContain("ACN: 001 234 567");
     expect(message.text).not.toContain("ABN:");
     expect(message.text).toContain("Repair expertise: Diesel trucks");
     expect(message.text).toContain("Licensed electrician on staff: No");
+    expect(message.text).toContain("Certificate of Currency not supplied. Request it during follow-up.");
+  });
+
+  it.each(["repairLicence", "insurance"])("allows the %s to be omitted independently", async slot => {
+    allowSend("verification-id");
+    const response = await post({ ...application, [slot]: undefined });
+    expect(response.status).toBe(200);
+    const message = mail();
+    expect(message.attachments).toHaveLength(7);
+    expect(message.text).not.toContain(slot + ".jpg");
+  });
+
+  it.each(["repairLicence", "insurance"])("validates the optional %s when supplied", async slot => {
+    const response = await post({ ...application, [slot]: new File(["invalid"], slot + ".pdf") });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "file" });
+    expect(http).not.toHaveBeenCalled();
+  });
+
+  it("rejects an electrical licence when there is no licensed electrician", async () => {
+    const response = await post({ ...application, electrician: "no" });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "file" });
+    expect(http).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -210,7 +246,7 @@ describe("service partner applications", () => {
     expect(http).not.toHaveBeenCalled();
   });
 
-  it.each(Object.keys(images))("requires the %s file", async key => {
+  it.each(["registration", "qualification", "licence", "frontage", "site", "workshop"])("requires the %s file", async key => {
     const response = await post({ ...application, [key]: undefined });
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: "file" });
@@ -244,11 +280,16 @@ describe("service partner applications", () => {
       index: "1", bytes: new File([new Uint8Array([0xd9])], "part"),
     };
     const manifest = {
-      ...application, upload, registration: "pdf:3999601", licence: "jpg:100",
+      ...details, upload, registration: "pdf:3999301", qualification: "jpg:100",
+      repairLicence: "jpg:100", insurance: "jpg:100", licence: "jpg:100",
       frontage: "jpg:100", site: "jpg:100", workshop: "jpg:100",
     };
 
-    it.each([false, true])("reassembles mixed files only if the encrypted parts are intact (damaged: %s)", async damaged => {
+    it.each([
+      { damaged: false, minimal: false },
+      { damaged: false, minimal: true },
+      { damaged: true, minimal: false },
+    ])("reassembles intact mixed files in slot order (damaged: $damaged, minimal: $minimal)", async ({ damaged, minimal }) => {
       // Exercise the browser transport and the server together. Only provider I/O is mocked.
       const staged = new Map<string, string>();
       const lengths: number[] = [];
@@ -277,13 +318,19 @@ describe("service partner applications", () => {
         return Response.json({ result: bytes.toString("base64") });
       });
       const form = new FormData();
-      const files = {
+      const files: Record<string, File> = {
         ...images,
         registration: new File([pdf], "registration.pdf"),
-        licence: new File([docx], "licence.docx"),
-        frontage: jpeg("frontage", 3, 2_500_000),
+        qualification: new File([docx], "qualification.docx"),
+        frontage: jpeg("frontage", 6, 2_500_000),
       };
-      for (const [name, value] of Object.entries({ ...application, ...files })) form.set(name, value);
+      if (minimal) {
+        delete files.repairLicence;
+        delete files.insurance;
+        delete files.licence;
+      }
+      for (const [name, value] of Object.entries({ ...details, ...files })) form.set(name, value);
+      if (minimal) form.set("electrician", "no");
       expect(await postAlliance(form)).toBe(damaged ? "upload" : null);
       expect(lengths).toHaveLength(3);
       expect(Math.max(...lengths)).toBeLessThan(4_100_000);
@@ -294,10 +341,19 @@ describe("service partner applications", () => {
       )));
     });
 
+    it.each([{ qualification: undefined }, { electrician: "no" }, { licence: undefined }])(
+      "rejects missing or irrelevant proof before retrieving upload parts: %j", async fields => {
+        const response = await post({ ...manifest, ...fields });
+        expect(response.status).toBe(400);
+        expect(await response.json()).toEqual({ error: "file" });
+        expect(http).not.toHaveBeenCalled();
+      },
+    );
+
     it("rejects 20,000,001 bytes across files before retrieving any parts", async () => {
       http.mockResolvedValueOnce(Response.json({ result: "verification-id" }));
       const response = await post({
-        ...manifest, registration: "pdf:10000000", licence: "docx:9999701",
+        ...manifest, registration: "pdf:10000000", qualification: "docx:9999401",
       });
       expect(response.status).toBe(413);
       expect(await response.json()).toEqual({ error: "totalSize" });
