@@ -1,11 +1,12 @@
 import { SUPPLIER_API } from "./supplierWorkspace";
+import { supplierAuthCopy } from "../i18n/supplierAuth";
 export { WORKSPACE_PATH } from "./supplierWorkspace";
 
 const messages = {
   invalid: ["请核对所填内容后重试。", "Please check the details you entered."],
   invalidCode: ["验证码无效或已过期，请重新获取。", "Invalid or expired code. Request a new code."],
   credentials: ["请检查邮箱和密码，或使用忘记密码功能。", "Check your email and password or reset your password."],
-  weakPassword: ["请使用 12 至 128 个字符的密码。", "Use a password of 12 to 128 characters."],
+  weakPassword: [supplierAuthCopy.zh.passwordHint, supplierAuthCopy.en.passwordHint],
   rateLimit: ["操作过于频繁，请稍后重试。", "Too many attempts. Please try again later."],
   duplicate: ["该邮箱无法重复注册，请登录或重设密码。", "This email cannot be registered again. Sign in or reset your password."],
   unavailable: ["服务暂时不可用，请稍后重试。", "Service unavailable. Please try again later."],

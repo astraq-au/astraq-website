@@ -2,6 +2,7 @@ import { z } from "zod";
 import { noticeUpdated } from "../src/i18n/supplierNotice.js";
 import { companyErrors, type CompanyDetails } from "../src/lib/supplierApplication.js";
 import { categoriesFor, validSelections } from "../src/lib/supplierCategories.js";
+import { PASSWORD_INPUT_LIMIT } from "../src/lib/supplierPassword.js";
 import { countriesFor, currenciesFor } from "../src/lib/supplierRegions.js";
 import { emptySurvey, isSurveySlotAllowed, parseSurvey, surveyComplete } from "../src/lib/supplierSurvey.js";
 import { SUPPLIER_BODY_LIMIT, type SupplierRecord, type SupplierSummary } from "../src/lib/supplierWorkspace.js";
@@ -35,14 +36,15 @@ const registration = z.strictObject({
 
 const revision = z.number().int().nonnegative();
 const id = z.string().regex(/^[a-f0-9]{64}$/);
-const credentials = { email: z.string(), password: z.string().max(256) };
+const password = z.string().max(PASSWORD_INPUT_LIMIT);
+const credentials = { email: z.string(), password };
 const locale = z.enum(["en", "zh"]).default("en");
 // Exact entitlement depends on the saved product IDs and the supplier type.
 const slot = z.string().regex(/^[a-z][a-z0-9-]{0,31}$/);
 const payload = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("session") }),
   z.strictObject({ action: z.literal("code"), email: z.string(), purpose: z.enum(["register", "reset"]), locale }),
-  z.strictObject({ action: z.literal("register"), company: registration, code: z.string(), password: z.string().max(256),
+  z.strictObject({ action: z.literal("register"), company: registration, code: z.string(), password,
     noticeVersion: z.string(), agreed: z.literal(true), locale }),
   z.strictObject({ action: z.literal("login"), ...credentials }),
   z.strictObject({ action: z.literal("reset"), ...credentials, code: z.string() }),

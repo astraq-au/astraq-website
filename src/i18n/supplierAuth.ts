@@ -1,3 +1,5 @@
+import { PASSWORD_RANGE } from "../lib/supplierPassword.js";
+
 export const supplierAuthCopy = {
   zh: {
     login: "登录",
@@ -21,10 +23,11 @@ export const supplierAuthCopy = {
     password: "密码",
     newPassword: "新密码",
     createPassword: "设置密码",
-    passwordHint: "12 至 128 个字符",
+    passwordHint: `${PASSWORD_RANGE} 个字符，不能全为空格。`,
+    passwordOptions: "无需混合大小写，数字和符号（如 !@#）可选。",
+    passwordValid: "密码符合要求",
     confirm: "确认密码",
     verify: "请输入 6 位邮箱验证码",
-    invalidPassword: "密码长度须为 12 至 128 个字符",
     mismatch: "两次输入的密码不一致",
     register: "确认注册",
     busy: "处理中…",
@@ -54,10 +57,11 @@ export const supplierAuthCopy = {
     password: "Password",
     newPassword: "New password",
     createPassword: "Create password",
-    passwordHint: "12 to 128 characters",
+    passwordHint: `${PASSWORD_RANGE} characters. Spaces alone aren’t allowed.`,
+    passwordOptions: "Mixed case, numbers and symbols are optional.",
+    passwordValid: "Password meets the requirements",
     confirm: "Confirm password",
     verify: "Enter the 6-digit email code",
-    invalidPassword: "Use 12 to 128 characters for your password",
     mismatch: "The passwords do not match",
     register: "Create account",
     busy: "Please wait…",

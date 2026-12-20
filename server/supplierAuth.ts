@@ -1,6 +1,7 @@
 import { createHmac, randomBytes, randomInt, scrypt, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import type { CompanyDetails } from "../src/lib/supplierApplication.js";
+import { validPassword } from "../src/lib/supplierPassword.js";
 import type { SupplierStore } from "./supplierStore.js";
 
 export type AuthUser = {
@@ -39,12 +40,6 @@ function normaliseEmail(value: string) {
   const result = emailSchema.safeParse(value);
   if (!result.success) throw new AuthError("invalid");
   return result.data;
-}
-
-function validPassword(value: string) {
-  if (typeof value !== "string" || value.length > 256 || !value.trim()) return false;
-  const length = [...value].length;
-  return length >= 12 && length <= 128;
 }
 
 // scrypt uses about 32 MiB per derivation. Keep the expensive work off the event loop.

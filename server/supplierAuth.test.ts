@@ -100,10 +100,23 @@ describe("Supplier email verification", () => {
   it("validates password length by code point before consuming the code", async () => {
     const { auth, code } = fixture();
     await auth.issue(email, "register");
-    for (const weak of ["short", " ".repeat(14), "x".repeat(129), "🚚".repeat(11)]) {
+    for (const weak of ["x".repeat(7), " ".repeat(8), "x".repeat(129), "🚚".repeat(7)]) {
       await expect(auth.register(company, weak, code(), notice)).rejects.toMatchObject({ code: "weakPassword" });
     }
-    await expect(auth.register(company, "🚚".repeat(12), code(), notice)).resolves.toHaveProperty("user.role", "supplier");
+    const minimum = "🚚".repeat(8);
+    await expect(auth.register(company, minimum, code(), notice)).resolves.toHaveProperty("user.role", "supplier");
+    await expect(auth.login(email, minimum)).resolves.toHaveProperty("user.role", "supplier");
+  });
+
+  it("uses the same 8–128 character range for administrator reset and login without mandatory symbols", async () => {
+    const { auth, code, advance } = fixture();
+    for (const next of ["abcdefgh", "🚚".repeat(128)]) {
+      await auth.issue(admin, "reset");
+      await expect(auth.reset(admin, "abcdefg", code())).rejects.toMatchObject({ code: "weakPassword" });
+      await auth.reset(admin, next, code());
+      await expect(auth.login(admin, next)).resolves.toHaveProperty("user.role", "admin");
+      advance(60);
+    }
   });
 });
 

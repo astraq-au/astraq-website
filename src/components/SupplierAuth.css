@@ -43,6 +43,20 @@
   border-color: var(--blue);
 }
 .sa-field input[aria-invalid=true] { border-color: #b6453b; }
+.sa-password-guide {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: 6px;
+  margin-top: 7px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #485e74;
+}
+.sa-password-guide svg { margin-top: 2px; }
+.sa-password-guide span { text-wrap: balance; }
+.sa-password-guide[data-state="valid"] { color: #17654b; }
+.sa-password-guide[data-state="invalid"] { color: #ad3329; }
+.sa-password-options { grid-column: 2; color: #485e74; }
 .sa-code { display: flex; gap: 10px; }
 .sa-code button {
   flex: none;

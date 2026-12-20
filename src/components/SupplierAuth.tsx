@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, CircleAlert, CircleCheck, Info, X } from "lucide-react";
 import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
 import { supplierCopy } from "../i18n/supplier";
 import { supplierAuthCopy } from "../i18n/supplierAuth";
 import { companyCopy, type SupplierLocale } from "../i18n/supplierCompany";
 import { newSupplierLink } from "../lib/aboutNavigation";
 import { supplierRequest, supplierError, WORKSPACE_PATH } from "../lib/supplierClient";
+import { PASSWORD_INPUT_LIMIT, validPassword } from "../lib/supplierPassword";
 import type { PortalSession } from "../lib/supplierWorkspace";
 import "./SupplierAuth.css";
 
@@ -44,13 +45,12 @@ export function useSupplierCredentials(mode: Mode, locale: SupplierLocale, email
   const [checkEmail, setCheckEmail] = useState(false);
   const emailInput = useRef<HTMLInputElement>(null);
   const codeInput = useRef<HTMLInputElement>(null);
-  const passwordLength = [...password].length;
   const emailError = !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email.trim()) ? common.invalidEmail : "";
   const errors = {
     email: emailError,
     code: mode !== "login" && !/^\d{6}$/.test(code) ? copy.verify : "",
-    password: !password.trim() ? common.missing : mode !== "login" && (passwordLength < 12 || passwordLength > 128)
-      ? copy.invalidPassword : "",
+    password: !password.trim() ? common.missing : mode !== "login" && !validPassword(password)
+      ? copy.passwordHint : "",
     confirmation: mode !== "login" && password !== confirmation ? copy.mismatch : "",
   };
 
@@ -117,6 +117,8 @@ export function SupplierAuthFields({ account, onEmail, checked, busy, local }: {
   const login = mode === "login";
   const required = mode === "register" && <span aria-hidden="true" className="company-required">*</span>;
   const errors = account.errors;
+  const passwordState = !errors.password ? "valid" : checked ? "invalid" : "pending";
+  const PasswordIcon = { valid: CircleCheck, invalid: CircleAlert, pending: Info }[passwordState];
 
   function field(key: keyof Credentials["errors"], label: string, input: React.ReactNode) {
     const error = (checked || (key === "email" && account.checkEmail)) && errors[key];
@@ -124,7 +126,14 @@ export function SupplierAuthFields({ account, onEmail, checked, busy, local }: {
       <div className="sa-field">
         <label htmlFor={"sa-" + key}>{label}{required}</label>
         {input}
-        {error && <span className="sa-error" id={"sa-error-" + key}>{error}</span>}
+        {key === "password" && !login ? (
+          <div className="sa-password-guide" id="sa-password-guide" data-state={passwordState}>
+            <PasswordIcon size={16} aria-hidden="true" />
+            <span>{copy.passwordHint}</span>
+            <span className="sa-password-options">{copy.passwordOptions}</span>
+            <span className="sr-only" role="status">{passwordState === "valid" && copy.passwordValid}</span>
+          </div>
+        ) : error && <span className="sa-error" id={"sa-error-" + key}>{error}</span>}
       </div>
     );
   }
@@ -133,7 +142,8 @@ export function SupplierAuthFields({ account, onEmail, checked, busy, local }: {
     const invalid = (checked || (key === "email" && account.checkEmail)) && !!errors[key];
     return {
       id: "sa-" + key, name: key, required: true, disabled: busy,
-      "aria-invalid": invalid, "aria-describedby": invalid ? "sa-error-" + key : undefined,
+      "aria-invalid": invalid,
+      "aria-describedby": key === "password" && !login ? "sa-password-guide" : invalid ? "sa-error-" + key : undefined,
     };
   }
 
@@ -166,12 +176,11 @@ export function SupplierAuthFields({ account, onEmail, checked, busy, local }: {
       </>)}
       {field("password", login ? copy.password : mode === "reset" ? copy.newPassword : copy.createPassword,
         <input {...attributes("password")} type="password" autoComplete={login ? "current-password" : "new-password"}
-          placeholder={login ? undefined : copy.passwordHint} maxLength={256}
-          value={account.password} onChange={e => account.setPassword(e.target.value)} />
+          maxLength={PASSWORD_INPUT_LIMIT} value={account.password} onChange={e => account.setPassword(e.target.value)} />
       )}
       {!login && field("confirmation", copy.confirm,
         <input {...attributes("confirmation")} type="password" autoComplete="new-password"
-          value={account.confirmation} maxLength={256} onChange={e => account.setConfirmation(e.target.value)} />
+          value={account.confirmation} maxLength={PASSWORD_INPUT_LIMIT} onChange={e => account.setConfirmation(e.target.value)} />
       )}
     </div>
   );
