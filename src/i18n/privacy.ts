@@ -10,6 +10,7 @@ export type PrivacyCopy = {
     scope: Section;
     enquiries: Section;
     partners: Section;
+    suppliers?: Section;
     website: Section;
     sharing: Section;
     retention: Section;
@@ -24,7 +25,7 @@ export type PrivacyCopy = {
 
 export const privacyCopy: Record<Language, PrivacyCopy> = {
   en: {
-    introduction: "This policy explains how ASTRAQ handles personal information when you visit our website, enquire about a product, request after-sales support or apply to become a service partner in Australia.",
+    introduction: "This policy explains how ASTRAQ handles personal information when you visit our website, enquire about a product, request after-sales support, apply to become a service partner in Australia or use the supplier portal.",
     contents: "On this page",
     updated: "Last updated",
     sections: {
@@ -38,16 +39,23 @@ export const privacyCopy: Record<Language, PrivacyCopy> = {
         "To assess your business and its service capabilities, we collect your business name, GST details, contact name, phone, email, state or territory and workshop address. You must provide either your Australian Business Number (ABN) or your Australian Company Number (ACN). We also ask about diesel and electric truck repairs, brands serviced, charging facilities and licensed electrical staff.",
         "We ask for business registration evidence, relevant technician qualifications and photos of your premises and workshop. Include any applicable repair business licence and evidence of an electrician’s licence if you employ one. You can provide a public liability Certificate of Currency now or at a later review. We use these records, your language selection and your consent declaration to assess your application and contact you.",
         "Obtain permission before sharing another person’s details. Check files for hidden worksheets, comments and metadata. Mask unrelated faces, registration plates and identity numbers before uploading."],
+      suppliers: ["Supplier accounts and applications",
+        "We use business registration details, supply categories and contact details to identify your business and understand what you offer. We record the registration time and the version of the supplier registration notice you accepted. Your work email is your login and receives verification codes and review notifications.",
+        "The questionnaire covers business operations, annual revenue, key contacts and supporting documents. Bank name, account holder and the last four account digits are optional. Never provide a full bank account number. Get permission before sharing another person’s details and mask unrelated information in files.",
+        "Parts suppliers provide product names, intended uses, photos, technical specifications, sales information and quality and environmental credentials. Model or part numbers and PDF data sheets are optional. Non-production suppliers can choose whether to include equipment or product details. We use these records to assess supply capabilities and follow up on applications.",
+        "You can return to a saved draft. The portal saves your draft automatically before you upload a product file. Authorised reviewers can sign in to see your registration details. They can see your questionnaire and attachments only after submission and lose access during corrections until you resubmit. Review emails exclude product information, attachments and review comments.",
+        "In a local trial, the computer running the trial stores the data and the page shows test codes instead of sending email. Use fictitious information, sample files and a separate test password."],
       website: ["Website and email verification",
         "Your browser saves your language preference on your device. You can remove it by clearing site data. When a page or font loads, our hosting provider Vercel and Google Fonts may receive your IP address, browser details and the requested address.",
         "When you view the Melbourne office map, your browser requests the map from OpenStreetMap or Google Maps. The map provider receives your IP address and the area of the map being displayed.",
-        "You must verify your email address before submitting the Contact Us form or a service partner application. When you request a code, we send it in English to the address you provide, even if you do not finish the form. We use hashed identifiers derived from your email and IP address to limit repeated requests. The enquiry and application emails our team receives do not include the code."],
+        "You must verify your email address before submitting the Contact Us form or a service partner application. When you request a code, we send it in English to the address you provide, even if you do not finish the form. We use hashed identifiers derived from your email and IP address to limit repeated requests. The enquiry and application emails our team receives do not include the code.",
+        "The supplier portal also verifies email for registration and password resets. It uses a salted password hash for authentication and an HttpOnly cookie with a random identifier to keep you signed in for up to eight hours. Resetting the password ends previous sessions."],
       sharing: ["Recipients and overseas processing",
-        "Resend delivers verification emails and forwards Contact Us enquiries and service partner applications with their attachments to our team. Upstash Redis supports verification, request limits and temporary storage of service partner file chunks.",
+        "Resend delivers verification emails and supplier review notifications. It also forwards Contact Us enquiries and service partner applications with their attachments to our team. Upstash Redis supports verification, request limits, temporary storage of service partner file chunks and storage of encrypted supplier portal records.",
         "We share information with staff and providers as needed to handle your request and operate the website. We may also disclose information with your authorisation or where required or permitted by law.",
         "Some providers process information outside Australia. Resend stores data in the United States. Other processing locations depend on the services used and their configuration."],
       retention: ["Security and retention",
-        "We restrict access to people who need the information for their work. Temporary website records, delivery services and ASTRAQ’s business email systems have different retention periods."],
+        "We restrict access to people who need the information for their work. Temporary website records, supplier accounts, delivery services and ASTRAQ’s business email systems have different retention periods."],
       access: ["Access and correction",
         "To request access to your information or correct a record, email us with the address used, the approximate submission date and the information you want to see or change. For a correction, include the correct details.",
         "We may need to confirm your identity or authority to act for someone else. Please wait until we request evidence before sending identity documents. If we cannot grant a request, we will explain why and how you can raise a concern, to the extent permitted by law."],
@@ -60,6 +68,7 @@ export const privacyCopy: Record<Language, PrivacyCopy> = {
     records: [
       ["Verification and request limits", "The verification code is valid for up to 10 minutes. Upstash Redis holds a keyed hash of the code and keeps request counters for up to one hour."],
       ["Service partner uploads", "We encrypt file chunks before temporarily storing them in Upstash Redis. We remove the chunks as we reassemble the files. Chunks from incomplete uploads expire within 10 minutes."],
+      ["Supplier portal", "The live portal encrypts account details, saved and submitted questionnaires, supporting files and review records before storing them in Upstash Redis. We retain them as needed for account access, assessment, follow-up and record-keeping. Logging out or clearing browser data does not delete these records. Contact us to request deletion."],
       ["Email delivery", "Resend’s retention of emails and logs depends on the service plan."],
       ["ASTRAQ business records", "Enquiries, applications, attachments and correspondence remain in our business email systems as needed for follow-up, dispute resolution and legal record-keeping. We delete or de-identify records when no longer needed, subject to applicable retention requirements."],
     ],
@@ -67,7 +76,7 @@ export const privacyCopy: Record<Language, PrivacyCopy> = {
     complaintsLink: "How to complain to the OAIC",
   },
   zh: {
-    introduction: "本政策说明 ASTRAQ 如何收集、使用、保存和披露您的个人信息，适用于网站访问、产品咨询、售后服务或澳大利亚服务商加盟申请。",
+    introduction: "本政策说明 ASTRAQ 如何收集、使用、保存和披露您的个人信息，适用于网站访问、产品咨询、售后服务、澳大利亚服务商加盟申请及供应商平台的使用。",
     contents: "本页目录",
     updated: "更新日期",
     sections: {
@@ -81,16 +90,23 @@ export const privacyCopy: Record<Language, PrivacyCopy> = {
         "为评估企业资质和服务能力，我们会收集企业名称、GST 信息、联系人姓名、电话、电子邮箱、所在州或领地及维修站地址。申请时，您必须提供澳大利亚商业号码（ABN）或澳大利亚公司号码（ACN）中的一个。我们还会了解您维修柴油卡车和电动卡车的能力、承修的车辆及零部件品牌、充换电设施和持证电工配备情况。",
         "申请时需提供企业注册证明、技师相关资质和服务站实景照片。如当地对所申请的维修业务要求持证，请附维修经营许可。如配备持证电工，还需提供执照证明。公众责任保险有效证明在初审时选交，后续审核时核实。我们使用这些材料以及您选择的语言和同意声明审核申请并与您联系。",
         "如需提供他人资料，请事先取得授权。上传前请检查文档批注、隐藏工作表和文件属性，遮盖无关人员的面部、车牌和证件号码。"],
+      suppliers: ["供应商账号与申请",
+        "我们使用企业登记资料、供应品类和联系人信息识别企业并了解供货范围。注册成功后，平台会记录注册时间及您同意的供应商注册须知版本。工作邮箱用于登录、接收验证码和审核通知。",
+        "调查表涉及经营情况、营业收入、主要联系人和企业资质证明。银行名称、户名及账号末四位为选填，请勿提供完整银行账号。提供他人资料前请先取得授权，上传附件前请遮盖无关信息。",
+        "零部件供应商还需提供产品名称、用途、实物照片、技术参数、销售情况及质量和环境管理相关资质。型号或零件号及 PDF 规格书选填。非生产供应商可自愿提供设备或产品资料。我们使用这些记录评估供货能力并跟进申请。",
+        "您可以暂存调查表，日后登录继续填写。上传产品附件前，平台会自动暂存调查表。授权审核人员登录后可以查看企业注册资料。调查表和附件仅在提交后可供审核人员查看，退回修改期间不可见，直至您重新提交。审核通知邮件不含产品资料、附件或具体审核意见。",
+        "在本机试用模式下，资料保存在运行试用服务的电脑上，页面直接显示测试码，不发送邮件。请使用虚构资料、示例文件及独立的测试密码。"],
       website: ["网站访问与邮箱验证",
         "浏览器会在您的设备上保存语言偏好。您可以通过清除网站数据删除该设置。加载网页或字体时，网站托管商 Vercel 和 Google Fonts 可能会收到您的 IP 地址、浏览器信息及请求的网址。",
         "查看墨尔本办公室地图时，浏览器会向 OpenStreetMap 或 Google 地图请求地图数据。地图服务商会收到您的 IP 地址及当前显示的地图区域。",
-        "提交「联系我们」页面的咨询表单或服务商加盟申请前，您需要验证邮箱。点击「获取验证码」后，系统会向您填写的邮箱发送英文验证邮件，即使您最终未提交表单。系统根据邮箱和 IP 地址生成哈希摘要，限制重复请求。我们的团队收到的咨询邮件和加盟申请邮件均不含验证码。"],
+        "提交「联系我们」页面的咨询表单或服务商加盟申请前，您需要验证邮箱。点击「获取验证码」后，系统会向您填写的邮箱发送英文验证邮件，即使您最终未提交表单。系统根据邮箱和 IP 地址生成哈希摘要，限制重复请求。我们的团队收到的咨询邮件和加盟申请邮件均不含验证码。",
+        "供应商注册和重设密码也需验证邮箱。平台使用加盐处理后的密码哈希值验证身份，通过带有随机会话标识的 HttpOnly Cookie 保持登录，最长有效期为 8 小时。重设密码后，原有会话失效。"],
       sharing: ["信息接收方与境外处理",
-        "Resend 负责投递验证邮件，并将来自「联系我们」页面的咨询以及服务商加盟申请和附件发送给我们的团队。Upstash Redis 用于邮箱验证、限制请求频率及临时存储服务商加盟申请的附件分块。",
+        "Resend 负责投递验证邮件和供应商审核通知，并将来自「联系我们」页面的咨询以及服务商加盟申请和附件发送给我们的团队。Upstash Redis 用于邮箱验证、限制请求频率、临时存储服务商加盟申请的附件分块及保存供应商平台的加密记录。",
         "我们按处理请求和运营网站的实际需要，向相关工作人员及服务提供商提供信息。经您授权，或在法律要求或允许的情况下，我们也可能向其他接收方披露信息。",
         "部分服务提供商会在澳大利亚境外处理信息。Resend 将数据存储在美国。其他服务的数据处理地点取决于所用服务及其配置。"],
       retention: ["信息安全与保存期限",
-        "仅因工作需要处理相关资料的人员可访问这些信息。网站临时记录、第三方投递记录和 ASTRAQ 企业邮箱中的资料有不同的保存期限。"],
+        "仅因工作需要处理相关资料的人员可访问这些信息。网站临时记录、供应商账号资料、第三方投递记录和 ASTRAQ 企业邮箱中的资料有不同的保存期限。"],
       access: ["查阅与更正",
         "如需查阅或更正个人信息，请发邮件说明提交资料时使用的邮箱、大致提交日期和涉及的具体记录。申请更正时，请一并提供正确信息。",
         "我们可能需要核实您的身份或代理权限。请勿在首次联系时主动发送身份证件。如无法满足您的请求，我们会在法律允许的范围内说明理由，并告知您提出异议的途径。"],
@@ -103,6 +119,7 @@ export const privacyCopy: Record<Language, PrivacyCopy> = {
     records: [
       ["邮箱验证与请求记录", "验证码最长有效 10 分钟。Upstash Redis 中的验证码摘要最多保留 10 分钟，限制请求频率的计数记录最多保留 1 小时。"],
       ["服务商加盟附件", "较大的附件分块加密后暂存于 Upstash Redis。系统在合并文件时删除相应分块。未完成上传的分块最多保留 10 分钟。"],
+      ["供应商平台", "正式平台将账号资料、暂存和提交的调查表、产品和资质附件及审核记录加密后存入 Upstash Redis，按账号使用、审核、跟进及存档的需要保留。退出登录或清除浏览器数据不会删除这些记录。如需申请删除，请联系我们。"],
       ["邮件投递", "Resend 的邮件和日志保存期限取决于所用服务方案。"],
       ["ASTRAQ 业务记录", "企业邮箱中的咨询、申请、附件及往来邮件会按业务跟进、争议处理和法定存档的需要保留。相关用途结束且法定保存期限届满后，我们会删除记录或进行去标识化处理。"],
     ],

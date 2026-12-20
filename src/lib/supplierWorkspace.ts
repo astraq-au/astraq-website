@@ -1,0 +1,29 @@
+import type { CompanyDetails } from "./supplierApplication.js";
+import type { Survey, SurveyFile } from "./supplierSurvey.js";
+
+export const SUPPLIER_API = "/api/supplier";
+export const SUPPLIER_BODY_LIMIT = 3 * 1024 * 1024;
+export const WORKSPACE_PATH = "/supplier-registration/workspace";
+export type SupplierStatus = "draft" | "submitted" | "returned" | "approved" | "rejected";
+export type SupplierSummary = {
+  id: string;
+  company: CompanyDetails;
+  createdAt: string;
+  status: SupplierStatus;
+  updatedAt: string;
+  revision: number;
+};
+export type SupplierRecord = SupplierSummary & {
+  survey: Survey;
+  files: SurveyFile[];
+  feedback: string;
+  submittedAt?: string;
+  reviewedAt?: string;
+  noticeVersion?: string;
+};
+export type PortalSession = {
+  local: boolean;
+  user: { email: string; role: "admin" | "supplier" } | null;
+};
+export type SupplierList = { rows: SupplierSummary[]; next: number | null };
+export type ReviewDecision = "approved" | "returned" | "rejected";

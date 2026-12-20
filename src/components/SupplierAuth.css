@@ -1,0 +1,111 @@
+.sa-heading { flex-wrap: wrap; }
+.sa-heading a, .sa-links button, .sa-links a {
+  color: var(--blue);
+  font-size: 15px;
+  font-weight: 500;
+}
+.sa-heading a:hover, .sa-links :is(button, a):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sa-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px 24px;
+  min-width: 0;
+}
+.sa-field { min-width: 0; line-height: 1.5; }
+.sa-field label {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.sa-field input {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #bccbda;
+  border-radius: 4px;
+  background: white;
+  padding: 10px 13px;
+  font-size: 16px;
+  line-height: 22px;
+  color: #152c44;
+  scroll-margin-block: 80px;
+}
+.sa-field input::placeholder { color: #687d91; font-size: 15px; }
+.sa-field input:enabled:hover { border-color: #5792bd; }
+.sa-field input:focus {
+  outline: 3px solid #1068a51c;
+  border-color: var(--blue);
+}
+.sa-field input[aria-invalid=true] { border-color: #b6453b; }
+.sa-code { display: flex; gap: 10px; }
+.sa-code button {
+  flex: none;
+  border: 1px solid #8eb4d2;
+  border-radius: 4px;
+  padding-inline: 15px;
+  background: #f1f8fe;
+  color: var(--blue);
+  font-size: 15px;
+  font-weight: 500;
+}
+.sa-code button:hover:enabled { background: #e0f1ff; }
+.sa-code button:disabled { color: #566a80; border-color: #d5dce4; background: #f4f7fa; }
+.sa-status, .sa-error {
+  display: block;
+  margin-top: 5px;
+  line-height: 1.5;
+}
+.sa-status, .supplier-dialog .sa-status { color: #17654b; font-size: 14px; }
+.sa-error, .supplier-dialog .sa-error { color: #ad3329; font-size: 14px; }
+.sa-trial, .supplier-dialog .sa-trial {
+  overflow-wrap: anywhere;
+  padding: 10px 14px;
+  background: #edf5fc;
+  border-left: 3px solid #1068a5;
+  font-size: 14px;
+  color: #2a4a6a;
+  line-height: 1.55;
+}
+.application-main > .sa-trial { margin-bottom: 14px; }
+.supplier-dialog.supplier-auth-dialog {
+  max-width: min(92vw, 460px);
+  max-height: 92dvh;
+  overflow-y: auto;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  color-scheme: light;
+}
+.supplier-auth-dialog h2 { font-size: 23px; line-height: 1.3; }
+.supplier-auth-dialog h2 + p { margin-top: -10px; font-size: 15px; }
+.supplier-auth-dialog .sa-fields { grid-template-columns: minmax(0, 1fr); }
+.supplier-auth-dialog form > .supplier-button { margin-top: 20px; padding: 11px 16px; width: 100%; }
+.supplier-auth-dialog :is(button, a):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.sa-links, .sa-links a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sa-links { flex-wrap: wrap; justify-content: space-between; }
+.sa-links > * { min-height: 32px; }
+.sa-confirm { justify-content: flex-end; }
+.application-preview .sa-confirm button { margin-top: 0; }
+
+@media (max-width: 960px) {
+  .sa-fields { gap: 14px; }
+}
+@media (max-width: 760px) {
+  .sa-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  .supplier-dialog.supplier-auth-dialog { padding: 20px 16px; gap: 14px; }
+  .sa-code { gap: 7px; }
+  .sa-code button { font-size: 14px; padding-inline: 9px; }
+  .sa-code input { padding-inline: 9px; }
+  .sa-links :is(button, a), .sa-heading a { font-size: 14px; }
+}

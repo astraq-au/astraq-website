@@ -4,12 +4,13 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { Building2, ChevronDown, Handshake, Menu, Newspaper, X } from "lucide-react";
+import { ArrowUpRight, Building2, ChevronDown, ClipboardPenLine, Handshake, Menu, Newspaper, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { AT01D_MEDIA } from "../lib/at01dMedia";
 import { AT01E_MEDIA } from "../lib/at01eMedia";
 import { aiLabels, aiNavigationLinks } from "../lib/aiNavigation";
 import { ALLIANCE_PATH, allianceLabels } from "../lib/allianceNavigation";
+import { aboutLinkProps, SUPPLIER_PATH, supplierLabels } from "../lib/aboutNavigation";
 import { PRIVACY_PATH } from "../lib/siteDocuments";
 import { INTELLIGENT_DRIVING_PATH } from "../i18n/intelligentDriving";
 import { type Language, useLanguage } from "../i18n/LanguageContext";
@@ -125,6 +126,7 @@ const aboutLinks = [
   },
   { Icon: Newspaper, href: newsLink.href, labels: { ...newsLink.labels, en: "News" } },
   { Icon: Handshake, labels: allianceLabels, href: ALLIANCE_PATH },
+  { Icon: ClipboardPenLine, labels: supplierLabels, href: SUPPLIER_PATH },
 ];
 
 const mobileAboutLinks = aboutLinks.filter(item => item.href !== newsLink.href);
@@ -547,12 +549,13 @@ export default function Navbar() {
                       {aboutLinks.map(({ href, labels, Icon }) => (
                         <a
                           key={href}
-                          href={href}
+                          {...aboutLinkProps(href)}
                           aria-current={location === href ? "page" : undefined}
                           onClick={() => showMenu(null)}
                         >
                           <Icon className="about-icon" size={22} strokeWidth={1.6} aria-hidden="true" />
                           {getLabel(labels)}
+                          {href === SUPPLIER_PATH && <ArrowUpRight size={15} aria-hidden="true" />}
                         </a>
                       ))}
                     </div>
@@ -644,7 +647,7 @@ export default function Navbar() {
                     {items.map((item) => (
                       <a
                         key={item.href}
-                        href={item.href}
+                        {...aboutLinkProps(item.href)}
                         onClick={() => {
                           setMobileOpen(false);
                           setMobileSection(null);
@@ -653,6 +656,7 @@ export default function Navbar() {
                       >
                         {"Icon" in item && <item.Icon className="about-icon" size={17} strokeWidth={1.6} aria-hidden="true" />}
                         {getLabel(item.labels)}
+                        {item.href === SUPPLIER_PATH && <ArrowUpRight size={16} aria-hidden="true" />}
                       </a>
                     ))}
                   </div>

@@ -7,7 +7,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!api/|manuals/|supplier-registration).*)",
+      "source": "/((?!api/|manuals/).*)",
       "destination": "/index.html"
     }
   ]

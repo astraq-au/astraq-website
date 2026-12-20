@@ -5,6 +5,7 @@
   "license": "MIT",
   "scripts": {
   "dev": "vite --host",
+  "trial:supplier": "vite --mode supplier-trial --host 127.0.0.1 --port 5175 --strictPort",
   "trial:alliance": "vite --mode alliance-trial --host 127.0.0.1 --port 5174 --strictPort",
   "build": "vite build",
   "preview": "vite preview --host",

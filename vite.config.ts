@@ -3,6 +3,8 @@ import { ALLIANCE_API, MAX_REQUEST_BYTES } from "./src/lib/alliance";
 import { STORE_ENQUIRY_ENDPOINT, MAX_STORE_REQUEST_BYTES } from "./src/lib/storeEnquiry";
 import { handleAlliance } from "./server/alliance";
 import { handleStore } from "./server/store";
+import { processSupplier } from "./server/supplier";
+import { SUPPLIER_API, SUPPLIER_BODY_LIMIT } from "./src/lib/supplierWorkspace";
 import { createAllianceTrial, createStoreTrial } from "./scripts/allianceTrial";
 import fs from "node:fs";
 import { isHiddenPublicAsset } from "./src/siteConfig";
@@ -16,8 +18,39 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Use the same server-only implementation for local Vite and Vercel.
 function formApis(): Plugin {
   function mount({ middlewares, config }: Pick<ViteDevServer, "middlewares" | "config">, preview = false) {
-    const trial = config.mode === "alliance-trial";
-    if (trial && (config.isProduction || preview || config.server.host !== "127.0.0.1" || config.server.port !== 5174)) {
+    // Only the local server has a trial adapter. The deployed API never imports it.
+    let trialStore: Promise<ReturnType<typeof import("./scripts/supplierTrial").createSupplierTrial>> | undefined;
+    middlewares.use(SUPPLIER_API, async (req, res, next) => {
+      try {
+        const host = req.headers.host;
+        if (!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress ?? "") ||
+            !["127.0.0.1:" + req.socket.localPort, "localhost:" + req.socket.localPort].includes(host ?? "") ||
+            req.headers.origin !== "http://" + host || req.headers["x-forwarded-for"] || req.headers.forwarded ||
+            req.method !== "POST") {
+          res.writeHead(403).end();
+          return;
+        }
+        const chunks: Buffer[] = [];
+        let size = 0;
+        for await (const chunk of req) {
+          size += chunk.length;
+          if (size > SUPPLIER_BODY_LIMIT) { res.writeHead(413).end(); return; }
+          chunks.push(chunk);
+        }
+        trialStore ??= import("./scripts/supplierTrial").then(module => module.createSupplierTrial());
+        const services = await trialStore;
+        const response = await processSupplier(new Request("http://" + host + SUPPLIER_API, {
+          method: "POST", headers: req.headers as Record<string, string>, body: Buffer.concat(chunks),
+        }), () => services);
+        res.writeHead(response.status, Object.fromEntries(response.headers));
+        res.end(Buffer.from(await response.arrayBuffer()));
+      } catch (error) {
+        next(error);
+      }
+    });
+    const trial = config.mode === "alliance-trial" || config.mode === "supplier-trial";
+    if (trial && (config.isProduction || preview || config.server.host !== "127.0.0.1" ||
+      config.server.port !== (config.mode === "supplier-trial" ? 5175 : 5174))) {
       throw new Error("Use npm run trial:alliance for local testing only.");
     }
     const env = trial ? {} : loadEnv(config.mode, config.envDir, ["RESEND_", "ALLIANCE_", "UPSTASH_", "KV_REST_"]);

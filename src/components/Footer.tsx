@@ -1,6 +1,8 @@
+import { ArrowUpRight } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import { aiLabels, aiNavigationLinks } from "../lib/aiNavigation";
 import { ALLIANCE_PATH, allianceLabels } from "../lib/allianceNavigation";
+import { aboutLinkProps, SUPPLIER_PATH, supplierLabels } from "../lib/aboutNavigation";
 import { documentLabels, MANUAL_PDF, PRIVACY_PATH } from "../lib/siteDocuments";
 import { truckModels } from "../lib/truckModels";
 import { MELBOURNE_ADDRESS } from "../siteConfig";
@@ -80,6 +82,7 @@ export default function Footer({ logoHref = "/" }: { logoHref?: string }) {
         { href: "/about", label: copy.company },
         { href: "/news", label: copy.news },
         { href: ALLIANCE_PATH, label: allianceLabels[language] },
+        { href: SUPPLIER_PATH, label: supplierLabels[language] },
       ],
     },
   ];
@@ -98,8 +101,9 @@ export default function Footer({ logoHref = "/" }: { logoHref?: string }) {
                 <ul>
                   {links.map(({ href, label }) => (
                     <li key={href}>
-                      <a href={href}>
+                      <a {...aboutLinkProps(href)}>
                         {label}
+                        {href === SUPPLIER_PATH && <ArrowUpRight size={15} aria-hidden="true" />}
                       </a>
                     </li>
                   ))}
