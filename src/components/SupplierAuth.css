@@ -44,19 +44,28 @@
 }
 .sa-field input[aria-invalid=true] { border-color: #b6453b; }
 .sa-password-guide {
-  display: grid;
-  grid-template-columns: 16px minmax(0, 1fr);
-  column-gap: 6px;
-  margin-top: 7px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 21px;
   color: #485e74;
 }
-.sa-password-guide svg { margin-top: 2px; }
-.sa-password-guide span { text-wrap: balance; }
-.sa-password-guide[data-state="valid"] { color: #17654b; }
-.sa-password-guide[data-state="invalid"] { color: #ad3329; }
-.sa-password-options { grid-column: 2; color: #485e74; }
+.sa-password-guide li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 6px;
+}
+.sa-password-guide .sa-rule-dot {
+  width: 5px;
+  height: 5px;
+  margin: 8px auto 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+.sa-password-guide svg { margin-top: 3px; }
+.sa-password-guide li[data-state="met"] { color: #17654b; }
+.sa-password-guide li[data-state="missing"] { color: #ad3329; }
 .sa-code { display: flex; gap: 10px; }
 .sa-code button {
   flex: none;
@@ -115,6 +124,11 @@
 }
 @media (max-width: 760px) {
   .sa-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-height: 780px) {
+  .supplier-dialog.supplier-auth-dialog { padding-block: 20px; gap: 12px; }
+  .supplier-auth-dialog .sa-fields { row-gap: 10px; }
+  .supplier-auth-dialog form > .supplier-button { margin-top: 14px; }
 }
 @media (max-width: 420px) {
   .supplier-dialog.supplier-auth-dialog { padding: 20px 16px; gap: 14px; }

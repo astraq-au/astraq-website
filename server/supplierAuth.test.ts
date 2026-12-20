@@ -1,10 +1,11 @@
+import { scryptSync } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { createSupplierAuth, type AuthDeps } from "./supplierAuth";
 import type { CompanyDetails } from "../src/lib/supplierApplication";
 
 const email = "office@example.test";
 const admin = "team@example.test";
-const password = "Test password 123";
+const password = "Test password 123!";
 const notice = "2026-12-17";
 const company: CompanyDetails = {
   country: "AU", currency: "AUD", company: "Demo", registration: "123456789",
@@ -100,19 +101,22 @@ describe("Supplier email verification", () => {
   it("validates password length by code point before consuming the code", async () => {
     const { auth, code } = fixture();
     await auth.issue(email, "register");
-    for (const weak of ["x".repeat(7), " ".repeat(8), "x".repeat(129), "🚚".repeat(7)]) {
+    for (const weak of ["Aa1!" + "🚚".repeat(3), " ".repeat(8), "Aa1!" + "🚚".repeat(125),
+      "missing1!", "MISSING1!", "Missing!", "Missing1", "Missing1 ", "Missing1字"]) {
       await expect(auth.register(company, weak, code(), notice)).rejects.toMatchObject({ code: "weakPassword" });
     }
-    const minimum = "🚚".repeat(8);
+    const minimum = "Aa1!" + "🚚".repeat(4);
     await expect(auth.register(company, minimum, code(), notice)).resolves.toHaveProperty("user.role", "supplier");
     await expect(auth.login(email, minimum)).resolves.toHaveProperty("user.role", "supplier");
   });
 
-  it("uses the same 8–128 character range for administrator reset and login without mandatory symbols", async () => {
+  it("checks administrator passwords before consuming the code and accepts both length limits", async () => {
     const { auth, code, advance } = fixture();
-    for (const next of ["abcdefgh", "🚚".repeat(128)]) {
+    for (const next of ["Abcdef1!", "Aa1＃" + "🚚".repeat(124)]) {
       await auth.issue(admin, "reset");
-      await expect(auth.reset(admin, "abcdefg", code())).rejects.toMatchObject({ code: "weakPassword" });
+      for (const weak of ["Abcde1!", "abcdefg1!", "ABCDEFG1!", "Abcdefg!", "Abcdefg1"]) {
+        await expect(auth.reset(admin, weak, code())).rejects.toMatchObject({ code: "weakPassword" });
+      }
       await auth.reset(admin, next, code());
       await expect(auth.login(admin, next)).resolves.toHaveProperty("user.role", "admin");
       advance(60);
@@ -121,6 +125,21 @@ describe("Supplier email verification", () => {
 });
 
 describe("Supplier account and sessions", () => {
+  it("accepts an existing password at login without allowing it as a new password", async () => {
+    const { auth, register, entries, code } = fixture();
+    const { user } = await register();
+    const old = "plainletters";
+    const entry = entries.get("account:" + user.id)!;
+    const stored = JSON.parse(entry.value);
+    stored.passwordHash = scryptSync(old, stored.salt, 32, {
+      N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024,
+    }).toString("hex");
+    entry.value = JSON.stringify(stored);
+    await expect(auth.login(email, old)).resolves.toHaveProperty("user.id", user.id);
+    await auth.issue(email, "reset");
+    await expect(auth.reset(email, old, code())).rejects.toMatchObject({ code: "weakPassword" });
+  });
+
   it("has one registration winner, a clean account DTO, and opaque revocable cookies", async () => {
     const { auth, code, entries, advance } = fixture();
     await auth.issue(email, "register");
@@ -158,7 +177,7 @@ describe("Supplier account and sessions", () => {
     expect(login.user).toEqual(user);
     const initial = JSON.parse(entries.get("account:" + user.id)!.value);
     await auth.issue(email, "reset");
-    const changed = "Another password 456";
+    const changed = "Another password 456#";
     await auth.reset(email, changed, code());
     await expect(auth.reset(email, password, code())).rejects.toMatchObject({ code: "invalidCode" });
     expect(await auth.current(request(cookie))).toBeNull();

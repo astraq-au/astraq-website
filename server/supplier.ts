@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { noticeUpdated } from "../src/i18n/supplierNotice.js";
+import { noticeVersion } from "../src/i18n/supplierNotice.js";
 import { companyErrors, type CompanyDetails } from "../src/lib/supplierApplication.js";
 import { categoriesFor, validSelections } from "../src/lib/supplierCategories.js";
 import { PASSWORD_INPUT_LIMIT } from "../src/lib/supplierPassword.js";
@@ -135,7 +135,7 @@ export async function processSupplier(request: Request, services: () => Services
         await auth.issue(data.email, data.purpose);
         return ok(local ? { testCode } : { success: true });
       case "register": {
-        if (data.noticeVersion !== noticeUpdated) return fail("notice");
+        if (data.noticeVersion !== noticeVersion) return fail("notice");
         const session = await auth.register(data.company, data.password, data.code, data.noticeVersion);
         return ok({ success: true }, session.cookie);
       }

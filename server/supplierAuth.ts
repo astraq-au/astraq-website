@@ -1,7 +1,7 @@
 import { createHmac, randomBytes, randomInt, scrypt, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import type { CompanyDetails } from "../src/lib/supplierApplication.js";
-import { validPassword } from "../src/lib/supplierPassword.js";
+import { checkNewPassword, validLoginPassword } from "../src/lib/supplierPassword.js";
 import type { SupplierStore } from "./supplierStore.js";
 
 export type AuthUser = {
@@ -134,7 +134,7 @@ export function createSupplierAuth({ store, secret, local, admins, ip, mail }: A
 
   async function register(company: CompanyDetails, password: string, code: string, noticeVersion: string) {
     const email = normaliseEmail(company.email);
-    if (!validPassword(password)) throw new AuthError("weakPassword");
+    if (!checkNewPassword(password).valid) throw new AuthError("weakPassword");
     if (!noticeVersion) throw new AuthError("invalid");
     const id = accountId(email);
     await consume(id, "register", code);
@@ -151,7 +151,7 @@ export function createSupplierAuth({ store, secret, local, admins, ip, mail }: A
 
   async function login(input: string, password: string) {
     const email = normaliseEmail(input);
-    if (!validPassword(password)) throw new AuthError("credentials");
+    if (!validLoginPassword(password)) throw new AuthError("credentials");
     const id = accountId(email);
     await limit("login:ip:" + ipId, 900, 60);
     await limit("login:account:" + id, 900, 12);
@@ -166,7 +166,7 @@ export function createSupplierAuth({ store, secret, local, admins, ip, mail }: A
 
   async function reset(input: string, password: string, code: string) {
     const email = normaliseEmail(input);
-    if (!validPassword(password)) throw new AuthError("weakPassword");
+    if (!checkNewPassword(password).valid) throw new AuthError("weakPassword");
     const id = accountId(email);
     await consume(id, "reset", code);
     const key = "account:" + id;

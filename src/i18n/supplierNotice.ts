@@ -1,6 +1,7 @@
 import { PASSWORD_RANGE } from "../lib/supplierPassword.js";
 
 export const noticeUpdated = "2026-12-21";
+export const noticeVersion = `${noticeUpdated}.2`;
 
 const zh = {
   updated: "更新日期",
@@ -34,7 +35,7 @@ const zh = {
       "同意须知与注册账号",
       "勾选下方选项表示您已阅读本须知，同意按本须知所述方式处理相关资料，并确认有权提供这些资料。您可以不勾选并返回供应商平台。勾选不代表订阅营销邮件、授权其他用途或放弃隐私权利。",
       "请求验证码时，系统会处理您的邮箱及用于限制重复请求的技术信息，即使您最终没有注册。请在 10 分钟内使用对应的六位验证码。注册成功后，平台会保存企业资料、联系人信息、注册时间及您同意的须知版本。",
-      `请设置 ${PASSWORD_RANGE} 个字符的独立密码，不能全为空格。无需混合大小写，数字和符号可选。平台保存加盐处理后的密码哈希值，不保存明文密码。忘记密码时，请通过注册邮箱验证身份并设置新密码。重置成功后，原有登录会话失效。`,
+      `请设置 ${PASSWORD_RANGE} 个字符的独立密码，至少包含 1 个英文大写字母、1 个英文小写字母、1 个数字（0–9）和 1 个特殊符号（如 !、@、# 或 $）。平台保存加盐处理后的密码哈希值，不保存明文密码。忘记密码时，请通过注册邮箱验证身份并设置新密码。重置成功后，原有登录会话失效。`,
     ],
     survey: [
       "调查表、产品资料与审核",
@@ -139,7 +140,7 @@ const en: typeof zh = {
       "Consent and account registration",
       "By ticking the box, you confirm you have read this notice, agree to the handling of information it describes and have authority to provide the details. You can leave the box unticked and return to the portal. Ticking it does not subscribe you to marketing, authorise unrelated uses or waive privacy rights.",
       "When you request a code, the portal processes your email and technical information to limit repeated requests, even if you do not finish registration. Use the six-digit code for the requested action within 10 minutes. On successful registration we record your business and contact details, the registration time and the version of this notice you accepted.",
-      `Choose a unique password of ${PASSWORD_RANGE} characters. Spaces alone aren’t allowed. Mixed case, numbers and symbols are optional. The portal stores a salted password hash and does not keep a readable password. To reset your password, verify your registered email and choose a new password. A successful reset ends all previous login sessions.`,
+      `Choose a unique password of ${PASSWORD_RANGE} characters. Include at least one uppercase letter (A–Z), one lowercase letter (a–z), one digit (0–9) and one symbol (such as !, @, # or $). The portal stores a salted password hash and does not keep a readable password. To reset your password, verify your registered email and choose a new password. A successful reset ends all previous login sessions.`,
     ],
     survey: [
       "Questionnaire, product information and review",

@@ -6,7 +6,7 @@ import { SupplierAuthFields, useSupplierCredentials } from "./SupplierAuth";
 import { companyCopy, type SupplierLocale } from "../i18n/supplierCompany";
 import { supplierCopy } from "../i18n/supplier";
 import { supplierAuthCopy } from "../i18n/supplierAuth";
-import { noticeUpdated } from "../i18n/supplierNotice";
+import { noticeVersion } from "../i18n/supplierNotice";
 import { SUPPLIER_PATH } from "../lib/aboutNavigation";
 import { supplierRequest, supplierError, WORKSPACE_PATH } from "../lib/supplierClient";
 import { categoriesFor, categoryLeaves, type SupplierType } from "../lib/supplierCategories";
@@ -79,7 +79,7 @@ export default function SupplierCompanyForm({ locale, local, heading, initial, o
         code: account.code,
         password: account.password,
         agreed: true,
-        noticeVersion: noticeUpdated,
+        noticeVersion,
         locale,
       });
       window.location.assign(WORKSPACE_PATH);

@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sqliteBackend } from "../scripts/supplierTrial";
-import { noticeUpdated } from "../src/i18n/supplierNotice";
+import { noticeUpdated, noticeVersion } from "../src/i18n/supplierNotice";
 import { emptyCompany, type CompanyDetails } from "../src/lib/supplierApplication";
 import { emptySurvey, productFileSlot, type Survey } from "../src/lib/supplierSurvey";
 import { SUPPLIER_API, SUPPLIER_BODY_LIMIT } from "../src/lib/supplierWorkspace";
@@ -14,7 +14,7 @@ vi.mock("node:sqlite", () => process.getBuiltinModule("node:sqlite"));
 
 const origin = "https://portal.example.test";
 const admin = "procurement@example.test";
-const password = "Test-only password";
+const password = "Test-only password 1";
 const supplier: CompanyDetails = {
   ...emptyCompany, company: "Example Freight", registration: "123 456 789",
   email: "freight@example.test", phone: "+61 3 5550 0000", name: "Example Contact",
@@ -96,9 +96,9 @@ function actor(local = true) {
   }
   async function register(company = supplier) {
     const code = await issue(company.email, "register");
-    await post("register", { company, code, password, agreed: true, noticeVersion: noticeUpdated, locale: "zh" });
+    await post("register", { company, code, password, agreed: true, noticeVersion, locale: "zh" });
     const result = await post("record");
-    expect(result).toMatchObject({ company, status: "draft", revision: 0, files: [], noticeVersion: noticeUpdated });
+    expect(result).toMatchObject({ company, status: "draft", revision: 0, files: [], noticeVersion });
     return result.id as string;
   }
   async function loginAdmin() {
@@ -149,8 +149,9 @@ describe("Supplier portal HTTP workflow", () => {
   it("validates agreement, declared truck types and categories before consuming the code", async () => {
     const user = actor();
     const data = { company: parts, code: await user.issue(parts.email, "register"), password,
-      agreed: true, noticeVersion: noticeUpdated };
-    await user.denied("register", { ...data, noticeVersion: "obsolete" }, "notice", 400);
+      agreed: true, noticeVersion };
+    await user.denied("register", { ...data, noticeVersion: noticeUpdated }, "notice", 400);
+    await user.denied("register", { ...data, password: "UpperLower1" }, "weakPassword", 400);
     for (const changes of [
       { agreed: false }, { role: "admin" }, { company: { ...parts, role: "admin" } },
       { company: { ...parts, country: "ZZ" } }, { company: { ...parts, models: ["AT01E"] } },
@@ -185,7 +186,7 @@ describe("Supplier portal HTTP workflow", () => {
     const id = await user.register();
     const email = supplier.email;
     const code = await recovery.issue(email, "reset");
-    const nextPassword = "A different test password";
+    const nextPassword = "A different test password 2!";
     await recovery.post("reset", { email, password: nextPassword, code });
     await user.denied("record", {}, "unauthorised", 401);
     await recovery.denied("login", { email, password }, "credentials", 400);

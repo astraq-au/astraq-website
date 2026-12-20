@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, CircleAlert, CircleCheck, Info, X } from "lucide-react";
+import { ArrowRight, Check, X } from "lucide-react";
 import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
 import { supplierCopy } from "../i18n/supplier";
 import { supplierAuthCopy } from "../i18n/supplierAuth";
 import { companyCopy, type SupplierLocale } from "../i18n/supplierCompany";
 import { newSupplierLink } from "../lib/aboutNavigation";
 import { supplierRequest, supplierError, WORKSPACE_PATH } from "../lib/supplierClient";
-import { PASSWORD_INPUT_LIMIT, validPassword } from "../lib/supplierPassword";
+import { checkNewPassword, PASSWORD_INPUT_LIMIT } from "../lib/supplierPassword";
 import type { PortalSession } from "../lib/supplierWorkspace";
 import "./SupplierAuth.css";
 
@@ -45,11 +45,12 @@ export function useSupplierCredentials(mode: Mode, locale: SupplierLocale, email
   const [checkEmail, setCheckEmail] = useState(false);
   const emailInput = useRef<HTMLInputElement>(null);
   const codeInput = useRef<HTMLInputElement>(null);
+  const passwordCheck = mode === "login" ? null : checkNewPassword(password);
   const emailError = !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email.trim()) ? common.invalidEmail : "";
   const errors = {
     email: emailError,
     code: mode !== "login" && !/^\d{6}$/.test(code) ? copy.verify : "",
-    password: !password.trim() ? common.missing : mode !== "login" && !validPassword(password)
+    password: !password.trim() ? common.missing : passwordCheck && !passwordCheck.valid
       ? copy.passwordHint : "",
     confirmation: mode !== "login" && password !== confirmation ? copy.mismatch : "",
   };
@@ -97,7 +98,7 @@ export function useSupplierCredentials(mode: Mode, locale: SupplierLocale, email
 
   return {
     mode, locale, email, emailInput, codeInput, checkEmail, clearCode,
-    password, setPassword, confirmation, setConfirmation, code, setCode,
+    password, setPassword, passwordCheck, confirmation, setConfirmation, code, setCode,
     sent, sending, seconds, codeProblem, sendCode, errors,
     valid: !Object.values(errors).some(Boolean),
   };
@@ -112,13 +113,11 @@ export function SupplierAuthFields({ account, onEmail, checked, busy, local }: {
   busy: boolean;
   local: boolean;
 }) {
-  const { locale, mode, sent, sending, seconds } = account;
+  const { locale, mode, sent, sending, seconds, passwordCheck } = account;
   const copy = supplierAuthCopy[locale];
   const login = mode === "login";
   const required = mode === "register" && <span aria-hidden="true" className="company-required">*</span>;
   const errors = account.errors;
-  const passwordState = !errors.password ? "valid" : checked ? "invalid" : "pending";
-  const PasswordIcon = { valid: CircleCheck, invalid: CircleAlert, pending: Info }[passwordState];
 
   function field(key: keyof Credentials["errors"], label: string, input: React.ReactNode) {
     const error = (checked || (key === "email" && account.checkEmail)) && errors[key];
@@ -126,13 +125,21 @@ export function SupplierAuthFields({ account, onEmail, checked, busy, local }: {
       <div className="sa-field">
         <label htmlFor={"sa-" + key}>{label}{required}</label>
         {input}
-        {key === "password" && !login ? (
-          <div className="sa-password-guide" id="sa-password-guide" data-state={passwordState}>
-            <PasswordIcon size={16} aria-hidden="true" />
-            <span>{copy.passwordHint}</span>
-            <span className="sa-password-options">{copy.passwordOptions}</span>
-            <span className="sr-only" role="status">{passwordState === "valid" && copy.passwordValid}</span>
-          </div>
+        {key === "password" && passwordCheck ? (
+          <>
+            <ul className="sa-password-guide" id="sa-password-guide" role="list">
+              {passwordCheck.rules.map(({ key: rule, met }) => (
+                <li key={rule} data-state={met ? "met" : checked ? "missing" : "pending"}>
+                  {met ? <Check size={14} strokeWidth={2.5} aria-hidden="true" /> :
+                    checked ? <X size={14} aria-hidden="true" /> : <span className="sa-rule-dot" aria-hidden="true" />}
+                  <span>{copy.passwordRules[rule]}
+                    <span className="sr-only"> {met ? copy.passwordMet : copy.passwordPending}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <span className="sr-only" role="status">{passwordCheck.valid && copy.passwordValid}</span>
+          </>
         ) : error && <span className="sa-error" id={"sa-error-" + key}>{error}</span>}
       </div>
     );
