@@ -18,9 +18,13 @@ export function isDocument(ext?: string): ext is DocumentExtension {
 
 const decoder = new TextDecoder();
 
+type InspectEntry = (entry: {
+  name: string; method: number; size: number; crc: number; packed: Uint8Array; mainPart: string;
+}) => boolean;
+
 // Read ZIP directory entries without unpacking any user-provided data. An
 // archive's PK signature alone cannot distinguish Word, Excel and PowerPoint.
-function matchesOffice(bytes: Uint8Array, mainPart: string) {
+function matchesOffice(bytes: Uint8Array, mainPart: string, inspect?: InspectEntry) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const u16 = (at: number) => view.getUint16(at, true);
   const u32 = (at: number) => view.getUint32(at, true);
@@ -29,8 +33,9 @@ function matchesOffice(bytes: Uint8Array, mainPart: string) {
   const earliest = Math.max(0, end - 65535);
   while (end >= earliest && (u32(end) !== 0x06054b50 || end + 22 + u16(end + 20) !== bytes.length)) end--;
   if (end < earliest) return false;
-  let cursor = u32(end + 16);
-  if (cursor + u32(end + 12) !== end) return false;
+  const directory = u32(end + 16);
+  if (directory + u32(end + 12) !== end) return false;
+  let cursor = directory;
   const count = u16(end + 10);
   let hasTypes = false;
   let hasMain = false;
@@ -42,20 +47,28 @@ function matchesOffice(bytes: Uint8Array, mainPart: string) {
     if (start + length > end || local + 30 + length > cursor || u32(local) !== 0x04034b50) return false;
     const name = decoder.decode(bytes.subarray(start, start + length));
     if (/vbaproject\.bin$/i.test(name)) return false;
-    if (name === mainPart || name === "[Content_Types].xml") {
+    if (inspect || name === mainPart || name === "[Content_Types].xml") {
       if (u16(local + 26) !== length || decoder.decode(bytes.subarray(local + 30, local + 30 + length)) !== name) return false;
       if (name === mainPart) hasMain = true;
-      else hasTypes = true;
+      if (name === "[Content_Types].xml") hasTypes = true;
+    }
+    if (inspect) {
+      const method = u16(cursor + 10);
+      const offset = local + 30 + length + u16(local + 28);
+      const limit = offset + u32(cursor + 20);
+      if (limit > directory || method !== u16(local + 8) || u16(cursor + 8) !== u16(local + 6)) return false;
+      if (!inspect({ name, mainPart, method, packed: bytes.subarray(offset, limit),
+        size: u32(cursor + 24), crc: u32(cursor + 16) })) return false;
     }
     cursor = start + length + u16(cursor + 30) + u16(cursor + 32);
   }
   return cursor === end && hasTypes && hasMain;
 }
 
-export function matchesDocument(ext: DocumentExtension, bytes: Uint8Array) {
+export function matchesDocument(ext: DocumentExtension, bytes: Uint8Array, inspect?: InspectEntry) {
   if (ext === "pdf") {
     return /^%PDF-[12]\.\d/.test(decoder.decode(bytes.subarray(0, 8))) &&
       decoder.decode(bytes.subarray(-1024)).includes("%%EOF");
   }
-  return matchesOffice(bytes, officeContents[ext]);
+  return matchesOffice(bytes, officeContents[ext], inspect);
 }

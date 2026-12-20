@@ -68,6 +68,7 @@ textarea.company-control { resize: vertical; field-sizing: content; max-height: 
   border-color: var(--blue);
 }
 .company-select { position: relative; }
+.company-custom-label { margin-top: 12px; }
 .company-select select { appearance: none; padding-right: 34px; text-overflow: ellipsis; }
 .company-select svg { position: absolute; right: 12px; top: calc(50% - 8px); color: var(--muted); pointer-events: none; }
 .company-options { display: flex; flex-wrap: wrap; gap: 10px; }

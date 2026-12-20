@@ -6,7 +6,14 @@ export interface SupplierStore {
   increment(key: string, ttlSeconds: number): Promise<number>;
 }
 
-type FileChange = { key: string; value: string | null };
+// Small files stay in a single key. For large files the same key holds the
+// last part and the preceding parts have already been staged with a TTL.
+export type FileChange = {
+  key: string;
+  value: string | null;
+  remove?: string[];
+  promote?: { key: string; value: string }[];
+};
 export interface SupplierDirectory extends SupplierStore {
   listAccounts(offset: number, limit: number): Promise<string[]>;
   commit(key: string, expected: string | null, next: string, file?: FileChange): Promise<boolean>;
@@ -41,7 +48,10 @@ export function encryptedDirectory(backend: RecordBackend, secret: string): Supp
   function write(key: string, previous: string | null, next: string | null, ttl = 0, file?: FileChange) {
     const account = key.startsWith("account:") && !previous && next ? key.slice(8) : null;
     return backend.write(key, previous === null ? "" : tag(key, previous), seal(key, next), ttl, account,
-      file && { key: file.key, value: seal(file.key, file.value) });
+      file && {
+        key: file.key, value: seal(file.key, file.value), remove: file.remove,
+        promote: file.promote?.map(part => ({ key: part.key, value: tag(part.key, part.value) })),
+      });
   }
   return {
     async get(key) {
@@ -66,9 +76,20 @@ export function encryptedDirectory(backend: RecordBackend, secret: string): Supp
 const writeScript = `
 local current = redis.call("GET", KEYS[1])
 if (current and string.sub(current, 1, 64) or "") ~= ARGV[1] then return 0 end
-if #KEYS == 4 then
+if #KEYS >= 4 then
   local bytes = tonumber(redis.call("GET", KEYS[4]) or "0") - redis.call("STRLEN", KEYS[3]) + #ARGV[5]
+  local lastOld = 5 + tonumber(ARGV[6] or "0")
+  for i=6,lastOld do bytes = bytes - redis.call("STRLEN", KEYS[i]) end
+  for i=lastOld+1,#KEYS do
+    if redis.call("TTL", KEYS[i]) < 0 or redis.call("GETRANGE", KEYS[i], 0, 63) ~= ARGV[6+i-lastOld] then return 0 end
+    bytes = bytes + redis.call("STRLEN", KEYS[i])
+  end
   if bytes > 128 * 1024 * 1024 then return -1 end
+  for i=6,lastOld do redis.call("DEL", KEYS[i]) end
+  for i=lastOld+1,#KEYS do
+    redis.call("PERSIST", KEYS[i])
+    redis.call("ZREM", KEYS[5], KEYS[i])
+  end
   if ARGV[5] == "" then redis.call("DEL", KEYS[3]) else redis.call("SET", KEYS[3], ARGV[5]) end
   redis.call("SET", KEYS[4], bytes)
 end
@@ -76,6 +97,17 @@ if ARGV[2] == "" then redis.call("DEL", KEYS[1])
 elseif tonumber(ARGV[3]) > 0 then redis.call("SET", KEYS[1], ARGV[2], "EX", ARGV[3])
 else redis.call("SET", KEYS[1], ARGV[2]) end
 if ARGV[4] ~= "" then redis.call("LPUSH", KEYS[2], ARGV[4]) end
+return 1`;
+// Reserve at most 20 temporary 2 MiB parts across the shared free database.
+// Incomplete transfers expire automatically, without touching any saved files.
+const stageScript = `
+local now = tonumber(ARGV[3])
+redis.call("ZREMRANGEBYSCORE", KEYS[2], "-inf", now)
+if redis.call("EXISTS", KEYS[1]) == 1 then return 0 end
+if redis.call("ZCARD", KEYS[2]) >= 20 then return -1 end
+redis.call("SET", KEYS[1], ARGV[1], "EX", ARGV[2])
+redis.call("ZADD", KEYS[2], now + tonumber(ARGV[2]), KEYS[1])
+redis.call("EXPIRE", KEYS[2], ARGV[2])
 return 1`;
 const countScript = `
 local n = redis.call("INCR", KEYS[1])
@@ -99,10 +131,22 @@ export function redisDirectory(url: string, token: string, secret: string) {
   return encryptedDirectory({
     read: key => command<string | null>("GET", prefix + key),
     async write(key, expected, value, ttl, account, file) {
+      const staging = prefix + "pending-files";
+      if (key.startsWith("file:") && ttl && !expected && value) {
+        const result = await command<number>("EVAL", stageScript, 2, prefix + key, staging,
+          value, ttl, Math.floor(Date.now() / 1000));
+        if (result === -1) throw new SupplierCapacityError();
+        return result === 1;
+      }
       const keys = [prefix + key, prefix + "accounts"];
+      const args: (string | number)[] = [expected, value ?? "", ttl, account ?? "", file?.value ?? ""];
       if (file) keys.push(prefix + file.key, prefix + "attachment-bytes");
-      const result = await command<number>("EVAL", writeScript, keys.length, ...keys,
-        expected, value ?? "", ttl, account ?? "", file?.value ?? "");
+      if (file?.remove?.length || file?.promote?.length) {
+        const { remove = [], promote = [] } = file;
+        keys.push(staging, ...remove.map(k => prefix + k), ...promote.map(p => prefix + p.key));
+        args.push(remove.length, ...promote.map(p => p.value));
+      }
+      const result = await command<number>("EVAL", writeScript, keys.length, ...keys, ...args);
       if (result === -1) throw new SupplierCapacityError();
       return result === 1;
     },

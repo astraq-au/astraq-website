@@ -12,7 +12,7 @@ export function sqliteBackend(db: DatabaseSync): RecordBackend {
     CREATE INDEX IF NOT EXISTS expiry ON records(expires);
     CREATE TABLE IF NOT EXISTS accounts (seq INTEGER PRIMARY KEY, id TEXT UNIQUE NOT NULL);
   `);
-  const read = db.prepare("SELECT v FROM records WHERE k=? AND (expires=0 OR expires>?)");
+  const read = db.prepare("SELECT v, expires FROM records WHERE k=? AND (expires=0 OR expires>?)");
   const remove = db.prepare("DELETE FROM records WHERE k=?");
   const put = db.prepare("INSERT OR REPLACE INTO records VALUES(?,?,?)");
   const prune = db.prepare("DELETE FROM records WHERE expires > 0 AND expires <= ?");
@@ -38,8 +38,16 @@ export function sqliteBackend(db: DatabaseSync): RecordBackend {
     async write(key, expected, value, ttl, account, file) {
       return transaction(() => {
         if ((get(key)?.slice(0, 64) ?? "") !== expected) return false;
+        for (const part of file?.promote ?? []) {
+          const entry = read.get(part.key, Date.now());
+          if (!entry?.expires || (entry.v as string).slice(0, 64) !== part.value) return false;
+        }
         save(key, value, ttl);
-        if (file) save(file.key, file.value);
+        if (file) {
+          for (const part of file.remove ?? []) remove.run(part);
+          for (const part of file.promote ?? []) db.prepare("UPDATE records SET expires=0 WHERE k=?").run(part.key);
+          save(file.key, file.value);
+        }
         if (account) db.prepare("INSERT INTO accounts(id) VALUES(?)").run(account);
         return true;
       });

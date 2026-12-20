@@ -1,5 +1,18 @@
 type Locale = "zh" | "en";
-type Option = { value: string; label: string };
+export type SupplierOption = { value: string; label: string };
+export const OTHER = "other:";
+export const otherLimits = { country: 80, currency: 40, certificate: 120, structure: 80 } as const;
+
+// Keep the ISO codes unchanged and distinguish a custom label even after switching languages.
+export function choiceValue(value: string) {
+  return value.startsWith(OTHER) ? value.slice(OTHER.length).trim() : value;
+}
+
+export function validOther(value: string, max: number, draft = false) {
+  return value.startsWith(OTHER) && value.length <= OTHER.length + max
+    && !/[\p{Cc}\u202a-\u202e\u2066-\u2069]/u.test(value)
+    && (draft || !!choiceValue(value));
+}
 
 // ISO 3166-1 alpha-2. Keep the submitted values stable when the language changes.
 const countries = `
@@ -38,5 +51,18 @@ function buildOptions(locale: Locale) {
 
 const options = { zh: buildOptions("zh"), en: buildOptions("en") };
 
-export const countriesFor = (locale: Locale): Option[] => options[locale].countries;
-export const currenciesFor = (locale: Locale): Option[] => options[locale].currencies;
+export const countriesFor = (locale: Locale): SupplierOption[] => options[locale].countries;
+export const currenciesFor = (locale: Locale): SupplierOption[] => options[locale].currencies;
+
+export function validRegionChoice(kind: "country" | "currency", value: string, draft = false) {
+  const codes = kind === "country" ? countries : currencies;
+  return codes.includes(value) || validOther(value, otherLimits[kind], draft);
+}
+
+export function countryLabel(value: string, locale: Locale) {
+  return countriesFor(locale).find(item => item.value === value)?.label ?? choiceValue(value);
+}
+
+export function currencyLabel(value: string, locale: Locale) {
+  return currenciesFor(locale).find(item => item.value === value)?.label ?? choiceValue(value);
+}

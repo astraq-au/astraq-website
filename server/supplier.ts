@@ -1,14 +1,19 @@
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { noticeVersion } from "../src/i18n/supplierNotice.js";
 import { companyErrors, type CompanyDetails } from "../src/lib/supplierApplication.js";
 import { categoriesFor, validSelections } from "../src/lib/supplierCategories.js";
 import { PASSWORD_INPUT_LIMIT } from "../src/lib/supplierPassword.js";
-import { countriesFor, currenciesFor } from "../src/lib/supplierRegions.js";
+import { validRegionChoice } from "../src/lib/supplierRegions.js";
 import { emptySurvey, isSurveySlotAllowed, parseSurvey, surveyComplete } from "../src/lib/supplierSurvey.js";
 import { SUPPLIER_BODY_LIMIT, type SupplierRecord, type SupplierSummary } from "../src/lib/supplierWorkspace.js";
 import { AuthError, createSupplierAuth, type AuthUser } from "./supplierAuth.js";
 import { supplierReviewEmail } from "./supplierReviewEmail.js";
-import { redisDirectory, SupplierCapacityError, type SupplierDirectory } from "./supplierStore.js";
+import { supplierCodeEmail, supplierSubmissionEmail } from "./supplierEmails.js";
+import { partIndex, precedingKeys, receiveFile, uploadFile } from "./supplierTransfers.js";
+import { redisDirectory, SupplierCapacityError, type FileChange, type SupplierDirectory } from "./supplierStore.js";
+
+const procurementInbox = "wei.zhang@astraq.com.au";
 
 export type SupplierEmail = { subject: string; text: string; html?: string };
 
@@ -17,13 +22,13 @@ type Services = {
   admins: string[];
   local: boolean;
   store: SupplierDirectory;
-  send: (email: string, message: SupplierEmail) => Promise<void>;
+  send: (email: string, message: SupplierEmail, deliveryKey?: string) => Promise<void>;
 };
 
 const field = (size: number) => z.string().trim().min(1).max(size).regex(/^[^\x00-\x1f\x7f]+$/);
 const registration = z.strictObject({
-  country: z.string().refine(code => countriesFor("en").some(item => item.value === code)),
-  currency: z.string().refine(code => currenciesFor("en").some(item => item.value === code)),
+  country: z.string().refine(code => validRegionChoice("country", code)),
+  currency: z.string().refine(code => validRegionChoice("currency", code)),
   company: field(254), registration: field(64),
   type: z.enum(["parts", "indirect"]), models: z.array(z.enum(["AT01D", "AT01E"])).max(2),
   categories: z.array(field(150)).min(1).max(300), products: z.string().trim().max(1000),
@@ -36,6 +41,10 @@ const registration = z.strictObject({
 
 const revision = z.number().int().nonnegative();
 const id = z.string().regex(/^[a-f0-9]{64}$/);
+const decision = z.enum(["approved", "rejected", "returned"]);
+const reviewEvent = z.object({
+  at: z.iso.datetime({ offset: true }), decision, reviewer: id.optional().catch(undefined),
+});
 const password = z.string().max(PASSWORD_INPUT_LIMIT);
 const credentials = { email: z.string(), password };
 const locale = z.enum(["en", "zh"]).default("en");
@@ -52,12 +61,11 @@ const payload = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("directory"), offset: z.number().int().min(0).max(1_000_000) }),
   z.strictObject({ action: z.literal("record"), id: id.optional() }),
   z.strictObject({ action: z.literal("save"), id, revision, survey: z.unknown(), submit: z.boolean() }),
-  z.strictObject({ action: z.literal("upload"), id, revision, slot, file: z.strictObject({
-    name: field(255), content: z.string().max(2_796_204),
-  }).nullable() }),
-  z.strictObject({ action: z.literal("download"), id, revision, slot }),
-  z.strictObject({ action: z.literal("review"), id, revision,
-    decision: z.enum(["approved", "rejected", "returned"]), feedback: z.string().trim().max(1500) }),
+  z.strictObject({ action: z.literal("upload"), id, revision, slot, file: uploadFile.nullable() }),
+  z.strictObject({ action: z.literal("download"), id, revision, slot, index: partIndex.optional() }),
+  z.strictObject({ action: z.literal("review"), id, revision, decision,
+    reviewerEmail: z.string().trim().max(254).toLowerCase().pipe(z.email()).optional(),
+    feedback: z.string().trim().max(1500) }),
 ]);
 
 const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
@@ -65,34 +73,44 @@ const fail = (error: string, status = 400) => Response.json({ error }, { status,
 const ok = (data: object = { success: true }, cookie?: string) =>
   Response.json(data, { headers: cookie ? { ...headers, "Set-Cookie": cookie } : headers });
 
-function checkFile(slot: string, { name, content }: { name: string; content: string }) {
-  if (/[\\/:*?"<>|\u202a-\u202e\u2066-\u2069]/.test(name)) return false;
-  const bytes = Buffer.from(content, "base64");
-  if (bytes.length < 10 || bytes.length > 2 * 1024 * 1024 || bytes.toString("base64") !== content) return false;
-  if (/\.pdf$/i.test(name)) return !slot.endsWith("-photo") &&
-    bytes.subarray(0, 5).toString() === "%PDF-" && bytes.subarray(-1024).includes("%%EOF");
-  if (slot.endsWith("-sheet")) return false;
-  if (/\.jpe?g$/i.test(name)) return bytes.subarray(0, 3).toString("hex") === "ffd8ff" && bytes.subarray(-2).toString("hex") === "ffd9";
-  return /\.png$/i.test(name) && bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a"
-    && bytes.subarray(-8).toString("hex") === "49454e44ae426082";
-}
-
-type Application = Omit<SupplierRecord, "id" | "createdAt" | "noticeVersion" | "company">;
-type ReviewLog = { reviewer: string; at: string; decision: string; feedback: string };
-type Stored = Application & { reviews: ReviewLog[] };
+type Application = Omit<SupplierRecord, "id" | "createdAt" | "noticeVersion" | "company" | "reviewHistory">;
+type ReviewLog = z.infer<typeof reviewEvent> & { feedback?: string };
+type Stored = Application & { reviews: ReviewLog[]; fileParts?: Record<string, string> };
 function application(raw: string | null, owner: AuthUser): Stored {
-  return raw === null ? {
+  if (raw === null) return {
     revision: 0, status: "draft", feedback: "", files: [], reviews: [],
     survey: emptySurvey(owner.company!.type), updatedAt: owner.createdAt,
-  } : JSON.parse(raw);
+  };
+  const data: Stored = JSON.parse(raw);
+  if (!Array.isArray(data.reviews)) data.reviews = [];
+  // Preserve a legacy decision when the next submission clears reviewedAt.
+  // The outcome and date alone cannot tell us who made it.
+  if (data.reviewedAt && !data.reviews.some(entry => reviewEvent.safeParse(entry).success)) {
+    const last = reviewEvent.safeParse({ at: data.reviewedAt, decision: data.status });
+    if (last.success) data.reviews.push(last.data);
+  }
+  return data;
 }
 function summary(owner: AuthUser, data: Stored): SupplierSummary {
   return { id: owner.id, company: owner.company!, createdAt: owner.createdAt,
     updatedAt: data.updatedAt, revision: data.revision, status: data.status };
 }
 function record(owner: AuthUser, data: Stored): SupplierRecord {
-  const { reviews: _reviews, ...rest } = data;
-  return { ...summary(owner, data), ...rest, noticeVersion: owner.noticeVersion };
+  // Keep private storage fields and reviewer identities out of supplier responses and emails.
+  return { ...summary(owner, data), noticeVersion: owner.noticeVersion, survey: data.survey,
+    files: data.files, feedback: data.feedback, submittedAt: data.submittedAt, reviewedAt: data.reviewedAt };
+}
+
+async function reviewHistory(data: Stored, lookup: (id: string) => Promise<AuthUser | null>) {
+  const events = data.reviews.flatMap(entry => {
+    const parsed = reviewEvent.safeParse(entry);
+    return parsed.success ? [parsed.data] : [];
+  });
+  events.reverse().sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  return Promise.all(events.map(async ({ reviewer, at, decision }) => {
+    const user = reviewer && await lookup(reviewer).catch(() => null);
+    return { email: user && user.role === "admin" ? user.email : null, at, decision };
+  }));
 }
 
 export async function processSupplier(request: Request, services: () => Services): Promise<Response> {
@@ -119,15 +137,7 @@ export async function processSupplier(request: Request, services: () => Services
         || request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown",
       mail: async (email, purpose, code) => {
         if (local) { testCode = code; return; }
-        const zh = data.action === "code" && data.locale === "zh";
-        const title = purpose === "register" ? (zh ? "供应商注册" : "Supplier registration")
-          : (zh ? "重设密码" : "Password reset");
-        await cfg.send(email, {
-          subject: "ASTRAQ | " + title,
-          text: zh
-            ? title + "验证码为 " + code + "，10 分钟内有效。请勿转发。如非本人操作，请忽略此邮件。"
-            : "Your verification code for " + title + " is " + code + ". It expires in 10 minutes. Do not share it. Ignore this email if you did not request it.",
-        });
+        await cfg.send(email, supplierCodeEmail(purpose, code));
       },
     });
     switch (data.action) {
@@ -152,19 +162,30 @@ export async function processSupplier(request: Request, services: () => Services
     if (data.action === "session") return ok({ local, user: user && { email: user.email, role: user.role } });
     if (!user) return fail("unauthorised", 401);
     const admin = user.role === "admin";
+    // A reviewer may occur on several records in one page. Share in-flight lookups
+    // for this request only, including the account verified by the current session.
+    const accounts = new Map<string, Promise<AuthUser | null>>([[user.id, Promise.resolve(user)]]);
+    function lookup(key: string) {
+      const existing = accounts.get(key);
+      if (existing) return existing;
+      const pending = auth.userById(key);
+      accounts.set(key, pending);
+      return pending;
+    }
     if (data.action === "directory") {
       if (!admin) return fail("forbidden", 403);
       const ids = await store.listAccounts(data.offset, 21);
       const rows = await Promise.all(ids.slice(0, 20).map(async key => {
-        const [account, raw] = await Promise.all([auth.userById(key), store.get("survey:" + key)]);
+        const [account, raw] = await Promise.all([lookup(key), store.get("survey:" + key)]);
         if (!account?.company || account.role !== "supplier") return null;
-        return summary(account, application(raw, account));
+        const item = application(raw, account);
+        return { ...summary(account, item), reviewHistory: await reviewHistory(item, lookup) };
       }));
       return ok({ rows: rows.filter(Boolean), next: ids.length > 20 ? data.offset + 20 : null });
     }
 
     if (!admin && data.id && data.id !== user.id) return fail("forbidden", 403);
-    const owner = admin ? (data.id && await auth.userById(data.id)) : user;
+    const owner = admin ? (data.id && await lookup(data.id)) : user;
     if (!owner || owner.role !== "supplier" || !owner.company) return fail("forbidden", 403);
     const type = owner.company.type;
     const key = "survey:" + owner.id;
@@ -177,31 +198,47 @@ export async function processSupplier(request: Request, services: () => Services
     const restored = parseSurvey(current.survey);
     if (!restored) return fail("unavailable", 503);
     current.survey = restored;
-    if (data.action === "record") return ok(record(owner, current));
+    if (data.action === "record") {
+      const result = record(owner, current);
+      if (admin) result.reviewHistory = await reviewHistory(current, lookup);
+      return ok(result);
+    }
     if (current.revision !== data.revision) return fail("conflict", 409);
 
     const now = new Date().toISOString();
     const next = { ...current, updatedAt: now, revision: current.revision + 1 };
-    let attachment: { key: string; value: string | null } | undefined;
+    let attachment: FileChange | undefined;
     if (data.action === "upload" || data.action === "download") {
       if ((raw === null && data.slot.startsWith("product-")) ||
           !isSurveySlotAllowed(type, current.survey, data.slot)) return fail("invalid");
       const fileKey = "file:" + owner.id + ":" + data.slot;
       const existing = current.files.find(file => file.slot === data.slot);
+      const preceding = precedingKeys(fileKey, current.fileParts?.[data.slot], existing?.size ?? 0);
       if (data.action === "download") {
         if (!existing) return fail("file", 404);
-        const content = await store.get(fileKey);
+        if (preceding.length && data.index === undefined) return fail("file");
+        const index = data.index ?? 0;
+        if (index > preceding.length) return fail("file");
+        const content = await store.get(preceding[index] ?? fileKey);
         // Do not return a newly replaced draft after the initial authorisation check.
         if (!content || await store.get(key) !== raw) return fail("conflict", 409);
         return ok({ name: existing.name, content });
       }
       if (admin || !editable) return fail("forbidden", 403);
-      if (data.file && !checkFile(data.slot, data.file)) return fail("file");
+      const received = data.file && await receiveFile(store, owner.id, fileKey, data.slot, data.revision, data.file);
+      if (received === "staged") return ok({ staged: true });
+      if (received === "conflict") return fail("conflict", 409);
+      if (received === "rateLimit") return fail("rateLimit", 429);
+      if (received === "file") return fail("file");
       if (await store.increment("uploads:" + user.id, 3600) > 30) return fail("rateLimit", 429);
       next.files = current.files.filter(file => file.slot !== data.slot);
-      if (data.file) next.files.push({ slot: data.slot, name: data.file.name,
-        size: Buffer.byteLength(data.file.content, "base64"), uploadedAt: now });
-      attachment = { key: fileKey, value: data.file?.content ?? null };
+      next.fileParts = { ...current.fileParts };
+      delete next.fileParts[data.slot];
+      if (data.file && received) {
+        next.files.push({ slot: data.slot, name: data.file.name, size: received.size, uploadedAt: now });
+        if (received.transfer) next.fileParts[data.slot] = received.transfer;
+      }
+      attachment = { key: fileKey, value: data.file?.content ?? null, remove: preceding, promote: received?.promote };
     } else if (data.action === "save") {
       if (admin || !editable) return fail("forbidden", 403);
       const survey = parseSurvey(data.survey);
@@ -217,6 +254,7 @@ export async function processSupplier(request: Request, services: () => Services
       }
     } else {
       if (!admin || (current.status !== "submitted" && data.decision !== "returned")) return fail("forbidden", 403);
+      if (data.reviewerEmail !== undefined && data.reviewerEmail !== user.email) return fail("conflict", 409);
       if (data.decision !== "approved" && !data.feedback) return fail("invalid");
       next.status = data.decision;
       next.feedback = data.feedback;
@@ -224,6 +262,22 @@ export async function processSupplier(request: Request, services: () => Services
       next.reviews = [...current.reviews, { reviewer: user.id, at: now, decision: data.decision, feedback: data.feedback }];
     }
     if (!await store.commit(key, raw, JSON.stringify(next), attachment)) return fail("conflict", 409);
+    if (!local && data.action === "save" && data.submit) {
+      // A stale revision cannot send a duplicate. Never forward a draft or a
+      // submission to a recipient chosen by the browser or a former reviewer.
+      const submitted = record(owner, next);
+      try {
+        if (!cfg.admins.includes(procurementInbox)) throw new Error("Recipient not authorised");
+        const message = supplierSubmissionEmail(submitted);
+        const deliveryKey = "supplier-submission/" + randomUUID();
+        const deliver = () => cfg.send(procurementInbox, message, deliveryKey);
+        await deliver().catch(deliver);
+      } catch {
+        console.warn("Supplier submission saved, procurement email unavailable");
+        return ok({ ...submitted, submissionMailFailed: true });
+      }
+      return ok(submitted);
+    }
     if (data.action === "review") {
       let notified = false;
       if (!local) {
@@ -232,7 +286,7 @@ export async function processSupplier(request: Request, services: () => Services
           notified = true;
         } catch { /* The decision is already committed. Report delivery separately. */ }
       }
-      return ok({ notified, summary: summary(owner, next) });
+      return ok({ notified, summary: { ...summary(owner, next), reviewHistory: await reviewHistory(next, lookup) } });
     }
     return ok(record(owner, next));
   } catch (error) {
@@ -259,9 +313,11 @@ export function handleSupplier(request: Request, env: Record<string, string | un
         new URL(request.url).protocol !== "https:") throw new Error("Supplier configuration unavailable");
     return {
       secret, admins, store: redisDirectory(url, token, secret), local: false,
-      async send(to, { subject, text, html }) {
+      async send(to, { subject, text, html }, deliveryKey) {
+        const headers: Record<string, string> = { Authorization: "Bearer " + key, "Content-Type": "application/json" };
+        if (deliveryKey) headers["Idempotency-Key"] = deliveryKey;
         const result = await fetch("https://api.resend.com/emails", {
-          method: "POST", headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+          method: "POST", headers,
           body: JSON.stringify({ from, to, subject, text, html }), signal: AbortSignal.timeout(12000), redirect: "error",
         });
         if (!result.ok || !(await result.json())?.id) throw new Error("Mail delivery failed");

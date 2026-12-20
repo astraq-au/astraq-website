@@ -14,7 +14,7 @@ const messages = {
   forbidden: ["当前账号没有此操作权限。", "Your account does not have access to this action."],
   conflict: ["资料已更新，请刷新页面核对最新版本。", "This record has changed. Refresh to check the latest version."],
   incomplete: ["请补齐必填项和资质附件。", "Complete the required fields and attachments."],
-  file: ["请上传不超过 2 MB 的 PDF、JPG 或 PNG 文件。", "Upload a PDF, JPG or PNG up to 2 MB."],
+  file: ["请检查文件格式和内容。每份文件不超过 10 MB，Office 文档不能加密或含宏。", "Check the file type and contents. Use files up to 10 MB and unencrypted, macro-free Office documents."],
   capacity: ["附件空间已满，请联系 ASTRAQ。", "Attachment storage is full. Please contact ASTRAQ."],
   notice: ["注册须知已更新，请重新阅读并同意。", "Read and accept the updated registration notice."],
 };

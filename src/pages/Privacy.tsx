@@ -7,7 +7,7 @@ import { documentLabels } from "../lib/siteDocuments";
 import { STORE_ENQUIRY_EMAIL } from "../lib/storeEnquiry";
 import "./Privacy.css";
 
-const updated = "2026-12-17";
+const updated = "2026-12-21";
 const complaintsUrl = "https://www.oaic.gov.au/privacy/privacy-complaints/lodge-a-privacy-complaint-with-us";
 
 function SourceLink({ href, children }: { href: string; children: string }) {

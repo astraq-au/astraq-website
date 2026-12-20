@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import * as Nav from "@radix-ui/react-navigation-menu";
-import { ChevronDown, Menu, UserRound, X } from "lucide-react";
+import { ChevronDown, Menu, ShieldCheck, UserRound, X } from "lucide-react";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useHeaderScroll } from "../hooks/useHeaderScroll";
@@ -109,7 +109,8 @@ export default function SupplierHeader({ onNavigate }: { onNavigate: (section: S
         </Nav.Root>
         <div className="supplier-tools">
           <button onClick={() => session?.user ? window.location.assign(WORKSPACE_PATH) : showHelp("login")}>
-            <UserRound size={18} aria-hidden="true" />{session?.user ? nav.workspace : nav.account}
+            {session?.user?.role === "admin" ? <><ShieldCheck size={18} aria-hidden="true" />{nav.admin}</>
+              : <><UserRound size={18} aria-hidden="true" />{session?.user ? nav.workspace : nav.account}</>}
           </button>
           <LanguageSwitcher />
           <button ref={toggle} className="supplier-toggle" aria-label={mobileOpen ? nav.close : nav.menu}

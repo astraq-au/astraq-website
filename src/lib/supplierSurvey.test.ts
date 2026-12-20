@@ -4,8 +4,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import SupplierSurvey from "../components/SupplierSurvey";
 import SupplierParameters from "../components/SupplierParameters";
 import { emptyCompany } from "./supplierApplication";
+import { certificateLabel, certificateOptions } from "./supplierCertificates";
 import {
-  documentSlots, emptySurvey, fileSlots, isSurveySlotAllowed, newProduct, parseSurvey, productFileSlot,
+  changeSurveyCountry, documentSlots, emptySurvey, fileSlots, isSurveySlotAllowed, newProduct, parseSurvey, productFileSlot,
+  recentFinancialYears,
   surveyComplete, surveyIssues, surveyLimits, surveySections,
   type Survey, type SurveyFile,
 } from "./supplierSurvey";
@@ -40,12 +42,68 @@ function sampleParts(): Survey {
     parameters: [{ name: "Section width", value: "315 ± 2", unit: "mm", note: "" }],
   }];
   draft.top = [{ name: "Tyres", customer: "", vehicle: "Trucks", quantity: "2", sales: "350.25", share: "", ratio: "70.05" }];
-  draft.documents.quality = { number: "ABC", issued: "2020-01-01", expiry: "2099-01-01", permanent: false };
-  draft.documents.environment = { number: "DEF", issued: "2020-01-01", expiry: "", permanent: true };
+  draft.documents.quality = { name: "IATF 16949", number: "ABC", issued: "2020-01-01", expiry: "2099-01-01", permanent: false };
+  draft.documents.environment = { name: "ISO 14001", number: "DEF", issued: "2020-01-01", expiry: "", permanent: true };
   return draft;
 }
 
 describe("Supplier questionnaire", () => {
+  it("inherits registered country and currency for legacy surveys, and requires values for Other on submission", () => {
+    const survey = sample();
+    expect(surveyComplete(survey, { ...service, country: "CN", currency: "CNY" }, files)).toBe(true);
+    survey.basic.country = "other:";
+    survey.finance.currency = "other:";
+    survey.basic.structure = "other";
+    expect(parseSurvey(survey)).toEqual(survey);
+    expect(surveyIssues(survey, service, files)).toEqual({
+      "basic.country": "required", "basic.structureOther": "required", "finance.currency": "required",
+    });
+    survey.basic.country = "other:Test territory";
+    survey.basic.structureOther = "Co-operative";
+    survey.finance.currency = "other:Test currency";
+    survey.finance.year = String(Number(recentFinancialYears().at(-1)) - 1);
+    expect(surveyComplete(parseSurvey(survey)!, service, files)).toBe(true);
+    survey.finance.year = String(Number(recentFinancialYears()[0]) + 1);
+    expect(surveyIssues(survey, service, files)["finance.year"]).toBe("year");
+    survey.finance.currency = "raw text";
+    expect(parseSurvey(survey)).toBeNull();
+    survey.finance.currency = "USD";
+    survey.basic.country = "other:" + "x".repeat(81);
+    expect(parseSurvey(survey)).toBeNull();
+  });
+
+  it("offers country-specific standards without conflating them with international certifications", () => {
+    expect(certificateOptions("quality", "CN")).toEqual(["GB/T 19001", "IATF 16949", "ISO 9001"]);
+    expect(certificateOptions("environment", "AU")).toEqual(["AS/NZS ISO 14001", "ISO 14001"]);
+    expect(certificateOptions("quality", "other:New territory")).toEqual(["IATF 16949", "ISO 9001"]);
+    expect(certificateLabel("registration", "CN", "zh")).toContain("营业执照");
+    expect(certificateLabel("quality", "JP", "zh", "other:地方标准")).toContain("地方标准");
+    const survey = sampleParts();
+    survey.basic.country = "CN";
+    survey.documents.quality.name = "GB/T 19001";
+    survey.documents.environment.name = "GB/T 24001";
+    expect(surveyComplete(survey, parts, files)).toBe(true);
+    const moved = changeSurveyCountry(survey, "DE");
+    expect(moved.documents.quality.name).toBe("other:GB/T 19001");
+    expect(moved.documents.environment.name).toBe("other:GB/T 24001");
+    expect(surveyComplete(moved, parts, files)).toBe(true);
+    moved.documents.quality.name = "other:";
+    moved.documents.environment.name = "GB/T 24001";
+    expect(surveyIssues(moved, parts, files)).toEqual({
+      "documents.quality.name": "required", "documents.environment.name": "required",
+    });
+  });
+
+  it("preserves legacy proof records while requiring explicit standards before resubmission", () => {
+    const draft = sampleParts();
+    delete draft.documents.quality.name;
+    delete draft.documents.environment.name;
+    expect(parseSurvey(draft)).toEqual(draft);
+    expect(surveyIssues(draft, parts, files)).toEqual({
+      "documents.quality.name": "required", "documents.environment.name": "required",
+    });
+  });
+
   it("round-trips incomplete drafts without treating them as submissions", () => {
     const draft = emptySurvey();
     draft.basic.address = "  Example Street  ";
@@ -65,6 +123,7 @@ describe("Supplier questionnaire", () => {
       { ...draft, finance: { ...draft.finance, lastFour: "12345678" } },
       { ...draft, finance: { ...draft.finance, accountNumber: "12345678" } },
       { ...draft, documents: { ...draft.documents, file: "injected" } },
+      { ...draft, documents: { ...draft.documents, registration: { ...draft.documents.registration, name: "spoofed" } } },
       { ...draft, products: [{ name: "Thing", description: "a".repeat(1001) }] },
     ]) expect(parseSurvey(bad)).toBeNull();
   });
@@ -246,5 +305,22 @@ describe("Supplier questionnaire views", () => {
     expect(view).toContain("Example Services");
     expect(view).toContain("Example St");
     expect(view).not.toMatch(/<input|<textarea|<select|Save draft/);
+  });
+
+  it("shows separate country and structure inputs only for custom choices", () => {
+    const draft = sample();
+    const initial = render(draft, service, false, "en");
+    expect(initial).toContain("Country or region of operation");
+    expect(initial).not.toContain("Specify country or region");
+    draft.basic.country = "other:Test territory";
+    draft.basic.structure = "other";
+    draft.basic.structureOther = "Co-operative";
+    const editable = render(draft, service, false, "en");
+    expect(editable).toContain("Specify country or region");
+    expect(editable).toContain("Specify business structure");
+    const review = render(draft, service, true, "zh");
+    expect(review).toContain("Test territory");
+    expect(review).toContain("Co-operative");
+    expect(review).not.toMatch(/other:|<input|<select/);
   });
 });

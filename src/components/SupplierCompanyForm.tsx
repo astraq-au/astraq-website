@@ -9,9 +9,9 @@ import { supplierAuthCopy } from "../i18n/supplierAuth";
 import { noticeVersion } from "../i18n/supplierNotice";
 import { SUPPLIER_PATH } from "../lib/aboutNavigation";
 import { supplierRequest, supplierError, WORKSPACE_PATH } from "../lib/supplierClient";
-import { categoriesFor, categoryLeaves, type SupplierType } from "../lib/supplierCategories";
-import { changeSupplyScope, companyErrors, type CompanyDetails } from "../lib/supplierApplication";
-import { countriesFor, currenciesFor } from "../lib/supplierRegions";
+import { categoriesFor, type SupplierType } from "../lib/supplierCategories";
+import { changeSupplyScope, companyDisplayValues, companyErrors, type CompanyDetails } from "../lib/supplierApplication";
+import { countriesFor, currenciesFor, OTHER, otherLimits, type SupplierOption } from "../lib/supplierRegions";
 
 type Field = keyof CompanyDetails;
 type Props = {
@@ -112,35 +112,37 @@ export default function SupplierCompanyForm({ locale, local, heading, initial, o
     );
   }
 
-  function select(key: "country" | "currency" | "type", options: { value: string; label: string }[]) {
+  function select(key: "country" | "currency" | "type", options: SupplierOption[]) {
+    const custom = key !== "type" && details[key].startsWith(OTHER);
     return (
       <div className="company-field">
         {fieldLabel(key)}
         <div className="company-select">
           <select className="company-control" name={key} id={"supplier-" + key} required
-            value={details[key]} onChange={event => {
+            value={custom ? OTHER : details[key]} onChange={event => {
               const value = event.target.value;
               if (key === "type") updateScope(value as SupplierType, models);
               else if (key === "country") setDetails({ ...details, country: value, registration: "" });
               else setDetails({ ...details, currency: value });
             }}>
             {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+            {key !== "type" && <option value={OTHER}>{copy.other}</option>}
           </select>
           <ChevronDown size={17} aria-hidden="true" />
         </div>
+        {custom && <>
+          <label htmlFor={"supplier-custom-" + key} className="company-custom-label">{copy.specify[key]}<Required /></label>
+          <input className="company-control" required id={"supplier-custom-" + key}
+            maxLength={otherLimits[key]} value={details[key].slice(OTHER.length)}
+            aria-invalid={!!errors[key]} aria-describedby={errors[key] ? "error-" + key : undefined}
+            onChange={event => setDetails({ ...details, [key]: OTHER + event.target.value.trimStart() })} />
+          {error(key)}
+        </>}
       </div>
     );
   }
 
-  const review = {
-    ...details,
-    type: copy.types[type],
-    country: countries.find(item => item.value === country)?.label,
-    currency: currencies.find(item => item.value === details.currency)?.label,
-    models: models.map(id => copy.models[id]).join("\n"),
-    categories: preview ? categoryLeaves(groups).filter(item => categories.includes(item.id))
-      .map(item => item.path[locale]).join("\n") : "",
-  };
+  const review = preview ? companyDisplayValues(details, locale) : null;
 
   return (
     <form className="application-card application-company" method="post" noValidate onSubmit={validate}>
@@ -227,7 +229,7 @@ export default function SupplierCompanyForm({ locale, local, heading, initial, o
           <DialogClose disabled={busy} aria-label={copy.close} className="supplier-close"><X size={20} /></DialogClose>
           <DialogDescription>{actions.notice}</DialogDescription>
           <dl className="supplier-review" aria-label={actions.review} tabIndex={0}>
-            {(Object.keys(labels) as Field[]).map(key => review[key]?.trim() && (
+            {review && (Object.keys(labels) as Field[]).map(key => review[key]?.trim() && (
               <div key={key}><dt>{labels[key]}</dt><dd>{review[key]?.trim()}</dd></div>
             ))}
           </dl>

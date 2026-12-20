@@ -1,11 +1,12 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sqliteBackend } from "../scripts/supplierTrial";
 import { noticeUpdated, noticeVersion } from "../src/i18n/supplierNotice";
 import { emptyCompany, type CompanyDetails } from "../src/lib/supplierApplication";
 import { emptySurvey, productFileSlot, type Survey } from "../src/lib/supplierSurvey";
-import { SUPPLIER_API, SUPPLIER_BODY_LIMIT } from "../src/lib/supplierWorkspace";
+import { FILE_PART_BYTES, SUPPLIER_API, SUPPLIER_BODY_LIMIT } from "../src/lib/supplierWorkspace";
+import { MAX_FILE_BYTES } from "../src/lib/supplierFiles";
 import { processSupplier, type SupplierEmail } from "./supplier";
 import { encryptedDirectory, type SupplierDirectory } from "./supplierStore";
 
@@ -14,6 +15,7 @@ vi.mock("node:sqlite", () => process.getBuiltinModule("node:sqlite"));
 
 const origin = "https://portal.example.test";
 const admin = "procurement@example.test";
+const inbox = "wei.zhang@astraq.com.au";
 const password = "Test-only password 1";
 const supplier: CompanyDetails = {
   ...emptyCompany, company: "Example Freight", registration: "123 456 789",
@@ -39,7 +41,7 @@ const controller: Survey["products"][number] = {
   parameters: [{ name: "Supply voltage", value: "24", unit: "V", note: "Nominal" }],
 };
 const slot = "registration";
-const send = vi.fn<(email: string, message: SupplierEmail) => Promise<void>>();
+const send = vi.fn<(email: string, message: SupplierEmail, deliveryKey?: string) => Promise<void>>();
 let db: DatabaseSync;
 let secret: string;
 let store: SupplierDirectory;
@@ -53,14 +55,14 @@ beforeEach(() => {
 afterEach(() => db.close());
 
 // Each actor has a separate cookie jar. All mail, including production-mode mail, stays in the mock.
-function actor(local = true) {
+function actor(local = true, admins = [admin, inbox]) {
   let cookie = "";
   async function request(action: string, data: object = {}, headers: Record<string, string> = {}) {
     const response = await processSupplier(new Request(origin + SUPPLIER_API, {
       method: "POST",
       headers: { origin, cookie, "Content-Type": "application/json", "X-ASTRAQ-Portal": "1", ...headers },
       body: JSON.stringify({ ...data, action }),
-    }), () => ({ store, local, secret, admins: [admin], send }));
+    }), () => ({ store, local, secret, admins, send }));
     expect(response.headers.get("cache-control")).toContain("no-store");
     const session = response.headers.get("set-cookie");
     if (session) {
@@ -101,12 +103,12 @@ function actor(local = true) {
     expect(result).toMatchObject({ company, status: "draft", revision: 0, files: [], noticeVersion });
     return result.id as string;
   }
-  async function loginAdmin() {
-    const code = await issue(admin, "reset");
-    await post("reset", { email: admin, password, code });
+  async function loginAdmin(email = admin) {
+    const code = await issue(email, "reset");
+    await post("reset", { email, password, code });
     expect(await post("session")).toEqual({ local, user: null });
-    await post("login", { email: admin, password });
-    expect(await post("session")).toEqual({ local, user: { email: admin, role: "admin" } });
+    await post("login", { email, password });
+    expect(await post("session")).toEqual({ local, user: { email, role: "admin" } });
   }
   return { request, post, denied, issue, register, loginAdmin };
 }
@@ -124,13 +126,107 @@ function questionnaire(type: CompanyDetails["type"] = "indirect"): Survey {
     draft.products = [controller];
     draft.top = [{ name: "Controllers", customer: "", vehicle: "Electric trucks", share: "",
       quantity: "120", sales: "25000", ratio: "20" }];
-    draft.documents.quality = { number: "CERT1", issued: "2024-01-01", expiry: "2099-01-01", permanent: false };
-    draft.documents.environment = { number: "CERT2", issued: "", expiry: "", permanent: true };
+    draft.documents.quality = { name: "IATF 16949", number: "CERT1", issued: "2024-01-01", expiry: "2099-01-01", permanent: false };
+    draft.documents.environment = { name: "ISO 14001", number: "CERT2", issued: "", expiry: "", permanent: true };
   }
   return draft;
 }
 
 describe("Supplier portal HTTP workflow", () => {
+  it("uses both languages for every verification code, irrespective of the interface language", async () => {
+    const user = actor(false);
+    for (const [purpose, locale] of [["register", "en"], ["reset", "zh"]]) {
+      await user.post("code", { purpose, locale, email: supplier.email });
+      const [, mail] = send.mock.calls.at(-1)!;
+      expect(mail.subject).toMatch(/code.*验证码/);
+      expect(mail.text).toContain("10 minutes");
+      expect(mail.html).toContain("10 分钟");
+    }
+  });
+
+  it("stores 'Other' selections, emails only committed submissions and resends after corrections", async () => {
+    const user = actor(false), staff = actor(false);
+    const company = { ...supplier, country: "other:Example Territory", currency: "other:Local unit" };
+    const id = await user.register(company);
+    await staff.loginAdmin();
+    send.mockClear();
+    const survey = questionnaire();
+    survey.finance.currency = "other:Custom unit";
+    survey.basic.country = "CN";
+    await user.post("save", { id, revision: 0, survey, submit: false });
+    await user.denied("save", { id, revision: 1, survey, submit: true }, "incomplete", 422);
+    await user.post("upload", { id, revision: 1, slot, file: original });
+    expect(send).not.toHaveBeenCalled();
+    const submit = { id, revision: 2, survey, submit: true };
+    await user.post("save", submit);
+    await user.denied("save", submit, "conflict", 409);
+    expect(send).toHaveBeenCalledOnce();
+    const [recipient, mail, key] = send.mock.calls[0];
+    expect(recipient).toBe(inbox);
+    for (const value of ["Example Territory", "Local unit", "Custom unit", survey.basic.address, survey.finance.revenue, original.name]) {
+      expect(mail.text).toContain(value);
+    }
+    expect(mail.html).not.toContain(original.content);
+    await staff.post("review", { id, revision: 3, decision: "returned", feedback: "Check address" });
+    send.mockClear();
+    survey.basic.address = "Revised address";
+    await user.post("save", { ...submit, revision: 4 });
+    expect(send).toHaveBeenCalledOnce();
+    expect(send.mock.calls[0][0]).toBe(inbox);
+    expect(send.mock.calls[0][1].text).toContain("Revised address");
+    expect(send.mock.calls[0][2]).not.toBe(key);
+  });
+
+  it("keeps a submitted record on mail failure and uses a single delivery key for the retry", async () => {
+    const user = actor(false);
+    const id = await user.register();
+    await user.post("upload", { id, revision: 0, slot, file: original });
+    send.mockClear().mockRejectedValue(new Error("Mail unavailable"));
+    const result = await user.post("save", { id, revision: 1, survey: questionnaire(), submit: true });
+    expect(result).toMatchObject({ status: "submitted", submissionMailFailed: true });
+    expect(await user.post("record")).toMatchObject({ status: "submitted", revision: 2 });
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(send.mock.calls[0][2]).toBeTruthy();
+    expect(send.mock.calls[0]).toEqual(send.mock.calls[1]);
+  });
+
+  it("assembles a 10 MiB file without publishing partial bytes, then downloads it in authenticated pieces", async () => {
+    const user = actor(), staff = actor();
+    const id = await user.register();
+    await staff.loginAdmin();
+    const base = { id, slot, revision: 0 };
+    const transfer = randomUUID();
+    const bytes = Buffer.alloc(MAX_FILE_BYTES, 0x20);
+    bytes.write("%PDF-1.7");
+    bytes.write("%%EOF", bytes.length - 5);
+    const partCount = Math.ceil(bytes.length / FILE_PART_BYTES);
+    const piece = (index: number) => ({
+      name: "documents.pdf", part: { id: transfer, index, size: bytes.length },
+      content: bytes.subarray(index * FILE_PART_BYTES, (index + 1) * FILE_PART_BYTES).toString("base64"),
+    });
+    await user.denied("upload", { ...base, file: { ...piece(0), part: { ...piece(0).part, size: bytes.length + 1 } } }, "invalid", 400);
+    await user.denied("upload", { ...base, file: piece(partCount - 1) }, "conflict", 409);
+    for (let i = 0; i < partCount - 1; i++) {
+      expect(await user.post("upload", { ...base, file: piece(i) })).toEqual({ staged: true });
+    }
+    expect(await user.post("record")).toMatchObject({ revision: 0, files: [] });
+    await user.denied("download", { ...base, index: 0 }, "file", 404);
+    await user.denied("upload", { ...base, file: { ...piece(partCount - 1), name: "other.pdf" } }, "conflict", 409);
+    const result = await user.post("upload", { ...base, file: piece(partCount - 1) });
+    expect(result.files).toMatchObject([{ size: MAX_FILE_BYTES, name: "documents.pdf" }]);
+    expect(result).not.toHaveProperty("fileParts");
+    await staff.denied("download", { ...base, revision: 1, index: 0 });
+    await user.post("save", { id, revision: 1, survey: questionnaire(), submit: true });
+    await staff.denied("download", { ...base, revision: 2 }, "file", 400);
+    for (let index = 0; index < partCount; index++) {
+      const response = await staff.request("download", { ...base, revision: 2, index });
+      const body = await response.text();
+      expect(body.length).toBeLessThan(SUPPLIER_BODY_LIMIT);
+      expect(JSON.parse(body).content === piece(index).content).toBe(true);
+    }
+    expect(send).not.toHaveBeenCalled();
+  }, 30000);
+
   it("requires same-origin JSON requests and a valid session for protected data", async () => {
     const visitor = actor();
     const invalidHeaders: Record<string, string>[] = [
@@ -297,7 +393,7 @@ describe("Supplier portal HTTP workflow", () => {
     oversized.write("%PDF-1.7");
     oversized.write("%%EOF", oversized.length - 5);
     for (const [slot, file] of [
-      [image, sheet], [spec, photo], [image, { ...sheet, name: "renamed.png" }],
+      [image, sheet], [spec, { ...photo, name: "renamed.docx" }], [image, { ...sheet, name: "renamed.png" }],
       [spec, { ...photo, name: "renamed.pdf" }], [image, { ...photo, name: "../file.png" }],
       [spec, { ...sheet, content: oversized.toString("base64") }],
     ]) await user.denied("upload", { ...base, slot, file }, "file", 400);
@@ -415,6 +511,94 @@ describe("Supplier portal HTTP workflow", () => {
     }
   });
 
+  it("attributes each decision to the signed-in admin and keeps reviewer identities out of supplier records and mail", async () => {
+    const second = "second-reviewer@example.test";
+    const admins = [admin, second, inbox];
+    const user = actor(false, admins), first = actor(false, admins), next = actor(false, admins);
+    const id = await user.register();
+    await first.loginAdmin();
+    await next.loginAdmin(second);
+    const survey = questionnaire();
+    await user.post("upload", { id, revision: 0, slot, file: original });
+    await user.post("save", { id, revision: 1, survey, submit: true });
+    send.mockClear();
+    const review = { id, revision: 2, decision: "returned", feedback: "Check the address", reviewerEmail: admin };
+    await next.denied("review", review, "conflict", 409);
+    await user.denied("review", review);
+    await user.denied("directory", { offset: 0 });
+    expect(send).not.toHaveBeenCalled();
+
+    const returned = await first.post("review", review);
+    const change = { at: returned.summary.updatedAt, email: admin, decision: "returned" };
+    expect(returned.summary.reviewHistory).toEqual([change]);
+    expect(returned.summary).not.toHaveProperty("survey");
+    expect(JSON.stringify(returned.summary)).not.toContain(review.feedback);
+    expect((await next.post("directory", { offset: 0 })).rows).toEqual([returned.summary]);
+    await next.denied("record", { id });
+    const corrections = await user.post("record");
+    const revised = await user.post("save", { id, revision: 3, survey, submit: true });
+    expect((await next.post("record", { id })).reviewHistory).toEqual([change]);
+
+    // Older clients omit the identity hint. The session still determines authorship.
+    const approved = await next.post("review", { id, revision: 4, decision: "approved", feedback: "" });
+    const history = [{ at: approved.summary.updatedAt, email: second, decision: "approved" }, change];
+    expect(approved.summary.reviewHistory).toEqual(history);
+    expect((await first.post("record", { id })).reviewHistory).toEqual(history);
+    expect((await first.post("directory", { offset: 0 })).rows).toEqual([approved.summary]);
+    const stored = JSON.parse((await store.get("survey:" + id))!);
+    const reviewers = stored.reviews.map((entry: { reviewer: string }) => entry.reviewer);
+    expect(new Set(reviewers).size).toBe(2);
+    const supplierData = JSON.stringify([corrections, revised, await user.post("record"), send.mock.calls.map(([, mail]) => mail)]);
+    for (const value of ["reviewHistory", "reviewer", admin, second, ...reviewers]) expect(supplierData).not.toContain(value);
+
+    admins.splice(0, 1);
+    await first.denied("directory", { offset: 0 }, "unauthorised", 401);
+    expect((await next.post("record", { id })).reviewHistory).toEqual(history);
+  });
+
+  it("handles partial legacy history without guessing identities or looking up a reviewer twice", async () => {
+    const staff = actor(), user = actor();
+    const id = await user.register();
+    await staff.loginAdmin();
+    const key = "survey:" + id;
+    const at = "2025-05-02T00:00:00Z";
+    const report = {
+      status: "approved", reviewedAt: at, updatedAt: at, revision: 4, survey: questionnaire(), files: [], feedback: "",
+      reviewHistory: [{ email: "unverified@example.test" }],
+    };
+    const legacy = JSON.stringify(report);
+    expect(await store.cas(key, null, legacy)).toBe(true);
+    expect((await staff.post("record", { id })).reviewHistory).toEqual([{ at, email: null, decision: "approved" }]);
+    expect(await user.post("record")).not.toHaveProperty("reviewHistory");
+    expect(await store.get(key)).toBe(legacy);
+    const reopened = await staff.post("review", { id, revision: 4, decision: "returned", feedback: "Update the certificate" });
+    expect(reopened.summary.reviewHistory).toEqual([
+      { at: reopened.summary.updatedAt, email: admin, decision: "returned" },
+      { at, email: null, decision: "approved" },
+    ]);
+
+    const unknown = "a".repeat(64);
+    const days = [1, 2, 3].map(day => "2025-05-0" + day + "T00:00:00Z");
+    const partial = JSON.stringify({ ...report, reviews: [
+      null, { at: "invalid", decision: "approved" }, { at, decision: "invalid" },
+      { at: days[1], decision: "returned", reviewer: id, feedback: "Internal details" },
+      { at: days[2], decision: "approved", reviewer: unknown },
+      { at: days[0], decision: "returned", reviewer: unknown },
+    ] });
+    expect(await store.cas(key, await store.get(key), partial)).toBe(true);
+    const reads = vi.spyOn(store, "get");
+    const [row] = (await staff.post("directory", { offset: 0 })).rows;
+    expect(row.reviewHistory).toEqual([
+      { at: days[2], decision: "approved", email: null },
+      { at: days[1], decision: "returned", email: null },
+      { at: days[0], decision: "returned", email: null },
+    ]);
+    expect(reads.mock.calls.filter(([key]) => key === "account:" + unknown)).toHaveLength(1);
+    expect(reads.mock.calls.filter(([key]) => key === "account:" + id)).toHaveLength(1);
+    reads.mockRestore();
+    expect(await store.get(key)).toBe(partial);
+  });
+
   it("supports private review, corrections and approval even when the final notification fails", async () => {
     const user = actor(false), staff = actor(false);
     const id = await user.register();
@@ -424,7 +608,7 @@ describe("Supplier portal HTTP workflow", () => {
     await user.post("upload", { id, revision: 0, slot, file: original });
     const submitted = await user.post("save", { id, revision: 1, survey, submit: true });
     expect(submitted).toMatchObject({ status: "submitted", revision: 2 });
-    expect(await staff.post("record", { id })).toEqual(submitted);
+    expect(await staff.post("record", { id })).toEqual({ ...submitted, reviewHistory: [] });
     expect(await staff.post("download", { id, revision: 2, slot })).toEqual(original);
     for (const actor of [user, staff]) {
       await actor.denied("save", { id, revision: 2, survey, submit: false });

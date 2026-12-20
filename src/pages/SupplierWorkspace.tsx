@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, CheckCircle2, CircleAlert, LogOut, RefreshCw, X } from "lucide-react";
+import { ArrowLeft, Building2, CheckCircle2, CircleAlert, LogOut, RefreshCw, ShieldCheck, X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "../components/ui/dialog";
-import SupplierDirectory, { formatTime, Status } from "../components/SupplierDirectory";
+import SupplierDirectory, { formatTime, ReviewHistory, Status } from "../components/SupplierDirectory";
 import SupplierSurvey from "../components/SupplierSurvey";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -9,25 +9,14 @@ import { workspaceCopy } from "../i18n/supplierWorkspace";
 import { surveyCopy } from "../i18n/supplierSurvey";
 import { SUPPLIER_PATH } from "../lib/aboutNavigation";
 import { supplierError, supplierRequest } from "../lib/supplierClient";
+import { uploadAttachment, downloadAttachment } from "../lib/supplierTransfers";
 import type { PortalSession, ReviewDecision, SupplierList, SupplierRecord, SupplierSummary } from "../lib/supplierWorkspace";
 import "./SupplierRegistration.css";
 import "./SupplierWorkspace.css";
 
 const login = SUPPLIER_PATH + "?login=1";
 
-function readFile(file: File) {
-  if (file.size > 2 * 1024 * 1024 || !file.size) throw new Error("file");
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("file"));
-    reader.onload = () => resolve(String(reader.result).split(",")[1]);
-    reader.readAsDataURL(file);
-  });
-}
-
-function downloadFile(name: string, content: string) {
-  const bytes = Uint8Array.from(atob(content), c => c.charCodeAt(0));
-  const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
+function downloadFile(name: string, url: string) {
   const link = document.createElement("a");
   link.href = url;
   link.download = name;
@@ -35,7 +24,7 @@ function downloadFile(name: string, content: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
-type Message = "saved" | "sent" | "uploaded" | "removed" | "reviewed" | "notified" | "mailFailed";
+type Message = "saved" | "sent" | "uploaded" | "removed" | "reviewed" | "notified" | "mailFailed" | "submissionMailFailed";
 
 export default function SupplierWorkspace() {
   const { language } = useLanguage();
@@ -48,18 +37,20 @@ export default function SupplierWorkspace() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
   const [message, setMessage] = useState<Message>();
+  const [transfer, setTransfer] = useState("");
   const [photo, setPhoto] = useState<{ name: string; src: string }>();
   const [decision, setDecision] = useState<ReviewDecision | "">("");
   const [feedback, setFeedback] = useState("");
   const [confirm, setConfirm] = useState(false);
   const running = useRef(false);
   const admin = session?.user?.role === "admin";
-  const title = admin ? copy.admin : copy.title;
+  const title = !session?.user ? copy.home : admin ? copy.admin : copy.title;
   const editable = !admin && (record?.status === "draft" || record?.status === "returned");
 
   useEffect(() => {
     document.title = title + " | ASTRAQ";
   }, [title]);
+  useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.src); }, [photo]);
   useEffect(() => {
     if (!dirty) return;
     function warn(e: BeforeUnloadEvent) { e.preventDefault(); e.returnValue = true; }
@@ -75,7 +66,7 @@ export default function SupplierWorkspace() {
     setMessage(undefined);
     try { await task(); }
     catch (problem) { setError(problem); }
-    finally { running.current = false; setBusy(false); }
+    finally { running.current = false; setBusy(false); setTransfer(""); }
   }
 
   async function loadDirectory(offset = 0) {
@@ -152,28 +143,28 @@ export default function SupplierWorkspace() {
   const version = { id: record?.id, revision: record?.revision };
   function save(submit: boolean) {
     return run(async () => {
-      const updated = await supplierRequest<SupplierRecord>("save", { ...version, submit, survey: record?.survey });
+      const updated = await supplierRequest<SupplierRecord & { submissionMailFailed?: boolean }>(
+        "save", { ...version, submit, survey: record?.survey });
       setRecord(updated);
       setDirty(false);
-      setMessage(submit ? "sent" : "saved");
+      setMessage(updated.submissionMailFailed ? "submissionMailFailed" : submit ? "sent" : "saved");
       if (submit) window.scrollTo(0, 0);
     });
   }
 
   function upload(slot: string, file: File | null) {
     return run(async () => {
-      const attachment = file && { name: file.name, content: await readFile(file) };
-      let revision = version.revision;
+      if (!record) return;
+      let revision = record.revision;
       // A newly added product must have a persisted ID before the API can bind a file to it.
-      if (attachment && slot.startsWith("product-") && (dirty || revision === 0)) {
+      if (file && slot.startsWith("product-") && (dirty || revision === 0)) {
         const draft = await supplierRequest<SupplierRecord>("save", { ...version, submit: false, survey: record?.survey });
         setRecord(draft);
         setDirty(false);
         revision = draft.revision;
       }
-      const updated = await supplierRequest<SupplierRecord>("upload", {
-        ...version, revision, slot, file: attachment,
-      });
+      const updated = await uploadAttachment({ id: record.id, revision }, slot, file,
+        (part, count) => setTransfer(copy.uploading + " " + part + "/" + count));
       // Upload changes the revision but must not replace unsaved questionnaire fields.
       setRecord(current => current && { ...updated, survey: current.survey });
       setMessage(file ? "uploaded" : "removed");
@@ -182,13 +173,14 @@ export default function SupplierWorkspace() {
 
   function download(slot: string, preview = false) {
     return run(async () => {
-      const data = await supplierRequest<{ name: string; content: string }>("download", { ...version, slot });
+      if (!record) return;
+      const data = await downloadAttachment(record, slot,
+        (part, count) => setTransfer(copy.downloading + " " + part + "/" + count));
       if (preview && slot.endsWith("-photo")) {
-        const mime = /\.png$/i.test(data.name) ? "image/png" : "image/jpeg";
-        setPhoto({ name: data.name, src: `data:${mime};base64,${data.content}` });
+        setPhoto({ name: data.name, src: data.url });
         return;
       }
-      downloadFile(data.name, data.content);
+      downloadFile(data.name, data.url);
     });
   }
 
@@ -196,7 +188,7 @@ export default function SupplierWorkspace() {
     setConfirm(false);
     void run(async () => {
       const result = await supplierRequest<{ notified: boolean; summary: SupplierSummary }>("review",
-        { ...version, decision, feedback });
+        { ...version, decision, feedback, reviewerEmail: session?.user?.email });
       setDirectory(current => ({ ...current, rows: current.rows.map(row =>
         row.id === result.summary.id ? result.summary : row) }));
       setRecord(undefined);
@@ -205,11 +197,12 @@ export default function SupplierWorkspace() {
     });
   }
 
+  const mailProblem = message === "mailFailed" || message === "submissionMailFailed";
   useEffect(() => {
-    if (!message || message === "mailFailed") return;
+    if (!message || mailProblem) return;
     const timer = window.setTimeout(() => setMessage(undefined), 4200);
     return () => window.clearTimeout(timer);
-  }, [message]);
+  }, [message, mailProblem]);
 
   const expired = error instanceof Error && error.message === "unauthorised";
   return (
@@ -218,6 +211,13 @@ export default function SupplierWorkspace() {
         <div>
           <a href={SUPPLIER_PATH} aria-label={copy.home}>ASTRAQ</a>
           <h1>{title}</h1>
+          {session?.user && <div className="sp-identity" data-role={session.user.role}>
+            <strong>
+              {admin ? <ShieldCheck size={18} aria-hidden="true" /> : <Building2 size={18} aria-hidden="true" />}
+              {copy.role[session.user.role]}
+            </strong>
+            <bdi>{session.user.email}</bdi>
+          </div>}
           <LanguageSwitcher />
           {session?.user && <button className="sp-link" disabled={busy} onClick={logout}>
             <LogOut size={17} aria-hidden="true" />{copy.exit}
@@ -228,15 +228,17 @@ export default function SupplierWorkspace() {
         {session?.local && <p className="sp-trial">{copy.local}</p>}
         {!session && !error && <p role="status">{copy.loading}</p>}
         {session?.user && <div className="sp-account">
-          {admin && record ? <button className="sp-link" disabled={busy} onClick={back}><ArrowLeft size={17} />{copy.back}</button>
-            : <span>{session.user.email}</span>}
+          {admin && record && <button className="sp-link" disabled={busy} onClick={back}>
+            <ArrowLeft size={17} aria-hidden="true" />{copy.back}
+          </button>}
+          <span className="sp-scope">{admin && record ? copy.readOnly : copy.scope[session.user.role]}</span>
           {dirty ? <span className="sp-dirty">{copy.changes}</span>
             : record && <button className="sp-link" disabled={busy} onClick={() => void run(() => openRecord(record.id))}>
               <RefreshCw size={15} />{copy.reload}
             </button>}
         </div>}
-        {admin && <div hidden={!!record}>
-          <SupplierDirectory locale={locale} directory={directory} busy={busy}
+        {admin && session?.user && <div hidden={!!record}>
+          <SupplierDirectory locale={locale} viewer={session.user.email} directory={directory} busy={busy}
             onOpen={id => void run(() => openRecord(id))} onLoad={offset => void run(() => loadDirectory(offset))} />
         </div>}
         {record && <>
@@ -246,6 +248,7 @@ export default function SupplierWorkspace() {
             </div>
             <p>{!admin && copy.hints[record.status]} {copy.updated} · {formatTime(record.updatedAt, locale)}</p>
             {record.feedback && <div className="sp-feedback"><strong>{copy.notes}</strong><p>{record.feedback}</p></div>}
+            {admin && session?.user && <ReviewHistory row={record} viewer={session.user.email} locale={locale} />}
           </section>
           <SupplierSurvey key={record.id} locale={locale} company={record.company} survey={record.survey}
             files={record.files} readOnly={!editable} busy={busy}
@@ -280,6 +283,7 @@ export default function SupplierWorkspace() {
               <DialogContent className="supplier-dialog sp-confirm" showCloseButton={false}>
                 <DialogTitle>{copy.confirm}</DialogTitle>
                 <DialogDescription>{record.company.company} · {decision && copy.decision[decision]}</DialogDescription>
+                <p>{copy.reviewer} · <bdi>{session?.user?.email}</bdi></p>
                 <p>{copy.explain}</p>
                 <div><DialogClose>{copy.cancel}</DialogClose>
                   <button type="button" className="supplier-button" disabled={busy} onClick={review}>{copy.confirmReview}</button>
@@ -288,9 +292,10 @@ export default function SupplierWorkspace() {
             </Dialog>
           </form>}
         </>}
-        {(!!error || message) && <div className="sp-alert" data-error={!!error || message === "mailFailed"}
-          role={error ? "alert" : "status"}>
-          {error || message === "mailFailed" ? <CircleAlert size={19} /> : <CheckCircle2 size={19} />}
+        {transfer && <div className="sp-alert" role="status">{transfer}</div>}
+        {(!!error || message) && <div className="sp-alert" data-error={!!error || mailProblem}
+          role={error || mailProblem ? "alert" : "status"}>
+          {error || mailProblem ? <CircleAlert size={19} /> : <CheckCircle2 size={19} />}
           <span>{error ? supplierError(error, locale) : message && copy[message]}</span>
           {expired && <a href={login}>{copy.signIn}</a>}
           {!!error && !record && !expired && <button onClick={() => window.location.reload()}>{copy.again}</button>}

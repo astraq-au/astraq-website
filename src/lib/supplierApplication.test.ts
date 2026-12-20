@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changeSupplyScope, companyErrors, emptyCompany, type CompanyDetails } from "./supplierApplication";
+import { changeSupplyScope, companyDisplayValues, companyErrors, emptyCompany, type CompanyDetails } from "./supplierApplication";
 
 const supplier: CompanyDetails = {
   ...emptyCompany,
@@ -42,5 +42,19 @@ describe("Supplier registration preview", () => {
   it("flags blank fields and malformed contacts before preview", () => {
     expect(companyErrors({ ...supplier, company: " ", email: "test@company", phone: "test1234567" }, "en"))
       .toEqual({ company: expect.any(String), phone: expect.any(String), email: expect.any(String) });
+  });
+
+  it("requires Other values and displays them without the internal choice marker", () => {
+    expect(companyErrors({ ...supplier, country: "other: ", currency: "other:" }, "zh")).toEqual({
+      country: expect.any(String), currency: expect.any(String),
+    });
+    expect(companyErrors({ ...supplier, country: "invalid", currency: "X" }, "en"))
+      .toMatchObject({ country: expect.any(String), currency: expect.any(String) });
+    const custom = { ...supplier, country: "other:Test region", currency: "other:Custom unit" };
+    expect(companyErrors(custom, "en")).toEqual({});
+    for (const locale of ["zh", "en"] as const) {
+      expect(companyDisplayValues(custom, locale)).toMatchObject({ country: "Test region", currency: "Custom unit" });
+      expect(companyDisplayValues(supplier, locale).currency).toContain("AUD");
+    }
   });
 });

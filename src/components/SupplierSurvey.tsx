@@ -5,11 +5,14 @@ import {
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
 import { companyCopy, type SupplierLocale } from "../i18n/supplierCompany";
 import { surveyCopy } from "../i18n/supplierSurvey";
-import type { CompanyDetails } from "../lib/supplierApplication";
+import { allowedFileName, fileAccept, fileFormats, MAX_FILE_BYTES } from "../lib/supplierFiles";
+import { companyDisplayValues, type CompanyDetails } from "../lib/supplierApplication";
 import { categoriesFor, categoryLeaves } from "../lib/supplierCategories";
-import { countriesFor } from "../lib/supplierRegions";
+import { certificateLabel, certificateOptions } from "../lib/supplierCertificates";
+import { choiceValue, countriesFor, currenciesFor, OTHER, otherLimits, type SupplierOption } from "../lib/supplierRegions";
 import {
-  blankRows, documentSlots, newProduct, productFileSlot, structures, surveyIssues, surveyLimits, surveySections,
+  blankRows, changeSurveyCountry, documentSlots, newProduct, productFileSlot, recentFinancialYears, structures,
+  surveyIssues, surveyLimits, surveySections,
   type Product, type Survey, type SurveyFile, type SurveySection, type SurveySlot,
 } from "../lib/supplierSurvey";
 import SupplierParameters from "./SupplierParameters";
@@ -40,16 +43,54 @@ function Star() {
   return <span aria-hidden="true" className="survey-star"> *</span>;
 }
 
+type Choice = {
+  label: string;
+  specify: string;
+  options: SupplierOption[];
+  value: string;
+  onChange: (value: string) => void;
+  max: number;
+  plain?: "numeric" | "text";
+  alternateLabels?: readonly string[];
+};
+
+function SurveyChoice({ label, specify, options, value, onChange, max, plain, alternateLabels, locale, busy, readOnly, validation, error }:
+  Choice & Pick<Props, "locale" | "busy" | "readOnly"> & {
+    validation: { "aria-invalid": boolean; "aria-describedby"?: string };
+    error: ReactNode;
+  }) {
+  // Years, positions and applications are stored as plain text for existing reports.
+  const [typing, setTyping] = useState(false);
+  const selected = options.find((item, index) => item.value === value || alternateLabels?.[index] === value);
+  const custom = plain ? typing || (!!value && !selected) : value.startsWith(OTHER);
+  const text = plain ? value : value.slice(OTHER.length);
+  return <div className="survey-field">
+    <label>
+      <span>{label}{!readOnly && <Star />}</span>
+      {readOnly ? <span className="survey-value">{selected?.label || (custom && text) || "—"}</span> :
+        <select required value={custom ? OTHER : selected?.value ?? value} disabled={busy} {...(custom ? {} : validation)}
+          onChange={event => {
+            const choice = event.target.value;
+            setTyping(choice === OTHER);
+            onChange(plain && choice === OTHER ? "" : choice);
+          }}>
+          <option value="" disabled>{surveyCopy[locale].choose}</option>
+          {options.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+          <option value={OTHER}>{companyCopy[locale].other}</option>
+        </select>}
+    </label>
+    {!readOnly && custom && <label>
+      <span>{specify}<Star /></span>
+      <input type="text" required inputMode={plain} maxLength={max} disabled={busy} {...validation} value={text}
+        onChange={event => onChange((plain ? "" : OTHER) + event.target.value.trimStart())} />
+    </label>}
+    {error}
+  </div>;
+}
+
 function CompanySummary({ company, locale, readOnly }: Pick<Props, "company" | "locale" | "readOnly">) {
   const copy = companyCopy[locale];
-  const leaves = categoryLeaves(categoriesFor(company.type, company.models));
-  const values = {
-    ...company,
-    country: countriesFor(locale).find(item => item.value === company.country)?.label ?? company.country,
-    type: copy.types[company.type],
-    models: company.models.map(id => copy.models[id]).join(" / "),
-    categories: leaves.filter(item => company.categories.includes(item.id)).map(item => item.path[locale]).join("\n"),
-  };
+  const values = companyDisplayValues(company, locale);
   return (
     <details className="survey-registration" open={readOnly}>
       <summary>{surveyCopy[locale].details} · {company.company}</summary>
@@ -65,6 +106,9 @@ function CompanySummary({ company, locale, readOnly }: Pick<Props, "company" | "
 export default function SupplierSurvey({ company, locale, survey, files, readOnly, busy, onChange, onSave, onUpload, onDownload }: Props) {
   const copy = surveyCopy[locale];
   const parts = company.type === "parts";
+  const country = survey.basic.country ?? company.country;
+  const currency = survey.finance.currency ?? company.currency;
+  const moneyLabel = choiceValue(currency);
   const sections = surveySections(company.type, survey.products.length > 0);
   const [active, setActive] = useState<SurveySection>("basic");
   const [checked, setChecked] = useState(false);
@@ -141,6 +185,11 @@ export default function SupplierSurvey({ company, locale, survey, files, readOnl
     );
   }
 
+  function choice(path: string, props: Choice) {
+    return <SurveyChoice key={path} {...props} locale={locale} busy={busy} readOnly={readOnly}
+      validation={validation(path)} error={error(path)} />;
+  }
+
   function field(path: string, label: string, value: string, update: (value: string) => void, options: Field = {}) {
     const { type, max, suggestions, full, required } = options;
     const props = {
@@ -167,27 +216,27 @@ export default function SupplierSurvey({ company, locale, survey, files, readOnl
   function basicInfo() {
     const data = survey.basic;
     const update = (changes: Partial<Survey["basic"]>) => onChange({ ...survey, basic: { ...data, ...changes } });
-    const input = (key: Exclude<keyof typeof data, "structure">, options: Field) =>
+    const input = (key: keyof typeof copy.basic, options: Field) =>
       field("basic." + key, copy.basic[key], data[key], value => update({ [key]: value }), options);
     return (
       <>
         <CompanySummary locale={locale} company={company} readOnly={readOnly} />
         <div className="survey-grid">
-          <div className="survey-field">
-            <label>
-              <span>{copy.basic.structure}{!readOnly && <Star />}</span>
-              {readOnly ? <span className="survey-value">{data.structure ? copy.structures[data.structure] : "—"}</span> :
-                <select required value={data.structure} {...validation("basic.structure")} disabled={busy}
-                  onChange={e => update({ structure: e.target.value as typeof data.structure })}>
-                  <option value="">{copy.choose}</option>
-                  {structures.map(id => <option value={id} key={id}>{copy.structures[id]}</option>)}
-                </select>}
-            </label>
-            {error("basic.structure")}
-          </div>
+          {choice(data.structure === "other" ? "basic.structureOther" : "basic.structure", {
+            label: copy.basic.structure, specify: copy.specify.structure, max: otherLimits.structure,
+            options: structures.filter(id => id !== "other").map(value => ({ value, label: copy.structures[value] })),
+            value: data.structure === "other" ? OTHER + (data.structureOther ?? "") : data.structure,
+            onChange: value => update(value.startsWith(OTHER) ?
+              { structure: "other", structureOther: value.slice(OTHER.length) } :
+              { structure: value as typeof data.structure, structureOther: undefined }),
+          })}
           {input("established", { type: "date", required: true })}
+          {choice("basic.country", {
+            label: copy.country, specify: companyCopy[locale].specify.country, max: otherLimits.country,
+            options: countriesFor(locale), value: country, onChange: value => onChange(changeSurveyCountry(survey, value)),
+          })}
           {input("address", { required: true, max: 500 })}
-          {input("employees", { required: true, type: "numeric", max: 10 })}
+          {input("employees", { required: true, type: "numeric", max: 10, full: true })}
           {input("scope", { type: "textarea", required: true, full: true, max: 1000 })}
           {parts && <>
             {input("facility", { full: true, max: 500 })}
@@ -205,16 +254,25 @@ export default function SupplierSurvey({ company, locale, survey, files, readOnl
 
   function financialInfo() {
     const data = survey.finance;
-    const input = (key: keyof typeof data, options: Field, money = false) =>
-      field("finance." + key, copy.finance[key] + (money ? " (" + company.currency + ")" : ""), data[key], value => {
+    const input = (key: keyof typeof copy.finance, options: Field, money = false) =>
+      field("finance." + key, copy.finance[key] + (money && moneyLabel ? " (" + moneyLabel + ")" : ""), data[key], value => {
         if (key !== "lastFour" || /^\d{0,4}$/.test(value)) onChange({ ...survey, finance: { ...data, [key]: value } });
       }, options);
     return (
       <>
         <p>{copy.money}</p>
         <div className="survey-grid">
-          {input("year", { type: "numeric", required: true, max: 4 })}
-          {input("revenue", { type: "decimal", required: true, max: 20 }, true)}
+          {choice("finance.year", {
+            label: copy.finance.year, specify: copy.specify.year, plain: "numeric", max: 4,
+            options: recentFinancialYears().map(value => ({ value, label: value })), value: data.year,
+            onChange: year => onChange({ ...survey, finance: { ...data, year } }),
+          })}
+          {choice("finance.currency", {
+            label: copy.currency, specify: companyCopy[locale].specify.currency, max: otherLimits.currency,
+            options: currenciesFor(locale), value: currency,
+            onChange: value => onChange({ ...survey, finance: { ...data, currency: value } }),
+          })}
+          {input("revenue", { type: "decimal", required: true, max: 20, full: true }, true)}
           {input("previous", { type: "decimal", max: 20 }, true)}
           {input("prior", { type: "decimal", max: 20 }, true)}
         </div>
@@ -250,10 +308,21 @@ export default function SupplierSurvey({ company, locale, survey, files, readOnl
               {render((name, options = {}) => {
                 const labels: Record<string, string> = copy[key];
                 const values: Record<string, string> = row;
-                const label = name === "sales" ? labels[name] + " (" + company.currency + ")" : labels[name];
-                return field([key, i, name].join("."), label, values[name], value => {
+                const label = name === "sales" && moneyLabel ? labels[name] + " (" + moneyLabel + ")" : labels[name];
+                const path = [key, i, name].join(".");
+                const update = (value: string) => {
                   onChange({ ...survey, [key]: rows.map((r, j) => i === j ? { ...r, [name]: value } : r) });
-                }, { required: true, ...options });
+                };
+                if (name === "role" || name === "vehicle") {
+                  const choices = name === "role" ? "roles" : "applications";
+                  return choice(path, {
+                    label, specify: name === "role" ? copy.specifyRole : copy.specifyApplication,
+                    options: copy[choices].map(value => ({ value, label: value })), plain: "text", max: options.max ?? 160,
+                    alternateLabels: surveyCopy[locale === "zh" ? "en" : "zh"][choices],
+                    value: values[name], onChange: update,
+                  });
+                }
+                return field(path, label, values[name], update, { required: true, ...options });
               })}
             </div>
           </section>
@@ -274,11 +343,16 @@ export default function SupplierSurvey({ company, locale, survey, files, readOnl
     const update = (changes: Partial<typeof data>) => onChange({
       ...survey, documents: { ...survey.documents, [slot]: { ...data, ...changes } },
     });
-    const fileLabel = copy.certificates[slot];
+    const fileLabel = certificateLabel(slot, slot === "registration" ? company.country : country, locale);
     return (
       <section key={slot} className="survey-block">
         <h3>{fileLabel}</h3>
         <div className="survey-grid">
+          {slot !== "registration" && choice(path + "name", {
+            label: copy.certificateName, specify: copy.specify.certificate, max: otherLimits.certificate,
+            options: certificateOptions(slot, country).map(value => ({ value, label: value })),
+            value: data.name ?? "", onChange: name => update({ name }),
+          })}
           {slot === "registration" ?
             <div className="survey-field"><span>{copy.documents.number}</span><span className="survey-value">{company.registration}</span></div> :
             field(path + "number", copy.documents.number, data.number, number => update({ number }), { required: true })}
@@ -302,8 +376,7 @@ export default function SupplierSurvey({ company, locale, survey, files, readOnl
     const file = files.find(item => item.slot === slot);
     const photo = kind === "photo";
     const required = kind !== "sheet" && !file;
-    const accept = photo ? "image/jpeg,image/png" : kind === "sheet" ? "application/pdf" : "application/pdf,image/jpeg,image/png";
-    const allowed = photo ? /\.(jpe?g|png)$/i : kind === "sheet" ? /\.pdf$/i : /\.(pdf|jpe?g|png)$/i;
+    const accept = fileAccept(kind);
     const invalid = photo ? copy.products.photoError : kind === "sheet" ? copy.products.sheetError : copy.invalidFile;
     return <>
         <div className="survey-attachment">
@@ -329,7 +402,7 @@ export default function SupplierSurvey({ company, locale, survey, files, readOnl
                     const selected = e.target.files?.[0];
                     e.target.value = "";
                     if (!selected) return;
-                    if (!allowed.test(selected.name) || !selected.size || selected.size > 2 * 1024 * 1024) {
+                    if (!allowedFileName(kind, selected.name) || !selected.size || selected.size > MAX_FILE_BYTES) {
                       setBadFile(slot);
                       return;
                     }
@@ -384,12 +457,12 @@ export default function SupplierSurvey({ company, locale, survey, files, readOnl
           <div className="product-files">
             <section>
               <h4>{labels.photo}</h4>
-              {!readOnly && <small>JPG / PNG · ≤ 2 MB</small>}
+              {!readOnly && <small>{fileFormats("photo")} · ≤ 10 MB</small>}
               {fileControls(photo, labels.photo, path + "photo", "photo")}
             </section>
             <section>
               <h4>{labels.sheet}</h4>
-              {!readOnly && <small>PDF · ≤ 2 MB</small>}
+              {!readOnly && <small>{fileFormats("sheet")} · ≤ 10 MB</small>}
               {fileControls(sheet, labels.sheet, path + "sheet", "sheet")}
             </section>
           </div>
@@ -426,7 +499,11 @@ export default function SupplierSurvey({ company, locale, survey, files, readOnl
         {input("sales", { type: "decimal", max: 20 })}
         {input("ratio", { type: "decimal", max: 10 })}
       </>);
-      case "documents": return <><p>{copy.info.documents}</p>{documentSlots(company.type).map(attachment)}</>;
+      case "documents": return <>
+        <p>{copy.info.documents}</p>
+        {parts && !readOnly && <p>{copy.certificateGuide}</p>}
+        {documentSlots(company.type).map(attachment)}
+      </>;
     }
   }
 

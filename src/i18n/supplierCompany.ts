@@ -4,6 +4,8 @@ export const companyCopy = {
     scope: "供货范围",
     contact: "业务联系人",
     required: "为必填项",
+    other: "其他",
+    specify: { country: "请填写国家或地区", currency: "请填写币种名称或代码" },
     labels: {
       company: "公司全称",
       country: "注册国家或地区",
@@ -54,6 +56,8 @@ export const companyCopy = {
     scope: "Supply scope",
     contact: "Business contact",
     required: "Required fields",
+    other: "Other",
+    specify: { country: "Specify country or region", currency: "Specify currency name or code" },
     labels: {
       company: "Registered company name",
       country: "Country or region of registration",

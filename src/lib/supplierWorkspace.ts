@@ -3,6 +3,8 @@ import type { Survey, SurveyFile } from "./supplierSurvey.js";
 
 export const SUPPLIER_API = "/api/supplier";
 export const SUPPLIER_BODY_LIMIT = 3 * 1024 * 1024;
+// Each base64-encoded part fits in one request and one response.
+export const FILE_PART_BYTES = 2 * 1024 * 1024;
 export const WORKSPACE_PATH = "/supplier-registration/workspace";
 export type SupplierStatus = "draft" | "submitted" | "returned" | "approved" | "rejected";
 export type SupplierSummary = {
@@ -12,6 +14,8 @@ export type SupplierSummary = {
   status: SupplierStatus;
   updatedAt: string;
   revision: number;
+  /** Returned only to authorised reviewers. */
+  reviewHistory?: { email: string | null; at: string; decision: ReviewDecision }[];
 };
 export type SupplierRecord = SupplierSummary & {
   survey: Survey;

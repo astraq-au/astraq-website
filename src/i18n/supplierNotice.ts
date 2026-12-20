@@ -1,7 +1,7 @@
 import { PASSWORD_RANGE } from "../lib/supplierPassword.js";
 
 export const noticeUpdated = "2026-12-21";
-export const noticeVersion = `${noticeUpdated}.2`;
+export const noticeVersion = `${noticeUpdated}.3`;
 
 const zh = {
   updated: "更新日期",
@@ -40,10 +40,10 @@ const zh = {
     survey: [
       "调查表、产品资料与审核",
       "注册后请登录填写企业地址、成立时间、组织形式、员工人数、经营范围、近年营业收入和主要业务联系人等信息，供我们了解企业及供货能力。银行名称、户名及账号末四位均为选填。请勿提供完整银行账号。",
-      "请提供企业注册证明。零部件供应商还需填写 1 至 12 项产品资料和主营产品销售情况，并提供质量和环境管理相关资质。非生产供应商可自愿提供设备或产品资料。仅提供服务的企业可跳过此项。",
-      "每项产品请填写名称和用途，上传 1 张 JPEG 或 PNG 实物照片，并填写 1 至 20 行技术参数。每行须填写参数名称和数值或范围，单位、标准或备注选填。型号或零件号选填，可另附 1 份 PDF 规格书。资质证明支持 PDF、JPEG 和 PNG。每份文件不超过 2 MB，请先遮盖与审核无关的个人信息。",
+      "请提供企业注册证明。零部件供应商还需填写 1 至 12 项产品资料和主营产品销售情况，并提供质量和环境管理相关资质。请按实际经营国家或地区选择证书，列表中没有的可选择“其他”并填写证书原名。非生产供应商可自愿提供设备或产品资料。仅提供服务的企业可跳过此项。",
+      "每项产品请填写名称和用途，上传 1 张 JPG、JPEG、PNG 或 WebP 实物照片，并填写 1 至 20 行技术参数。每行须填写参数名称和数值或范围，单位、标准或备注选填。型号或零件号选填，可另附 1 份技术规格书。资质证明和规格书均支持上述图片格式及 PDF、DOCX、XLSX，规格书还支持 PPTX。每份文件不超过 10 MB，请先遮盖与审核无关的个人信息。",
       "资料不齐时也可暂存，日后登录继续填写。上传产品附件前，平台会自动暂存调查表。删除产品前，请先移除该产品的附件。",
-      "授权审核人员登录后可查看企业注册资料。只有您提交或重新提交后，他们才能查看调查表及附件。草稿和退回修改中的调查表及附件对审核人员不可见。审核通知邮件不含产品资料、附件或具体审核意见。",
+      "授权审核人员登录后可查看注册资料。草稿和退回修改中的调查表及附件在审核后台不可见。每次正式提交或重新提交后，审核人员可在平台查阅资料和附件。系统还会将企业注册资料、调查表填写内容（包括联系人和财务信息）及附件名称发送至 ASTRAQ 授权采购邮箱。退回修改不会撤回已发送的邮件。邮件不含密码、验证码或附件原件。发给供应商的审核通知不含产品资料或具体审核意见。",
       "您可以登录查看审核状态和反馈。收到修改要求时，请按反馈补充资料并重新提交。注册、提交调查表或通过审核均不代表 ASTRAQ 已向贵企业下单或与其签订采购合同。",
     ],
     enquiries: [
@@ -68,7 +68,7 @@ const zh = {
     sharing: [
       "谁可以接触资料及何时对外披露",
       "我们按工作需要限制资料的访问范围。您发来的供货咨询可能由负责采购、产品技术或客户联络的人员处理。举例来说，技术人员可能需要查看产品规格，回复人员则需要您的联系方式。",
-      "正式平台由 Vercel 托管并处理网站请求。平台将账号、企业资料、调查表、产品和资质附件、审核记录和登录会话加密后保存在 Upstash Redis 中。Resend 负责向您的邮箱投递验证码和审核通知。涉及合规审查或争议时，我们可能在必要范围内向法律顾问、审计人员或有权机关提供有关记录。",
+      "正式平台由 Vercel 托管并处理网站请求。平台将账号、企业资料、调查表、产品和资质附件、审核记录和登录会话加密后保存在 Upstash Redis 中。未完成上传的临时文件分块会在写入后 10 分钟内过期。Resend 负责投递验证码、审核通知以及发往采购邮箱的提交资料。涉及合规审查或争议时，我们可能在必要范围内向法律顾问、审计人员或有权机关提供有关记录。",
       "我们仅为收集时说明的目的使用或披露个人信息。其他用途须取得您的同意或有适用法律允许的依据。即使发生业务转让或重组，也会先评估披露的必要性和合法性。本次勾选不会授权我们公开联系人名单或向第三方出售个人资料。",
     ],
     overseas: [
@@ -145,10 +145,10 @@ const en: typeof zh = {
     survey: [
       "Questionnaire, product information and review",
       "After logging in, enter your business address, establishment date, business structure, employee count, activities, recent annual revenue and key contacts. We use these details to assess your business and supply capacity. The bank name, account holder and last four digits are optional. Do not provide the full bank account number.",
-      "Upload evidence of business registration. Parts suppliers must also describe 1 to 12 products, report sales of their main products and provide quality and environmental credentials. Non-production suppliers may include equipment or products. If you only provide services, you can skip the product section.",
-      "For each product, enter its name and intended use, upload one JPEG or PNG photo of the product and list 1 to 20 technical specifications. Each row needs a parameter name and a value or range. Units, standards and notes are optional. You may also provide a model or part number and one PDF data sheet. Registration and qualification documents may be PDF, JPEG or PNG. Each file must be 2 MB or smaller. Mask personal details unrelated to the review before uploading.",
+      "Upload evidence of business registration. Parts suppliers must also describe 1 to 12 products, report sales of their main products and provide quality and environmental credentials. Choose the certificates for your country or region of operation. If a certificate is missing, select “Other” and enter its name as issued. Non-production suppliers may include equipment or products. If you only provide services, you can skip the product section.",
+      "For each product, enter its name and intended use, upload one JPG, JPEG, PNG or WebP photo of the product and list 1 to 20 technical specifications. Each row needs a parameter name and a value or range. Units, standards and notes are optional. You may also provide a model or part number and one data sheet. Registration documents, certificates and data sheets accept the same image formats, PDF, DOCX and XLSX. Data sheets also accept PPTX. Each file must be 10 MB or smaller. Mask personal details unrelated to the review before uploading.",
       "You can save an incomplete draft and sign in later to finish it. The portal saves your draft automatically before you upload a product file. Remove the files for a product before deleting it.",
-      "Authorised reviewers can sign in to see your registration details. They can access your questionnaire and attachments only after you submit or resubmit them. They cannot see drafts or files returned for correction. Review emails exclude product information, attachments and review comments.",
+      "Authorised reviewers can sign in to see registration details. They cannot access drafts or files under correction in the portal. Each submission or resubmission makes the questionnaire and attachments available for review and emails your registration details, questionnaire responses (including contact and financial information) and file names to ASTRAQ’s authorised procurement mailbox. Returning a submission for correction does not recall earlier emails. These emails exclude passwords, verification codes and the files themselves. Review notifications to suppliers exclude product details and review comments.",
       "Log in to see the status and feedback. If we request changes, update your information and resubmit. Registration, submission or approval does not create a purchase order or contract with ASTRAQ.",
     ],
     enquiries: [
@@ -173,7 +173,7 @@ const en: typeof zh = {
     sharing: [
       "Who can see information and when we share it",
       "We limit access to people who need the information for their work. Procurement, product engineering or customer liaison staff may handle supplier enquiries. For example, engineers may need product specifications, while the person replying needs your contact details.",
-      "Vercel hosts the live portal and processes website requests. The portal encrypts account details, company records, questionnaires, supporting files, review records and login sessions before storing them in Upstash Redis. Resend delivers verification codes and review notifications. Where necessary for compliance reviews or disputes, we may provide relevant records to legal advisers, auditors or authorities with appropriate powers.",
+      "Vercel hosts the live portal and processes website requests. The portal encrypts account details, company records, questionnaires, supporting files, review records and login sessions before storing them in Upstash Redis. Temporary parts of incomplete uploads expire within 10 minutes of storage. Resend delivers verification codes, review notifications and submission details for our procurement team. Where necessary for compliance reviews or disputes, we may provide relevant records to legal advisers, auditors or authorities with appropriate powers.",
       "We use or disclose personal information for the purposes explained when we collect it. Other uses require your consent or another basis permitted by law. We would also assess the need and legal basis for any disclosure during a business sale or restructure. Ticking this box does not authorise us to publish contact lists or sell personal information.",
     ],
     overseas: [
