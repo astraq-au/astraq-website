@@ -1,8 +1,12 @@
-import { createHmac, randomBytes, randomInt, scrypt, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, randomInt, randomUUID, scrypt, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import type { CompanyDetails } from "../src/lib/supplierApplication.js";
 import { checkNewPassword, validLoginPassword } from "../src/lib/supplierPassword.js";
 import type { SupplierStore } from "./supplierStore.js";
+import type { AdminRow } from "../src/lib/supplierWorkspace.js";
+
+export const procurementInbox = "wei.zhang@astraq.com.au";
+export const superAdminEmail = (local: boolean) => local ? "procurement@example.test" : procurementInbox;
 
 export type AuthUser = {
   id: string;
@@ -11,6 +15,14 @@ export type AuthUser = {
   company?: CompanyDetails;
   createdAt: string;
   noticeVersion?: string;
+  // Private account metadata. Never accept an access grant from the browser.
+  adminAccess?: {
+    managed: boolean;
+    status: AdminRow["status"];
+    version: string;
+    changedBy: string;
+    updatedAt: string;
+  };
 };
 
 type Purpose = "register" | "reset";
@@ -24,7 +36,7 @@ export type AuthDeps = {
 };
 
 export class AuthError extends Error {
-  constructor(readonly code: "invalid" | "invalidCode" | "credentials" | "weakPassword" | "rateLimit" | "unavailable" | "duplicate") {
+  constructor(readonly code: "invalid" | "invalidCode" | "credentials" | "wrongPortal" | "weakPassword" | "rateLimit" | "unavailable" | "duplicate") {
     super(code);
   }
 }
@@ -32,8 +44,8 @@ export class AuthError extends Error {
 const CODE_SECONDS = 600;
 const SESSION_SECONDS = 8 * 60 * 60;
 const emailSchema = z.string().trim().max(254).toLowerCase().pipe(z.email());
-type Account = { user: AuthUser; salt: string; passwordHash: string };
-type Challenge = { nonce: string; digest: string };
+export type Account = { user: AuthUser; salt: string; passwordHash: string | null };
+type Challenge = { nonce: string; digest: string; accessVersion?: string };
 type Session = { id: string; version: string };
 
 function normaliseEmail(value: string) {
@@ -61,6 +73,15 @@ async function encodeAccount(user: AuthUser, password: string): Promise<Account>
 export function createSupplierAuth({ store, secret, local, admins, ip, mail }: AuthDeps) {
   if (!secret) throw new AuthError("unavailable");
   const allowed = new Set(admins.map(value => value.trim().toLowerCase()));
+  const owner = superAdminEmail(local);
+  function authorised(user: AuthUser, settingPassword = false) {
+    if (user.role === "supplier") return !user.adminAccess;
+    if (user.role !== "admin") return false;
+    const access = user.adminAccess;
+    if (access && access.status !== "active" && !(settingPassword && access.status === "pending")) return false;
+    if (access?.managed) return user.email !== owner && allowed.has(owner);
+    return allowed.has(user.email);
+  }
   const digest = (value: string) => createHmac("sha256", secret).update(value).digest("hex");
   const accountId = (email: string) => digest("account:" + email);
   const ipId = digest("ip:" + ip);
@@ -85,7 +106,10 @@ export function createSupplierAuth({ store, secret, local, admins, ip, mail }: A
     // Only an email owner can reach the account checks in register/reset.
     const code = String(randomInt(1_000_000)).padStart(6, "0");
     const nonce = randomBytes(16).toString("hex");
-    const value = JSON.stringify({ nonce, digest: digest(key + ":" + nonce + ":" + code) });
+    // A code issued before an account was added, disabled or re-enabled cannot
+    // be used to claim its new grant. The email and public response stay the same.
+    const accessVersion = purpose === "reset" ? (await account(id))?.user.adminAccess?.version : undefined;
+    const value = JSON.stringify({ nonce, digest: digest(key + ":" + nonce + ":" + code), accessVersion });
     const previous = await store.get(key);
     if (!await store.cas(key, previous, value, CODE_SECONDS)) throw new AuthError("rateLimit");
     try {
@@ -110,6 +134,7 @@ export function createSupplierAuth({ store, secret, local, admins, ip, mail }: A
     }
     // Concurrent requests and a newer code must never let the same challenge win twice.
     if (!await store.cas(key, value, null)) throw new AuthError("invalidCode");
+    return challenge;
   }
 
   async function account(id: string) {
@@ -138,7 +163,7 @@ export function createSupplierAuth({ store, secret, local, admins, ip, mail }: A
     if (!noticeVersion) throw new AuthError("invalid");
     const id = accountId(email);
     await consume(id, "register", code);
-    if (allowed.has(email) || await account(id)) throw new AuthError("duplicate");
+    if (allowed.has(email) || email === owner || await account(id)) throw new AuthError("duplicate");
     const { country, currency, company: name, registration, type, models, categories, products, name: contact, phone } = company;
     const user: AuthUser = {
       id, email, role: "supplier", createdAt: new Date().toISOString(), noticeVersion,
@@ -149,7 +174,7 @@ export function createSupplierAuth({ store, secret, local, admins, ip, mail }: A
     return signIn(record);
   }
 
-  async function login(input: string, password: string) {
+  async function login(input: string, password: string, role?: AuthUser["role"]) {
     const email = normaliseEmail(input);
     if (!validLoginPassword(password)) throw new AuthError("credentials");
     const id = accountId(email);
@@ -157,28 +182,33 @@ export function createSupplierAuth({ store, secret, local, admins, ip, mail }: A
     await limit("login:account:" + id, 900, 12);
     const record = await account(id);
     const hash = await derive(password, record?.salt ?? randomBytes(16).toString("hex"));
-    if (!record || !timingSafeEqual(hash, Buffer.from(record.passwordHash, "hex"))
-      || (record.user.role === "admin" && !allowed.has(email))) {
+    if (!record?.passwordHash || !timingSafeEqual(hash, Buffer.from(record.passwordHash, "hex")) || !authorised(record.user)) {
       throw new AuthError("credentials");
     }
+    // A portal mismatch is disclosed only to an authenticated, authorised account owner.
+    if (role !== undefined && role !== record.user.role) throw new AuthError("wrongPortal");
     return signIn(record);
   }
 
-  async function reset(input: string, password: string, code: string) {
+  async function reset(input: string, password: string, code: string, role?: AuthUser["role"]) {
     const email = normaliseEmail(input);
     if (!checkNewPassword(password).valid) throw new AuthError("weakPassword");
     const id = accountId(email);
-    await consume(id, "reset", code);
+    const challenge = await consume(id, "reset", code);
     const key = "account:" + id;
     const previous = await store.get(key);
-    const user: AuthUser | undefined = previous ? JSON.parse(previous).user : undefined;
-    if (!user && !allowed.has(email)) throw new AuthError("credentials");
-    if (user && (user.email !== email || user.id !== id || (user.role === "admin" && !allowed.has(email)))) {
-      throw new AuthError("credentials");
-    }
     // Allowlisted staff may initialise an account through email verification.
     // An existing supplier always retains its original role.
-    const record = await encodeAccount(user ?? { id, email, role: "admin", createdAt: new Date().toISOString() }, password);
+    const user: AuthUser | undefined = previous === null
+      ? { id, email, role: "admin", createdAt: new Date().toISOString() }
+      : JSON.parse(previous).user;
+    if (!user || user.email !== email || user.id !== id || !authorised(user, true)) throw new AuthError("credentials");
+    if (challenge.accessVersion !== user.adminAccess?.version) throw new AuthError("invalidCode");
+    if (role !== undefined && role !== user.role) throw new AuthError("wrongPortal");
+    if (user.adminAccess?.status === "pending") {
+      user.adminAccess = { ...user.adminAccess, status: "active", updatedAt: new Date().toISOString(), version: randomUUID() };
+    }
+    const record = await encodeAccount(user, password);
     if (!await store.cas(key, previous, JSON.stringify(record))) throw new AuthError("invalidCode");
   }
 
@@ -196,8 +226,8 @@ export function createSupplierAuth({ store, secret, local, admins, ip, mail }: A
     if (!raw) return null;
     const session: Session = JSON.parse(raw);
     const record = await account(session.id);
-    if (!record || record.salt !== session.version) return null;
-    if (record.user.role === "admin" && !allowed.has(record.user.email)) return null;
+    if (!record?.passwordHash || record.salt !== session.version) return null;
+    if (!authorised(record.user)) return null;
     return record.user;
   }
 
@@ -214,5 +244,5 @@ export function createSupplierAuth({ store, secret, local, admins, ip, mail }: A
     return (await account(id))?.user ?? null;
   }
 
-  return { issue, register, login, reset, current, logout, userById };
+  return { issue, register, login, reset, current, logout, userById, accountId };
 }

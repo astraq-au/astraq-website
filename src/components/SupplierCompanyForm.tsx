@@ -7,7 +7,7 @@ import { companyCopy, type SupplierLocale } from "../i18n/supplierCompany";
 import { supplierCopy } from "../i18n/supplier";
 import { supplierAuthCopy } from "../i18n/supplierAuth";
 import { noticeVersion } from "../i18n/supplierNotice";
-import { SUPPLIER_PATH } from "../lib/aboutNavigation";
+import { supplierAccessPath } from "../lib/aboutNavigation";
 import { supplierRequest, supplierError, WORKSPACE_PATH } from "../lib/supplierClient";
 import { categoriesFor, type SupplierType } from "../lib/supplierCategories";
 import { changeSupplyScope, companyDisplayValues, companyErrors, type CompanyDetails } from "../lib/supplierApplication";
@@ -206,7 +206,7 @@ export default function SupplierCompanyForm({ locale, local, heading, initial, o
       <section>
         <div className="company-heading sa-heading">
           <h2><LockKeyhole aria-hidden="true" />{authCopy.account}</h2>
-          <a href={SUPPLIER_PATH + "?login=1"}>{authCopy.loginLink}</a>
+          <a href={supplierAccessPath("supplier")}>{authCopy.loginLink}</a>
         </div>
         <SupplierAuthFields account={account} checked={checked} busy={busy} local={local}
           onEmail={email => setDetails({ ...details, email })} />

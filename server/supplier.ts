@@ -7,13 +7,12 @@ import { PASSWORD_INPUT_LIMIT } from "../src/lib/supplierPassword.js";
 import { validRegionChoice } from "../src/lib/supplierRegions.js";
 import { emptySurvey, isSurveySlotAllowed, parseSurvey, surveyComplete } from "../src/lib/supplierSurvey.js";
 import { SUPPLIER_BODY_LIMIT, type SupplierRecord, type SupplierSummary } from "../src/lib/supplierWorkspace.js";
-import { AuthError, createSupplierAuth, type AuthUser } from "./supplierAuth.js";
+import { AuthError, createSupplierAuth, procurementInbox, superAdminEmail, type AuthUser } from "./supplierAuth.js";
+import { adminDirectory } from "./supplierAdmins.js";
 import { supplierReviewEmail } from "./supplierReviewEmail.js";
 import { supplierCodeEmail, supplierSubmissionEmail } from "./supplierEmails.js";
 import { partIndex, precedingKeys, receiveFile, uploadFile } from "./supplierTransfers.js";
 import { redisDirectory, SupplierCapacityError, type FileChange, type SupplierDirectory } from "./supplierStore.js";
-
-const procurementInbox = "wei.zhang@astraq.com.au";
 
 export type SupplierEmail = { subject: string; text: string; html?: string };
 
@@ -46,18 +45,23 @@ const reviewEvent = z.object({
   at: z.iso.datetime({ offset: true }), decision, reviewer: id.optional().catch(undefined),
 });
 const password = z.string().max(PASSWORD_INPUT_LIMIT);
-const credentials = { email: z.string(), password };
+const role = z.enum(["supplier", "admin"]).optional();
+const credentials = { email: z.string(), password, role };
 const locale = z.enum(["en", "zh"]).default("en");
 // Exact entitlement depends on the saved product IDs and the supplier type.
 const slot = z.string().regex(/^[a-z][a-z0-9-]{0,31}$/);
 const payload = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("session") }),
-  z.strictObject({ action: z.literal("code"), email: z.string(), purpose: z.enum(["register", "reset"]), locale }),
+  z.strictObject({ action: z.literal("code"), email: z.string(), purpose: z.enum(["register", "reset"]), locale, role })
+    .refine(data => data.purpose === "reset" || data.role === undefined),
   z.strictObject({ action: z.literal("register"), company: registration, code: z.string(), password,
     noticeVersion: z.string(), agreed: z.literal(true), locale }),
   z.strictObject({ action: z.literal("login"), ...credentials }),
   z.strictObject({ action: z.literal("reset"), ...credentials, code: z.string() }),
   z.strictObject({ action: z.literal("logout") }),
+  z.strictObject({ action: z.literal("admins") }),
+  z.strictObject({ action: z.literal("manageAdmin"), operation: z.enum(["add", "disable", "enable"]),
+    email: z.string().trim().max(254).toLowerCase().pipe(z.email()), version: z.string().max(64).optional() }),
   z.strictObject({ action: z.literal("directory"), offset: z.number().int().min(0).max(1_000_000) }),
   z.strictObject({ action: z.literal("record"), id: id.optional() }),
   z.strictObject({ action: z.literal("save"), id, revision, survey: z.unknown(), submit: z.boolean() }),
@@ -142,6 +146,7 @@ export async function processSupplier(request: Request, services: () => Services
     });
     switch (data.action) {
       case "code":
+        // Both portals share the same challenge and cooldown. Check roles only after verification.
         await auth.issue(data.email, data.purpose);
         return ok(local ? { testCode } : { success: true });
       case "register": {
@@ -150,17 +155,29 @@ export async function processSupplier(request: Request, services: () => Services
         return ok({ success: true }, session.cookie);
       }
       case "login":
-        return ok({ success: true }, (await auth.login(data.email, data.password)).cookie);
+        return ok({ success: true }, (await auth.login(data.email, data.password, data.role)).cookie);
       case "logout":
         return ok({ success: true }, await auth.logout(request));
       case "reset":
-        await auth.reset(data.email, data.password, data.code);
+        await auth.reset(data.email, data.password, data.code, data.role);
         return ok();
     }
 
     const user = await auth.current(request);
-    if (data.action === "session") return ok({ local, user: user && { email: user.email, role: user.role } });
+    const ownerEmail = superAdminEmail(local);
+    const superAdmin = user?.role === "admin" && user.email === ownerEmail && cfg.admins.includes(ownerEmail);
+    if (data.action === "session") return ok({ local, user: user && {
+      email: user.email, role: user.role, superAdmin: superAdmin || undefined,
+    } });
     if (!user) return fail("unauthorised", 401);
+    if (data.action === "admins" || data.action === "manageAdmin") {
+      if (!superAdmin) return fail("forbidden", 403);
+      const directory = adminDirectory(store, cfg.admins, ownerEmail, auth.accountId);
+      if (data.action === "admins") return ok({ rows: await directory.list() });
+      const result = await directory.change(data.operation, data.email, data.version);
+      if (result === "ok") return ok();
+      return fail(result, result === "conflict" ? 409 : result === "forbidden" ? 403 : 400);
+    }
     const admin = user.role === "admin";
     // A reviewer may occur on several records in one page. Share in-flight lookups
     // for this request only, including the account verified by the current session.

@@ -125,6 +125,46 @@ describe("Supplier email verification", () => {
 });
 
 describe("Supplier account and sessions", () => {
+  it("checks a supplier's credentials before disclosing a wrong portal, including for an allowlisted supplier", async () => {
+    const { register, entries, deps, code, advance } = fixture();
+    const { user, cookie } = await register();
+    const listed = createSupplierAuth({ ...deps, admins: [email] });
+    const original = entries.get("account:" + user.id)!.value;
+    const changed = "Another password 456#";
+    await expect(listed.login(email, changed, "admin")).rejects.toMatchObject({ code: "credentials" });
+    await expect(listed.login(email, password, "admin")).rejects.toMatchObject({ code: "wrongPortal" });
+    expect([...entries.keys()].filter(key => key.startsWith("session:"))).toHaveLength(1);
+    await listed.issue(email, "reset");
+    const wrong = code() === "123456" ? "654321" : "123456";
+    await expect(listed.reset(email, changed, wrong, "admin")).rejects.toMatchObject({ code: "invalidCode" });
+    await expect(listed.reset(email, changed, code(), "admin")).rejects.toMatchObject({ code: "wrongPortal" });
+    await expect(listed.reset(email, changed, code(), "supplier")).rejects.toMatchObject({ code: "invalidCode" });
+    expect(entries.get("account:" + user.id)!.value).toBe(original);
+    expect(await listed.current(request(cookie))).toEqual(user);
+    advance(60);
+    await listed.issue(email, "reset");
+    await listed.reset(email, changed, code(), "supplier");
+    expect(await listed.current(request(cookie))).toBeNull();
+    expect((await listed.login(email, changed, "supplier")).user).toEqual(user);
+  }, 15000);
+
+  it("prevents first-time staff setup through the supplier portal and hides missing or revoked accounts", async () => {
+    const { auth, entries, deps, code, advance } = fixture();
+    await auth.issue(admin, "reset");
+    await expect(auth.reset(admin, password, code(), "supplier")).rejects.toMatchObject({ code: "wrongPortal" });
+    await auth.issue(email, "reset");
+    await expect(auth.reset(email, password, code(), "supplier")).rejects.toMatchObject({ code: "credentials" });
+    expect([...entries.keys()].some(key => key.startsWith("account:"))).toBe(false);
+    advance(60);
+    await auth.issue(admin, "reset");
+    await auth.reset(admin, password, code(), "admin");
+    const removed = createSupplierAuth({ ...deps, admins: [] });
+    await expect(removed.login(admin, password, "supplier")).rejects.toMatchObject({ code: "credentials" });
+    advance(60);
+    await removed.issue(admin, "reset");
+    await expect(removed.reset(admin, password, code(), "supplier")).rejects.toMatchObject({ code: "credentials" });
+  });
+
   it("accepts an existing password at login without allowing it as a new password", async () => {
     const { auth, register, entries, code } = fixture();
     const { user } = await register();

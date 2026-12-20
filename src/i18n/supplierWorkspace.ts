@@ -2,6 +2,10 @@ export const workspaceCopy = {
   zh: {
     title: "供应商工作台", admin: "采购管理后台", home: "供应商平台", exit: "退出登录",
     role: { admin: "ASTRAQ 管理员", supplier: "供应商" },
+    superAdmin: "ASTRAQ 超级管理员", manageAdmins: "管理员权限",
+    adminAdded: "已添加管理员。请通知对方使用授权邮箱设置密码。",
+    adminDisabled: "已停用该管理员，原有登录和密码已失效。",
+    adminEnabled: "已重新启用。请通知对方验证邮箱并重新设置密码。",
     scope: { admin: "查看所有供应商的注册资料，审核已提交的调查表。", supplier: "管理本企业的资料和附件，跟踪审核进度。" },
     readOnly: "审核模式 · 供应商资料只读", reviewer: "审核人", unknownReviewer: "无法确认",
     history: "审核记录", byMe: "本人", reviewSearch: "搜索企业、联系人、邮箱、注册号、品类或审核人",
@@ -34,6 +38,10 @@ export const workspaceCopy = {
   en: {
     title: "Supplier workspace", admin: "Procurement console", home: "Supplier portal", exit: "Sign out",
     role: { admin: "ASTRAQ admin", supplier: "Supplier" },
+    superAdmin: "ASTRAQ super admin", manageAdmins: "Manage admins",
+    adminAdded: "Admin added. Ask them to set their password using the authorised email.",
+    adminDisabled: "Admin disabled. Previous sessions and passwords are no longer valid.",
+    adminEnabled: "Admin re-enabled. Ask them to verify their email and set a new password.",
     scope: { admin: "View all registered suppliers and review submitted questionnaires.", supplier: "Manage your company’s application and files, and track review progress." },
     readOnly: "Review mode · Read-only supplier details", reviewer: "Reviewer", unknownReviewer: "Unavailable",
     history: "Review history", byMe: "You", reviewSearch: "Search company, contact, email, registration number, category or reviewer",

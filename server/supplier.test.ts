@@ -5,7 +5,7 @@ import { sqliteBackend } from "../scripts/supplierTrial";
 import { noticeUpdated, noticeVersion } from "../src/i18n/supplierNotice";
 import { emptyCompany, type CompanyDetails } from "../src/lib/supplierApplication";
 import { emptySurvey, productFileSlot, type Survey } from "../src/lib/supplierSurvey";
-import { FILE_PART_BYTES, SUPPLIER_API, SUPPLIER_BODY_LIMIT } from "../src/lib/supplierWorkspace";
+import { FILE_PART_BYTES, SUPPLIER_API, SUPPLIER_BODY_LIMIT, type AdminRow } from "../src/lib/supplierWorkspace";
 import { MAX_FILE_BYTES } from "../src/lib/supplierFiles";
 import { processSupplier, type SupplierEmail } from "./supplier";
 import { encryptedDirectory, type SupplierDirectory } from "./supplierStore";
@@ -83,8 +83,8 @@ function actor(local = true, admins = [admin, inbox]) {
     expect(response.status, action).toBe(status);
     expect(await response.json()).toEqual({ error });
   }
-  async function issue(email: string, purpose: "register" | "reset") {
-    const result = await post("code", { email, purpose, locale: "zh" });
+  async function issue(email: string, purpose: "register" | "reset", role?: "supplier" | "admin") {
+    const result = await post("code", { email, purpose, role, locale: "zh" });
     if (local) {
       expect(result).toEqual({ testCode: expect.stringMatching(/^\d{6}$/) });
       return result.testCode as string;
@@ -108,7 +108,8 @@ function actor(local = true, admins = [admin, inbox]) {
     await post("reset", { email, password, code });
     expect(await post("session")).toEqual({ local, user: null });
     await post("login", { email, password });
-    expect(await post("session")).toEqual({ local, user: { email, role: "admin" } });
+    const flags = email === (local ? admin : inbox) ? { superAdmin: true } : {};
+    expect(await post("session")).toEqual({ local, user: { email, role: "admin", ...flags } });
   }
   return { request, post, denied, issue, register, loginAdmin };
 }
@@ -132,7 +133,163 @@ function questionnaire(type: CompanyDetails["type"] = "indirect"): Survey {
   return draft;
 }
 
+describe("Administrator management over HTTP", () => {
+  const email = "reviewer@example.test";
+  const add = { operation: "add", email };
+
+  async function versionFor(owner: ReturnType<typeof actor>, address: string, status: AdminRow["status"], superAdmin = false) {
+    const { rows }: { rows: AdminRow[] } = await owner.post("admins");
+    const matches = rows.filter(row => row.email === address);
+    expect(matches).toEqual([{
+      email: address, status, superAdmin, version: expect.any(String),
+      ...(matches[0]?.updatedAt === undefined ? {} : { updatedAt: expect.any(String) }),
+    }]);
+    return matches[0].version;
+  }
+
+  it.each([true, false])("reserves management for the one allowlisted owner in this environment (local=%s)", async local => {
+    const primary = local ? admin : inbox;
+    const other = local ? inbox : admin;
+    const allowed = [primary, other];
+    const owner = actor(local, allowed), staff = actor(local, allowed), user = actor(local, allowed);
+    await user.denied("admins", {}, "unauthorised", 401);
+    await user.denied("manageAdmin", add, "unauthorised", 401);
+    await user.register();
+    expect(await user.post("session")).toEqual({ local, user: { email: supplier.email, role: "supplier" } });
+    await owner.loginAdmin(primary);
+    await staff.loginAdmin(other);
+    for (const restricted of [user, staff]) {
+      await restricted.denied("admins", {});
+      await restricted.denied("manageAdmin", add);
+    }
+    const version = await versionFor(owner, primary, "active", true);
+    await versionFor(owner, other, "active");
+    await owner.denied("manageAdmin", { operation: "disable", email: primary, version });
+    await owner.denied("manageAdmin", { ...add, email: supplier.email }, "duplicate", 400);
+    await owner.denied("manageAdmin", { ...add, email: other }, "duplicate", 400);
+    await owner.denied("manageAdmin", { ...add, superAdmin: true }, "invalid", 400);
+    expect((await owner.post("admins")).rows).toHaveLength(2);
+
+    allowed.shift();
+    expect(await owner.post("session")).toEqual({ local, user: null });
+    await owner.denied("admins", {}, "unauthorised", 401);
+    await owner.denied("manageAdmin", add, "unauthorised", 401);
+    await staff.denied("admins", {});
+  }, 15000);
+
+  it("grants a new ordinary administrator access only after email verification, without modifying the allowlist", async () => {
+    const owner = actor(false, [inbox]), staff = actor(false, [inbox]);
+    await owner.loginAdmin(inbox);
+    send.mockClear();
+    expect(await owner.post("manageAdmin", { ...add, email: email.toUpperCase() })).toEqual({ success: true });
+    await owner.denied("manageAdmin", add, "duplicate", 400);
+    await versionFor(owner, email, "pending");
+    expect(send).not.toHaveBeenCalled();
+    await staff.denied("login", { email, password, role: "admin" }, "credentials", 400);
+    const code = await staff.issue(email, "register");
+    await staff.denied("register", { company: { ...supplier, email }, code, password, agreed: true, noticeVersion }, "duplicate", 400);
+    const credentials = { email, password, role: "admin" };
+    await staff.post("reset", { ...credentials, code: await staff.issue(email, "reset", "admin") });
+    expect(await staff.post("session")).toEqual({ local: false, user: null });
+    await staff.post("login", credentials);
+    expect(await staff.post("session")).toEqual({ local: false, user: { email, role: "admin" } });
+    await versionFor(owner, email, "active");
+    expect((await staff.post("directory", { offset: 0 })).rows).toEqual([]);
+    await staff.denied("admins", {});
+    await staff.denied("manageAdmin", { ...add, email: "another@example.test" });
+    await owner.denied("manageAdmin", add, "duplicate", 400);
+  }, 15000);
+
+  it("rejects a pre-grant code and applies suspension to existing configured administrators", async () => {
+    const configured = "configured@example.test";
+    const allowed = [admin, configured];
+    const owner = actor(true, allowed), staff = actor(true, allowed), applicant = actor(true, allowed);
+    await owner.loginAdmin();
+    await staff.loginAdmin(configured);
+    const code = await applicant.issue(email, "reset", "admin");
+    await owner.post("manageAdmin", add);
+    await applicant.denied("reset", { email, password, role: "admin", code }, "invalidCode", 400);
+    await versionFor(owner, email, "pending");
+    const version = await versionFor(owner, configured, "active");
+    await owner.post("manageAdmin", { operation: "disable", email: configured, version });
+    await versionFor(owner, configured, "disabled");
+    expect(await staff.post("session")).toEqual({ local: true, user: null });
+    await staff.denied("login", { email: configured, password, role: "admin" }, "credentials", 400);
+    await owner.denied("manageAdmin", { ...add, email: configured }, "duplicate", 400);
+  }, 15000);
+
+  it("revokes all sessions and outstanding codes, rejects stale changes and requires a fresh reset after re-enabling", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const owner = actor(false, [inbox]), first = actor(false, [inbox]), second = actor(false, [inbox]);
+      await owner.loginAdmin(inbox);
+      await owner.post("manageAdmin", add);
+      await first.loginAdmin(email);
+      const login = { email, password, role: "admin" };
+      await second.post("login", login);
+      // Advance past the resend cooldown but stay within the ten-minute code lifetime.
+      vi.advanceTimersByTime(61_000);
+      const oldCode = await second.issue(email, "reset", "admin");
+      const active = await versionFor(owner, email, "active");
+      send.mockClear();
+      const disable = { operation: "disable", email, version: active };
+      expect(await owner.post("manageAdmin", disable)).toEqual({ success: true });
+      const disabled = await versionFor(owner, email, "disabled");
+      expect(disabled).not.toBe(active);
+      for (const session of [first, second]) {
+        expect(await session.post("session")).toEqual({ local: false, user: null });
+        await session.denied("directory", { offset: 0 }, "unauthorised", 401);
+      }
+      await first.denied("login", login, "credentials", 400);
+      await owner.denied("manageAdmin", { operation: "enable", email, version: active }, "conflict", 409);
+      expect(await owner.post("manageAdmin", { operation: "enable", email, version: disabled })).toEqual({ success: true });
+      await versionFor(owner, email, "pending");
+      await owner.denied("manageAdmin", disable, "conflict", 409);
+      expect(send).not.toHaveBeenCalled();
+      await first.denied("login", login, "credentials", 400);
+      const changed = { ...login, password: "New password 2!" };
+      await first.denied("reset", { ...changed, code: oldCode }, "invalidCode", 400);
+      vi.advanceTimersByTime(61_000);
+      await first.post("reset", { ...changed, code: await first.issue(email, "reset", "admin") });
+      for (const session of [first, second]) expect(await session.post("session")).toEqual({ local: false, user: null });
+      await first.denied("login", login, "credentials", 400);
+      await first.post("login", changed);
+      expect(await first.post("session")).toEqual({ local: false, user: { email, role: "admin" } });
+      const renewed = await versionFor(owner, email, "active");
+      await owner.post("manageAdmin", { ...disable, version: renewed });
+      vi.advanceTimersByTime(61_000);
+      const code = await first.issue(email, "reset", "admin");
+      await first.denied("reset", { ...changed, code }, "credentials", 400);
+      await versionFor(owner, email, "disabled");
+    } finally {
+      vi.useRealTimers();
+    }
+  }, 15000);
+});
+
 describe("Supplier portal HTTP workflow", () => {
+  it("keeps reset requests generic across portals and sets a login cookie only for the verified role", async () => {
+    const otherAdmin = "other-admin@example.test";
+    const browser = actor(false, [admin, otherAdmin]);
+    const reset = { purpose: "reset", role: "admin", email: admin };
+    await browser.denied("code", { ...reset, purpose: "register" }, "invalid", 400);
+    await browser.denied("code", { ...reset, role: "staff" }, "invalid", 400);
+    expect(send).not.toHaveBeenCalled();
+    expect(await browser.post("code", { ...reset, email: "unknown@example.test" })).toEqual({ success: true });
+    const wrongPortalCode = await browser.issue(otherAdmin, "reset", "supplier");
+    await browser.denied("reset", { email: otherAdmin, role: "supplier", password, code: wrongPortalCode }, "wrongPortal", 400);
+    const code = await browser.issue(admin, "reset", "admin");
+    expect(send).toHaveBeenCalledTimes(3);
+    await browser.denied("code", { ...reset, role: "supplier" }, "rateLimit", 429);
+    const credentials = { email: admin, role: "admin", password };
+    await browser.post("reset", { ...credentials, code });
+    await browser.denied("login", { ...credentials, role: "supplier", password: "Incorrect1!" }, "credentials", 400);
+    await browser.denied("login", { ...credentials, role: "supplier" }, "wrongPortal", 400);
+    expect(await browser.post("session")).toEqual({ local: false, user: null });
+    await browser.post("login", credentials);
+    expect(await browser.post("session")).toEqual({ local: false, user: { email: admin, role: "admin" } });
+  });
+
   it("uses both languages for every verification code, irrespective of the interface language", async () => {
     const user = actor(false);
     for (const [purpose, locale] of [["register", "en"], ["reset", "zh"]]) {

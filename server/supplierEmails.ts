@@ -1,6 +1,6 @@
 import { companyCopy } from "../src/i18n/supplierCompany.js";
 import { surveyCopy } from "../src/i18n/supplierSurvey.js";
-import { ASTRAQ_HOME_URL, SUPPLIER_PATH } from "../src/lib/aboutNavigation.js";
+import { ASTRAQ_HOME_URL, supplierAccessPath } from "../src/lib/aboutNavigation.js";
 import { STORE_ENQUIRY_EMAIL } from "../src/lib/storeEnquiry.js";
 import { companyDisplayValues } from "../src/lib/supplierApplication.js";
 import { certificateLabel } from "../src/lib/supplierCertificates.js";
@@ -9,7 +9,7 @@ import { documentSlots, productFileSlot, type Product } from "../src/lib/supplie
 import type { SupplierRecord } from "../src/lib/supplierWorkspace.js";
 import type { SupplierEmail } from "./supplier.js";
 
-const portal = new URL(SUPPLIER_PATH + "?login=1", ASTRAQ_HOME_URL).href;
+const portal = new URL(supplierAccessPath("admin"), ASTRAQ_HOME_URL).href;
 const logo = new URL("/astraq-logo.png", ASTRAQ_HOME_URL).href;
 const signature = "ASTRAQ Procurement Team / 采购团队\n" + STORE_ENQUIRY_EMAIL;
 

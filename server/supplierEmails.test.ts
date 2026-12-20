@@ -81,7 +81,7 @@ describe("Procurement submission messages", () => {
         "2591", "222", "A customer", "24.5", "2.63", "GB/T 19001", "Q-21", "2023-12-12", "2030-01-01", "ENV-123",
         "Clean production", "长期有效", "Australian business registration", ...record.files.map(file => file.name),
         "2026-01-10 11:47:13", "Revision  12",
-        "https://www.astraq.com.au/supplier-registration?login=1"]) {
+        "https://www.astraq.com.au/supplier-registration?login=admin"]) {
         expect(version).toContain(value);
       }
       expect(version).not.toMatch(/private-account-id|Private earlier comment|other:|AT01D|d-mixer\/drum\/drum/);

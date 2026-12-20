@@ -1,8 +1,8 @@
-import { ASTRAQ_HOME_URL, SUPPLIER_PATH } from "../src/lib/aboutNavigation.js";
+import { ASTRAQ_HOME_URL, supplierAccessPath } from "../src/lib/aboutNavigation.js";
 import { STORE_ENQUIRY_EMAIL } from "../src/lib/storeEnquiry.js";
 import type { ReviewDecision } from "../src/lib/supplierWorkspace.js";
 
-const portal = new URL(SUPPLIER_PATH + "?login=1", ASTRAQ_HOME_URL).href;
+const portal = new URL(supplierAccessPath("supplier"), ASTRAQ_HOME_URL).href;
 const logo = new URL("/astraq-logo.png", ASTRAQ_HOME_URL).href;
 const subject = "ASTRAQ | Supplier application update · 供应商申请审核通知";
 const preview = "The ASTRAQ procurement team has reviewed your application. ASTRAQ 采购团队已完成本次审核，请登录供应商平台查看详情。";

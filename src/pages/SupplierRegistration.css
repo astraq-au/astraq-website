@@ -69,7 +69,11 @@
   margin-right: clamp(8px, 0.9vw, 20px);
   background: #ffffff68;
 }
-.supplier-bar .supplier-toggle { display: none; }
+.supplier-bar :is(.supplier-toggle, .supplier-access-compact) { display: none; }
+@media (max-width: 640px) {
+  .supplier-bar .supplier-access { display: none; }
+  .supplier-bar .supplier-access-compact { display: flex; }
+}
 .supplier-dialog {
   --blue: #1068a5;
   background: white;

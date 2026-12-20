@@ -1,20 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Building2, CheckCircle2, CircleAlert, LogOut, RefreshCw, ShieldCheck, X } from "lucide-react";
+import { ArrowLeft, Building2, CheckCircle2, CircleAlert, LogOut, RefreshCw, ShieldCheck, Users, X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "../components/ui/dialog";
 import SupplierDirectory, { formatTime, ReviewHistory, Status } from "../components/SupplierDirectory";
+import SupplierAdmins from "../components/SupplierAdmins";
 import SupplierSurvey from "../components/SupplierSurvey";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 import { useLanguage } from "../i18n/LanguageContext";
 import { workspaceCopy } from "../i18n/supplierWorkspace";
 import { surveyCopy } from "../i18n/supplierSurvey";
-import { SUPPLIER_PATH } from "../lib/aboutNavigation";
+import { SUPPLIER_PATH, supplierAccessPath } from "../lib/aboutNavigation";
 import { supplierError, supplierRequest } from "../lib/supplierClient";
 import { uploadAttachment, downloadAttachment } from "../lib/supplierTransfers";
-import type { PortalSession, ReviewDecision, SupplierList, SupplierRecord, SupplierSummary } from "../lib/supplierWorkspace";
+import type { AdminOperation, AdminRow, PortalSession, ReviewDecision, SupplierList, SupplierRecord, SupplierSummary } from "../lib/supplierWorkspace";
 import "./SupplierRegistration.css";
 import "./SupplierWorkspace.css";
-
-const login = SUPPLIER_PATH + "?login=1";
 
 function downloadFile(name: string, url: string) {
   const link = document.createElement("a");
@@ -24,7 +23,8 @@ function downloadFile(name: string, url: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
-type Message = "saved" | "sent" | "uploaded" | "removed" | "reviewed" | "notified" | "mailFailed" | "submissionMailFailed";
+type Message = "saved" | "sent" | "uploaded" | "removed" | "reviewed" | "notified" | "mailFailed" | "submissionMailFailed"
+  | "adminAdded" | "adminEnabled" | "adminDisabled";
 
 export default function SupplierWorkspace() {
   const { language } = useLanguage();
@@ -32,6 +32,8 @@ export default function SupplierWorkspace() {
   const copy = workspaceCopy[locale];
   const [session, setSession] = useState<PortalSession>();
   const [directory, setDirectory] = useState<SupplierList>({ rows: [], next: null });
+  const [showAdmins, setShowAdmins] = useState(false);
+  const [admins, setAdmins] = useState<AdminRow[]>([]);
   const [record, setRecord] = useState<SupplierRecord>();
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -44,6 +46,7 @@ export default function SupplierWorkspace() {
   const [confirm, setConfirm] = useState(false);
   const running = useRef(false);
   const admin = session?.user?.role === "admin";
+  const superAdmin = admin && session?.user?.superAdmin === true;
   const title = !session?.user ? copy.home : admin ? copy.admin : copy.title;
   const editable = !admin && (record?.status === "draft" || record?.status === "returned");
 
@@ -65,7 +68,13 @@ export default function SupplierWorkspace() {
     setError(undefined);
     setMessage(undefined);
     try { await task(); }
-    catch (problem) { setError(problem); }
+    catch (problem) {
+      if (admin && problem instanceof Error && problem.message === "unauthorised") {
+        window.location.replace(supplierAccessPath("admin"));
+        return;
+      }
+      setError(problem);
+    }
     finally { running.current = false; setBusy(false); setTransfer(""); }
   }
 
@@ -77,6 +86,29 @@ export default function SupplierWorkspace() {
       page.rows.forEach(row => byId.set(row.id, row));
       return { ...page, rows: [...byId.values()] };
     });
+  }
+
+  async function loadAdmins() {
+    const result = await supplierRequest<{ rows: AdminRow[] }>("admins");
+    setAdmins(result.rows);
+    setShowAdmins(true);
+  }
+
+  async function changeAdmin(operation: AdminOperation, email: string, version?: string) {
+    let changed = false;
+    await run(async () => {
+      try {
+        await supplierRequest("manageAdmin", { operation, email, version });
+        changed = true;
+      } catch (problem) {
+        if (problem instanceof Error && problem.message === "duplicate") throw new Error("adminDuplicate");
+        if (problem instanceof Error && problem.message === "conflict") await loadAdmins();
+        throw problem;
+      }
+      await loadAdmins();
+      setMessage(operation === "add" ? "adminAdded" : operation === "disable" ? "adminDisabled" : "adminEnabled");
+    });
+    return changed;
   }
 
   async function openRecord(id?: string) {
@@ -91,7 +123,7 @@ export default function SupplierWorkspace() {
   useEffect(() => {
     void run(async () => {
       const result = await supplierRequest<PortalSession>("session");
-      if (!result.user) { window.location.replace(login); return; }
+      if (!result.user) { window.location.replace(supplierAccessPath("supplier")); return; }
       setSession(result);
       if (result.user.role === "admin") await loadDirectory();
       else await openRecord();
@@ -103,18 +135,21 @@ export default function SupplierWorkspace() {
   }, []);
 
   useEffect(() => {
-    if (!session?.user) return;
+    const signedIn = session?.user;
+    if (!signedIn) return;
     let active = true;
     const recheck = async () => {
       const result = await supplierRequest<PortalSession>("session").catch(() => undefined);
       if (!active || !result) return;
-      if (result.user?.email !== session.user?.email || result.user?.role !== session.user?.role) {
+      if (result.user?.email !== signedIn.email || result.user?.role !== signedIn.role ||
+          result.user?.superAdmin !== signedIn.superAdmin) {
         setPhoto(undefined);
         setRecord(undefined);
         setDirectory({ rows: [], next: null });
+        setAdmins([]);
         setSession(undefined);
         setDirty(false);
-        requestAnimationFrame(() => window.location.replace(login));
+        requestAnimationFrame(() => window.location.replace(supplierAccessPath(signedIn.role)));
       }
     };
     window.addEventListener("focus", recheck);
@@ -125,6 +160,7 @@ export default function SupplierWorkspace() {
     if (dirty && !window.confirm(copy.leave)) return;
     void run(async () => {
       await supplierRequest("logout");
+      setAdmins([]);
       setDirty(false);
       setRecord(undefined);
       setSession(undefined);
@@ -214,7 +250,7 @@ export default function SupplierWorkspace() {
           {session?.user && <div className="sp-identity" data-role={session.user.role}>
             <strong>
               {admin ? <ShieldCheck size={18} aria-hidden="true" /> : <Building2 size={18} aria-hidden="true" />}
-              {copy.role[session.user.role]}
+              {superAdmin ? copy.superAdmin : copy.role[session.user.role]}
             </strong>
             <bdi>{session.user.email}</bdi>
           </div>}
@@ -227,7 +263,19 @@ export default function SupplierWorkspace() {
       <main>
         {session?.local && <p className="sp-trial">{copy.local}</p>}
         {!session && !error && <p role="status">{copy.loading}</p>}
-        {session?.user && <div className="sp-account">
+        {superAdmin && !record && <nav className="sp-sections" aria-label={copy.admin}>
+          <button type="button" aria-pressed={!showAdmins} disabled={busy} onClick={() => {
+            setShowAdmins(false);
+            setError(undefined);
+            setMessage(undefined);
+          }}><Building2 size={18} aria-hidden="true" />{copy.list}</button>
+          <button type="button" aria-pressed={showAdmins} disabled={busy} onClick={() => void run(loadAdmins)}>
+            <Users size={18} aria-hidden="true" />{copy.manageAdmins}
+          </button>
+        </nav>}
+        {superAdmin && showAdmins && <SupplierAdmins locale={locale} rows={admins} busy={busy}
+          onChange={changeAdmin} onRefresh={() => void run(loadAdmins)} />}
+        {session?.user && (!superAdmin || record) && <div className="sp-account">
           {admin && record && <button className="sp-link" disabled={busy} onClick={back}>
             <ArrowLeft size={17} aria-hidden="true" />{copy.back}
           </button>}
@@ -237,7 +285,7 @@ export default function SupplierWorkspace() {
               <RefreshCw size={15} />{copy.reload}
             </button>}
         </div>}
-        {admin && session?.user && <div hidden={!!record}>
+        {admin && session?.user && <div hidden={!!record || showAdmins}>
           <SupplierDirectory locale={locale} viewer={session.user.email} directory={directory} busy={busy}
             onOpen={id => void run(() => openRecord(id))} onLoad={offset => void run(() => loadDirectory(offset))} />
         </div>}
@@ -297,8 +345,8 @@ export default function SupplierWorkspace() {
           role={error || mailProblem ? "alert" : "status"}>
           {error || mailProblem ? <CircleAlert size={19} /> : <CheckCircle2 size={19} />}
           <span>{error ? supplierError(error, locale) : message && copy[message]}</span>
-          {expired && <a href={login}>{copy.signIn}</a>}
-          {!!error && !record && !expired && <button onClick={() => window.location.reload()}>{copy.again}</button>}
+          {expired && <a href={supplierAccessPath(session?.user?.role ?? "supplier")}>{copy.signIn}</a>}
+          {!!error && !record && !expired && !showAdmins && <button onClick={() => window.location.reload()}>{copy.again}</button>}
           <button aria-label={locale === "zh" ? "关闭" : "Close"} onClick={() => { setError(undefined); setMessage(undefined); }}>
             <X size={17} />
           </button>

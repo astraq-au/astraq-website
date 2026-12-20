@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { supplierReviewEmail } from "./supplierReviewEmail";
 
 describe("Supplier review notifications", () => {
-  const portal = "https://www.astraq.com.au/supplier-registration?login=1";
+  const portal = "https://www.astraq.com.au/supplier-registration?login=supplier";
 
   it.each([
     ["approved", "Application approved", "查看申请"],

@@ -1,24 +1,21 @@
 import { useRef, useState } from "react";
 import * as Nav from "@radix-ui/react-navigation-menu";
-import { ChevronDown, Menu, ShieldCheck, UserRound, X } from "lucide-react";
+import { Building2, ChevronDown, Menu, ShieldCheck, UserRound, X } from "lucide-react";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useHeaderScroll } from "../hooks/useHeaderScroll";
 import { supplierCopy } from "../i18n/supplier";
-import { ASTRAQ_HOME_URL } from "../lib/aboutNavigation";
+import { ASTRAQ_HOME_URL, readSupplierAccess, type SupplierAccess } from "../lib/aboutNavigation";
 import { WORKSPACE_PATH } from "../lib/supplierClient";
 import { SupplierAuthDialog, useSupplierSession } from "./SupplierAuth";
 import { STORE_ENQUIRY_EMAIL, STORE_ENQUIRY_PAGE_URL } from "../lib/storeEnquiry";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
 
-type Topic = keyof typeof supplierCopy.en.help | "login" | "reset";
+type Topic = keyof typeof supplierCopy.en.help | SupplierAccess;
 type Section = "principles" | "feedback";
 
 function initialDialog(): Topic | null {
-  const query = new URLSearchParams(window.location.search);
-  if (query.get("reset") === "1") return "reset";
-  if (query.get("login") === "1") return "login";
-  return null;
+  return readSupplierAccess(new URLSearchParams(window.location.search));
 }
 
 export default function SupplierHeader({ onNavigate }: { onNavigate: (section: Section) => void }) {
@@ -55,19 +52,24 @@ export default function SupplierHeader({ onNavigate }: { onNavigate: (section: S
     onNavigate(section);
   }
 
-  function showHelp(key: Topic) {
+  function showHelp(key: keyof typeof copy.help) {
     closeMenu();
     setTopic(key);
   }
 
+  function changeAccess(access: SupplierAccess | null) {
+    closeMenu();
+    setTopic(access);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("login");
+    url.searchParams.delete("reset");
+    if (access) url.searchParams.set(access.mode, access.role);
+    window.history.replaceState(window.history.state, "", url);
+  }
+
   function closeDialog() {
-    setTopic(null);
-    if (initialDialog()) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete("login");
-      url.searchParams.delete("reset");
-      window.history.replaceState(window.history.state, "", url);
-    }
+    if (topic && typeof topic === "object") changeAccess(null);
+    else setTopic(null);
   }
 
   return (
@@ -104,14 +106,28 @@ export default function SupplierHeader({ onNavigate }: { onNavigate: (section: S
                 <a href={STORE_ENQUIRY_PAGE_URL} target="_blank" rel="noopener noreferrer" onClick={closeMenu}>{nav.contact}</a>
               </Nav.Content>
             </Nav.Item>
-            {!session?.user && <Nav.Item><button onClick={() => showHelp("reset")}>{nav.forgot}</button></Nav.Item>}
           </Nav.List>
         </Nav.Root>
         <div className="supplier-tools">
-          <button onClick={() => session?.user ? window.location.assign(WORKSPACE_PATH) : showHelp("login")}>
-            {session?.user?.role === "admin" ? <><ShieldCheck size={18} aria-hidden="true" />{nav.admin}</>
-              : <><UserRound size={18} aria-hidden="true" />{session?.user ? nav.workspace : nav.account}</>}
-          </button>
+          {session?.user ? (
+            <button onClick={() => window.location.assign(WORKSPACE_PATH)}>
+              {session.user.role === "admin" ? <><ShieldCheck size={18} aria-hidden="true" />{nav.admin}</>
+                : <><Building2 size={18} aria-hidden="true" />{nav.workspace}</>}
+            </button>
+          ) : <>
+            <button className="supplier-access" aria-haspopup="dialog"
+              onClick={() => changeAccess({ mode: "login", role: "supplier" })}>
+              <Building2 size={18} aria-hidden="true" />{nav.supplierLogin}
+            </button>
+            <button className="supplier-access" aria-haspopup="dialog"
+              onClick={() => changeAccess({ mode: "login", role: "admin" })}>
+              <ShieldCheck size={18} aria-hidden="true" />{nav.adminLogin}
+            </button>
+            <button className="supplier-access-compact" aria-haspopup="dialog"
+              onClick={() => changeAccess({ mode: "login", role: "supplier" })}>
+              <UserRound size={18} aria-hidden="true" />{nav.account}
+            </button>
+          </>}
           <LanguageSwitcher />
           <button ref={toggle} className="supplier-toggle" aria-label={mobileOpen ? nav.close : nav.menu}
             aria-controls="supplier-nav" aria-expanded={mobileOpen}
@@ -121,8 +137,8 @@ export default function SupplierHeader({ onNavigate }: { onNavigate: (section: S
         </div>
       </div>
       <Dialog open={topic !== null} onOpenChange={open => { if (!open) closeDialog(); }}>
-        {topic === "login" || topic === "reset" ? (
-          <SupplierAuthDialog initial={topic} locale={locale} local={!!session?.local} />
+        {topic && typeof topic === "object" ? (
+          <SupplierAuthDialog access={topic} onAccess={changeAccess} locale={locale} local={!!session?.local} />
         ) : topic && (
           <DialogContent className="supplier-dialog" showCloseButton={false}>
             <DialogClose className="supplier-close" aria-label={nav.close}><X size={20} /></DialogClose>

@@ -27,7 +27,15 @@ export type SupplierRecord = SupplierSummary & {
 };
 export type PortalSession = {
   local: boolean;
-  user: { email: string; role: "admin" | "supplier" } | null;
+  user: { email: string; role: "admin" | "supplier"; superAdmin?: boolean } | null;
 };
+export type AdminRow = {
+  email: string;
+  superAdmin: boolean;
+  status: "active" | "pending" | "disabled";
+  version: string;
+  updatedAt?: string;
+};
+export type AdminOperation = "add" | "disable" | "enable";
 export type SupplierList = { rows: SupplierSummary[]; next: number | null };
 export type ReviewDecision = "approved" | "returned" | "rejected";

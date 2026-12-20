@@ -11,6 +11,7 @@ export function sqliteBackend(db: DatabaseSync): RecordBackend {
     CREATE TABLE IF NOT EXISTS records (k TEXT PRIMARY KEY, v TEXT NOT NULL, expires INTEGER NOT NULL);
     CREATE INDEX IF NOT EXISTS expiry ON records(expires);
     CREATE TABLE IF NOT EXISTS accounts (seq INTEGER PRIMARY KEY, id TEXT UNIQUE NOT NULL);
+    CREATE TABLE IF NOT EXISTS admins (id TEXT PRIMARY KEY NOT NULL);
   `);
   const read = db.prepare("SELECT v, expires FROM records WHERE k=? AND (expires=0 OR expires>?)");
   const remove = db.prepare("DELETE FROM records WHERE k=?");
@@ -62,6 +63,18 @@ export function sqliteBackend(db: DatabaseSync): RecordBackend {
     async listAccounts(offset, limit) {
       return db.prepare("SELECT id FROM accounts ORDER BY seq DESC LIMIT ? OFFSET ?")
         .all(limit, offset).map(row => String(row.id));
+    },
+    async listAdminIds() {
+      return db.prepare("SELECT id FROM admins ORDER BY id").all().map(row => String(row.id));
+    },
+    async saveAdmin(id, expected, sealed) {
+      return transaction(() => {
+        const key = "account:" + id;
+        if ((get(key)?.slice(0, 64) ?? "") !== expected) return false;
+        save(key, sealed);
+        db.prepare("INSERT INTO admins(id) VALUES(?) ON CONFLICT(id) DO NOTHING").run(id);
+        return true;
+      });
     },
   };
 }

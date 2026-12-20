@@ -3,6 +3,7 @@ import { supplierAuthCopy } from "../i18n/supplierAuth";
 export { WORKSPACE_PATH } from "./supplierWorkspace";
 
 const messages = {
+  adminDuplicate: ["此邮箱已关联账号。请查阅管理员名单，或使用未注册为供应商的工作邮箱。", "This email is already in use. Check the admin list or use a work email that is not registered to a supplier."],
   invalid: ["请核对所填内容后重试。", "Please check the details you entered."],
   invalidCode: ["验证码无效或已过期，请重新获取。", "Invalid or expired code. Request a new code."],
   credentials: ["请检查邮箱和密码，或使用忘记密码功能。", "Check your email and password or reset your password."],

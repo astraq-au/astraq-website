@@ -16,6 +16,8 @@ export type FileChange = {
 };
 export interface SupplierDirectory extends SupplierStore {
   listAccounts(offset: number, limit: number): Promise<string[]>;
+  listAdminIds(): Promise<string[]>;
+  saveAdmin(id: string, expected: string | null, next: string): Promise<boolean>;
   commit(key: string, expected: string | null, next: string, file?: FileChange): Promise<boolean>;
 }
 
@@ -25,6 +27,8 @@ export interface RecordBackend {
     newAccount: string | null, file?: FileChange): Promise<boolean>;
   increment(key: string, seconds: number): Promise<number>;
   listAccounts(offset: number, limit: number): Promise<string[]>;
+  listAdminIds(): Promise<string[]>;
+  saveAdmin(id: string, expectedTag: string, sealed: string): Promise<boolean>;
 }
 
 // Bind ciphertext to its storage key. A keyed revision tag lets both engines
@@ -68,6 +72,13 @@ export function encryptedDirectory(backend: RecordBackend, secret: string): Supp
     commit: (key, previous, next, file) => write(key, previous, next, 0, file),
     increment: (key, seconds) => backend.increment(key, seconds),
     listAccounts: (offset, limit) => backend.listAccounts(offset, limit),
+    listAdminIds: () => backend.listAdminIds(),
+    async saveAdmin(id, expected, next) {
+      // Only the opaque account HMAC belongs in the index.
+      if (!/^[a-f0-9]{64}$/.test(id)) throw new Error("Invalid administrator ID");
+      const key = "account:" + id;
+      return backend.saveAdmin(id, expected === null ? "" : tag(key, expected), seal(key, next)!);
+    },
   };
 }
 
@@ -113,6 +124,12 @@ const countScript = `
 local n = redis.call("INCR", KEYS[1])
 if n == 1 then redis.call("EXPIRE", KEYS[1], ARGV[1]) end
 return n`;
+const adminScript = `
+local current = redis.call("GET", KEYS[1])
+if (current and string.sub(current, 1, 64) or "") ~= ARGV[1] then return 0 end
+redis.call("SADD", KEYS[2], ARGV[3])
+redis.call("SET", KEYS[1], ARGV[2])
+return 1`;
 
 export class SupplierCapacityError extends Error {}
 
@@ -152,5 +169,10 @@ export function redisDirectory(url: string, token: string, secret: string) {
     },
     increment: (key, seconds) => command<number>("EVAL", countScript, 1, prefix + key, seconds),
     listAccounts: (offset, limit) => command<string[]>("LRANGE", prefix + "accounts", offset, offset + limit - 1),
+    listAdminIds: async () => (await command<string[]>("SMEMBERS", prefix + "admins")).sort(),
+    async saveAdmin(id, expected, sealed) {
+      return await command<number>("EVAL", adminScript, 2, prefix + "account:" + id, prefix + "admins",
+        expected, sealed, id) === 1;
+    },
   }, secret);
 }

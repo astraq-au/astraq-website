@@ -105,7 +105,28 @@
   color-scheme: light;
 }
 .supplier-auth-dialog h2 { font-size: 23px; line-height: 1.3; }
-.supplier-auth-dialog h2 + p { margin-top: -10px; font-size: 15px; }
+.sa-portals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid #d4e0eb; }
+.sa-portals button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 2px;
+  min-height: 46px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: #465e73;
+  font-size: 16px;
+  font-weight: 500;
+}
+.sa-portals button:hover:enabled { color: var(--blue); background: #f4f8fb; }
+.sa-portals button[aria-pressed=true] {
+  border-color: var(--blue);
+  color: #075e9a;
+  background: #edf6fd;
+  font-weight: 600;
+}
+.supplier-auth-dialog .sa-portals + p { font-size: 15px; }
 .supplier-auth-dialog .sa-fields { grid-template-columns: minmax(0, 1fr); }
 .supplier-auth-dialog form > .supplier-button { margin-top: 20px; padding: 11px 16px; width: 100%; }
 .supplier-auth-dialog :is(button, a):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
@@ -131,6 +152,7 @@
   .supplier-auth-dialog form > .supplier-button { margin-top: 14px; }
 }
 @media (max-width: 420px) {
+  .sa-portals button { font-size: 14px; gap: 5px; }
   .supplier-dialog.supplier-auth-dialog { padding: 20px 16px; gap: 14px; }
   .sa-code { gap: 7px; }
   .sa-code button { font-size: 14px; padding-inline: 9px; }
