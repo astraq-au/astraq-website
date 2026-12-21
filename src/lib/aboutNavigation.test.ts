@@ -12,7 +12,14 @@ describe("supplier portal links", () => {
     expect(readSupplierAccess(new URLSearchParams(mode + "=unknown"))).toBeNull();
   });
 
-  it("does not open a dialog for an ordinary supplier portal visit", () => {
+  it("keeps each password reset and login link on the same role's page", () => {
+    for (const role of ["supplier", "admin"] as const) {
+      expect(supplierAccessPath(role)).toBe("/supplier-registration?login=" + role);
+      expect(supplierAccessPath(role, "reset")).toBe("/supplier-registration?reset=" + role);
+    }
+  });
+
+  it("does not select a login page for an ordinary supplier portal visit", () => {
     expect(readSupplierAccess(new URLSearchParams("source=home"))).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
 import { Toaster } from "./components/ui/sonner";
 import { TooltipProvider } from "./components/ui/tooltip";
 import NotFound from "./pages/NotFound";
-import { Redirect, Route, Switch, useRoute } from "wouter";
+import { Redirect, Route, Switch, useRoute, useSearch } from "wouter";
 import { SHOW_AI_PAGES } from "./siteConfig";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -23,12 +23,13 @@ import News from "./pages/News";
 import { FONT_FAMILY } from "./lib/typography";
 import { lazy, Suspense } from "react";
 import { ALLIANCE_PATH } from "./lib/allianceNavigation";
-import { ASTRAQ_HOME_URL, SUPPLIER_APPLICATION_PATH, SUPPLIER_PATH } from "./lib/aboutNavigation";
+import { ASTRAQ_HOME_URL, readSupplierAccess, SUPPLIER_APPLICATION_PATH, SUPPLIER_PATH } from "./lib/aboutNavigation";
 import { WORKSPACE_PATH } from "./lib/supplierWorkspace";
 import { PRIVACY_PATH } from "./lib/siteDocuments";
 
 const Alliance = lazy(() => import("./pages/Alliance"));
 const SupplierRegistration = lazy(() => import("./pages/SupplierRegistration"));
+const SupplierLogin = lazy(() => import("./pages/SupplierLogin"));
 const SupplierApplication = lazy(() => import("./pages/SupplierApplication"));
 const SupplierWorkspace = lazy(() => import("./pages/SupplierWorkspace"));
 const Privacy = lazy(() => import("./pages/Privacy"));
@@ -37,11 +38,15 @@ function Router() {
   const [supplierPage] = useRoute(SUPPLIER_PATH);
   const [supplierApplication] = useRoute(SUPPLIER_APPLICATION_PATH);
   const [supplierWorkspace] = useRoute(WORKSPACE_PATH);
+  const search = useSearch();
   if (supplierPage || supplierApplication || supplierWorkspace) {
+    const access = supplierPage && readSupplierAccess(new URLSearchParams(search));
     return (
       <Suspense fallback={<main className="min-h-screen bg-white" aria-busy="true" />}>
-        {supplierWorkspace ? <SupplierWorkspace /> : supplierApplication ? <SupplierApplication /> : <SupplierRegistration />}
-        <Footer logoHref={ASTRAQ_HOME_URL} />
+        {access ? <SupplierLogin key={access.role} access={access} /> : <>
+          {supplierWorkspace ? <SupplierWorkspace /> : supplierApplication ? <SupplierApplication /> : <SupplierRegistration />}
+          <Footer logoHref={ASTRAQ_HOME_URL} />
+        </>}
       </Suspense>
     );
   }

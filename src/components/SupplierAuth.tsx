@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, Building2, Check, Eye, EyeOff, ShieldCheck, X } from "lucide-react";
-import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
-import { supplierCopy } from "../i18n/supplier";
+import { Check, Eye, EyeOff, X } from "lucide-react";
 import { supplierAuthCopy } from "../i18n/supplierAuth";
 import { companyCopy, type SupplierLocale } from "../i18n/supplierCompany";
-import { newSupplierLink, type PortalRole, type SupplierAccess } from "../lib/aboutNavigation";
+import type { PortalRole, SupplierAccess } from "../lib/aboutNavigation";
 import { supplierRequest, supplierError, WORKSPACE_PATH } from "../lib/supplierClient";
 import { checkNewPassword, PASSWORD_INPUT_LIMIT } from "../lib/supplierPassword";
 import type { PortalSession } from "../lib/supplierWorkspace";
@@ -214,58 +212,10 @@ export function SupplierAuthFields({ account, onEmail, checked, busy, local }: {
   );
 }
 
-type AuthProps = { access: SupplierAccess; locale: SupplierLocale; local: boolean };
-
-export function SupplierAuthDialog({ access, onAccess, locale, local }: AuthProps & {
-  onAccess: (access: SupplierAccess) => void;
-}) {
-  const { role, mode } = access;
-  const [email, setEmail] = useState("");
-  const [resetDone, setResetDone] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const copy = supplierAuthCopy[locale];
-  const other = supplierCopy[locale];
-  const login = mode === "login";
-  const admin = role === "admin";
-
-  function selectRole(next: PortalRole) {
-    if (role === next || busy) return;
-    setEmail("");
-    setResetDone(false);
-    onAccess({ mode, role: next });
-  }
-
-  return (
-    <DialogContent className="supplier-dialog supplier-auth-dialog" showCloseButton={false}
-      onEscapeKeyDown={event => { if (busy) event.preventDefault(); }}
-      onInteractOutside={event => { if (busy) event.preventDefault(); }}>
-      <DialogTitle>{login ? copy.loginTitle : copy.resetTitle}</DialogTitle>
-      <div className="sa-portals" role="group" aria-label={copy.choosePortal}>
-        <button type="button" aria-pressed={!admin} disabled={busy} onClick={() => selectRole("supplier")}>
-          <Building2 size={18} aria-hidden="true" />{copy.portals.supplier}
-        </button>
-        <button type="button" aria-pressed={admin} disabled={busy} onClick={() => selectRole("admin")}>
-          <ShieldCheck size={18} aria-hidden="true" />{copy.portals.admin}
-        </button>
-      </div>
-      <DialogDescription>{login ? copy.loginHint[role] : copy.resetHint[role]}</DialogDescription>
-      {local && <p className="sa-trial">{copy.trial}{admin && !login && <> {copy.trialAdmin}</>}</p>}
-      {resetDone && <p className="sa-status" role="status">{copy.changed}</p>}
-      <AccessForm key={role + mode} locale={locale} access={access} local={local} email={email} setEmail={setEmail}
-        busy={busy} setBusy={setBusy} onReset={() => { setResetDone(true); onAccess({ mode: "login", role }); }} />
-      <div className="sa-links">
-        <button type="button" disabled={busy} onClick={() => {
-          setResetDone(false);
-          onAccess({ mode: login ? "reset" : "login", role });
-        }}>{login ? admin ? copy.adminReset : other.nav.forgot : copy.loginBack}</button>
-        {!admin && <a {...newSupplierLink}>{other.start}<ArrowRight size={15} aria-hidden="true" /></a>}
-      </div>
-      <DialogClose className="supplier-close" disabled={busy} aria-label={other.nav.close}><X size={20} /></DialogClose>
-    </DialogContent>
-  );
-}
-
-function AccessForm({ access, locale, local, email, setEmail, busy, setBusy, onReset }: AuthProps & {
+export function AccessForm({ access, locale, local, email, setEmail, busy, setBusy, onReset }: {
+  access: SupplierAccess;
+  locale: SupplierLocale;
+  local: boolean;
   email: string;
   setEmail: (value: string) => void;
   busy: boolean;
@@ -293,7 +243,7 @@ function AccessForm({ access, locale, local, email, setEmail, busy, setBusy, onR
       const details = { email: email.trim(), password: account.password, role };
       if (mode === "login") {
         await supplierRequest("login", details);
-        window.location.assign(WORKSPACE_PATH);
+        window.location.replace(WORKSPACE_PATH);
       } else {
         await supplierRequest("reset", { ...details, code: account.code });
         onReset();

@@ -1,22 +1,18 @@
 import { useRef, useState } from "react";
 import * as Nav from "@radix-ui/react-navigation-menu";
-import { Building2, ChevronDown, Menu, ShieldCheck, UserRound, X } from "lucide-react";
+import { Building2, ChevronDown, Menu, ShieldCheck, X } from "lucide-react";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useHeaderScroll } from "../hooks/useHeaderScroll";
 import { supplierCopy } from "../i18n/supplier";
-import { ASTRAQ_HOME_URL, readSupplierAccess, type SupplierAccess } from "../lib/aboutNavigation";
+import { ASTRAQ_HOME_URL, supplierAccessPath } from "../lib/aboutNavigation";
 import { WORKSPACE_PATH } from "../lib/supplierClient";
-import { SupplierAuthDialog, useSupplierSession } from "./SupplierAuth";
+import { useSupplierSession } from "./SupplierAuth";
 import { STORE_ENQUIRY_EMAIL, STORE_ENQUIRY_PAGE_URL } from "../lib/storeEnquiry";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
 
-type Topic = keyof typeof supplierCopy.en.help | SupplierAccess;
+type Topic = keyof typeof supplierCopy.en.help;
 type Section = "principles" | "feedback";
-
-function initialDialog(): Topic | null {
-  return readSupplierAccess(new URLSearchParams(window.location.search));
-}
 
 export default function SupplierHeader({ onNavigate }: { onNavigate: (section: Section) => void }) {
   const { language } = useLanguage();
@@ -27,7 +23,7 @@ export default function SupplierHeader({ onNavigate }: { onNavigate: (section: S
   const [mobileOpen, setMobileOpen] = useState(false);
   const scrolled = useHeaderScroll();
   const [submenu, setSubmenu] = useState("");
-  const [topic, setTopic] = useState<Topic | null>(initialDialog);
+  const [topic, setTopic] = useState<Topic | null>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const navRoot = useRef<HTMLElement>(null);
 
@@ -52,24 +48,9 @@ export default function SupplierHeader({ onNavigate }: { onNavigate: (section: S
     onNavigate(section);
   }
 
-  function showHelp(key: keyof typeof copy.help) {
+  function showHelp(key: Topic) {
     closeMenu();
     setTopic(key);
-  }
-
-  function changeAccess(access: SupplierAccess | null) {
-    closeMenu();
-    setTopic(access);
-    const url = new URL(window.location.href);
-    url.searchParams.delete("login");
-    url.searchParams.delete("reset");
-    if (access) url.searchParams.set(access.mode, access.role);
-    window.history.replaceState(window.history.state, "", url);
-  }
-
-  function closeDialog() {
-    if (topic && typeof topic === "object") changeAccess(null);
-    else setTopic(null);
   }
 
   return (
@@ -114,20 +95,14 @@ export default function SupplierHeader({ onNavigate }: { onNavigate: (section: S
               {session.user.role === "admin" ? <><ShieldCheck size={18} aria-hidden="true" />{nav.admin}</>
                 : <><Building2 size={18} aria-hidden="true" />{nav.workspace}</>}
             </button>
-          ) : <>
-            <button className="supplier-access" aria-haspopup="dialog"
-              onClick={() => changeAccess({ mode: "login", role: "supplier" })}>
+          ) : <div className="supplier-access">
+            <a href={supplierAccessPath("supplier")}>
               <Building2 size={18} aria-hidden="true" />{nav.supplierLogin}
-            </button>
-            <button className="supplier-access" aria-haspopup="dialog"
-              onClick={() => changeAccess({ mode: "login", role: "admin" })}>
+            </a>
+            <a href={supplierAccessPath("admin")}>
               <ShieldCheck size={18} aria-hidden="true" />{nav.adminLogin}
-            </button>
-            <button className="supplier-access-compact" aria-haspopup="dialog"
-              onClick={() => changeAccess({ mode: "login", role: "supplier" })}>
-              <UserRound size={18} aria-hidden="true" />{nav.account}
-            </button>
-          </>}
+            </a>
+          </div>}
           <LanguageSwitcher />
           <button ref={toggle} className="supplier-toggle" aria-label={mobileOpen ? nav.close : nav.menu}
             aria-controls="supplier-nav" aria-expanded={mobileOpen}
@@ -136,10 +111,8 @@ export default function SupplierHeader({ onNavigate }: { onNavigate: (section: S
           </button>
         </div>
       </div>
-      <Dialog open={topic !== null} onOpenChange={open => { if (!open) closeDialog(); }}>
-        {topic && typeof topic === "object" ? (
-          <SupplierAuthDialog access={topic} onAccess={changeAccess} locale={locale} local={!!session?.local} />
-        ) : topic && (
+      <Dialog open={topic !== null} onOpenChange={open => { if (!open) setTopic(null); }}>
+        {topic && (
           <DialogContent className="supplier-dialog" showCloseButton={false}>
             <DialogClose className="supplier-close" aria-label={nav.close}><X size={20} /></DialogClose>
             <DialogTitle>{nav[topic]}</DialogTitle>

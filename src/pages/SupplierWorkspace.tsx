@@ -123,7 +123,7 @@ export default function SupplierWorkspace() {
   useEffect(() => {
     void run(async () => {
       const result = await supplierRequest<PortalSession>("session");
-      if (!result.user) { window.location.replace(supplierAccessPath("supplier")); return; }
+      if (!result.user) { window.location.replace(SUPPLIER_PATH); return; }
       setSession(result);
       if (result.user.role === "admin") await loadDirectory();
       else await openRecord();
