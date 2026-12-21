@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, Building2, Check, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, Building2, Check, Eye, EyeOff, ShieldCheck, X } from "lucide-react";
 import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
 import { supplierCopy } from "../i18n/supplier";
 import { supplierAuthCopy } from "../i18n/supplierAuth";
@@ -108,6 +108,25 @@ export function useSupplierCredentials(mode: Mode, locale: SupplierLocale, email
 
 type Credentials = ReturnType<typeof useSupplierCredentials>;
 
+function PasswordInput({ locale, ...input }: React.ComponentPropsWithoutRef<"input"> & { locale: SupplierLocale }) {
+  const [visible, setVisible] = useState(false);
+  const copy = supplierAuthCopy[locale];
+  const labels = input.name === "confirmation" ? copy.confirmVisibility : copy.passwordVisibility;
+  const label = visible ? labels.hide : labels.show;
+  const Icon = visible ? EyeOff : Eye;
+
+  return (
+    <div className="sa-password">
+      <input {...input} type={visible ? "text" : "password"} maxLength={PASSWORD_INPUT_LIMIT}
+        autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+      <button type="button" disabled={input.disabled} aria-controls={input.id} aria-label={label} title={label}
+        onMouseDown={event => event.preventDefault()} onClick={() => setVisible(value => !value)}>
+        <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
 export function SupplierAuthFields({ account, onEmail, checked, busy, local }: {
   account: Credentials;
   onEmail: (email: string) => void;
@@ -184,12 +203,12 @@ export function SupplierAuthFields({ account, onEmail, checked, busy, local }: {
         )}
       </>)}
       {field("password", login ? copy.password : mode === "reset" ? copy.newPassword : copy.createPassword,
-        <input {...attributes("password")} type="password" autoComplete={login ? "current-password" : "new-password"}
-          maxLength={PASSWORD_INPUT_LIMIT} value={account.password} onChange={e => account.setPassword(e.target.value)} />
+        <PasswordInput {...attributes("password")} locale={locale} autoComplete={login ? "current-password" : "new-password"}
+          value={account.password} onChange={e => account.setPassword(e.target.value)} />
       )}
       {!login && field("confirmation", copy.confirm,
-        <input {...attributes("confirmation")} type="password" autoComplete="new-password"
-          value={account.confirmation} maxLength={PASSWORD_INPUT_LIMIT} onChange={e => account.setConfirmation(e.target.value)} />
+        <PasswordInput {...attributes("confirmation")} locale={locale} autoComplete="new-password"
+          value={account.confirmation} onChange={e => account.setConfirmation(e.target.value)} />
       )}
     </div>
   );
