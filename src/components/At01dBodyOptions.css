@@ -71,10 +71,14 @@
 
 .at01d-image-note {
   margin-block-start: 1.5rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid #d7dfe5;
   color: #455564;
-  font-size: var(--text-label);
+  font-size: 0.9375rem;
   line-height: var(--leading-caption);
+  text-wrap: balance;
 }
+.at01d-image-note:lang(zh) { word-break: keep-all; }
 
 html:has(.at01d-gallery[open]) { overflow: hidden; }
 
