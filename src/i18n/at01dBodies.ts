@@ -7,7 +7,7 @@ function copy(en: string, zh: string, es: string, ar: string, fr: string, pt: st
 
 export const at01dCopy = {
   intro: copy(
-    "This Euro 6 diesel chassis can be fitted with a concrete agitator, hooklift, water cart or tipper body.",
+    "This chassis can be fitted with a concrete agitator, hooklift, water cart or tipper body.",
     "底盘可选装混凝土搅拌筒、拉臂钩、洒水罐或自卸货箱。",
     "El mismo chasis diésel Euro 6 admite una hormigonera, un equipo de gancho, una cisterna de riego o una caja basculante.",
     "يمكن تجهيز شاسيه الديزل نفسه بمعيار يورو 6 بخلاطة خرسانة أو رافعة خطافية أو صهريج رش مياه أو صندوق قلّاب.",
@@ -40,8 +40,8 @@ export const at01dCopy = {
     "Kích thước và khối lượng không tải tính cho sát xi có cabin trước khi lắp thùng. Kích thước và tải trọng của xe hoàn thiện phụ thuộc vào loại thùng.",
   ),
   pdf: copy(
-    "Mixer chassis specs (PDF)", "搅拌车底盘参数（PDF）", "Chasis de hormigonera (PDF)", "مواصفات شاسيه الخلاطة (PDF)",
-    "Châssis pour malaxeur (PDF)", "Chassi para betoneira (PDF)", "Thông số sát xi xe trộn (PDF)",
+    "AT01D chassis specifications (PDF)", "AT01D 底盘参数（PDF）", "Especificaciones del chasis AT01D (PDF)", "مواصفات شاسيه AT01D (PDF)",
+    "Caractéristiques du châssis AT01D (PDF)", "Especificações do chassi AT01D (PDF)", "Thông số sát xi AT01D (PDF)",
   ),
   enlarge: copy("Enlarge image", "放大查看", "Ampliar imagen", "تكبير الصورة", "Agrandir l’image", "Ampliar imagem", "Phóng to ảnh"),
   close: copy("Close", "关闭", "Cerrar", "إغلاق", "Fermer", "Fechar", "Đóng"),

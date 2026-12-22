@@ -87,6 +87,9 @@
   font-weight: 700;
   text-shadow: 0 12px 32px rgb(255 255 255 / 45%);
 }
+.at01d-hero .diesel-hero-title:lang(en) {
+  font-size: clamp(2.25rem, 5.5vw, var(--text-hero));
+}
 .at01d-hero .product-name-description { white-space: nowrap; }
 .at01d-hero .diesel-hero-subtitle {
   margin: 0.6rem auto 0;
@@ -120,6 +123,8 @@
   .at01d-fleet { grid-area: 2 / 1; }
   .at01d-fleet::after { display: none; }
   .at01d-hero-copy { padding: 108px 5% 28px; }
+  .at01d-hero .diesel-hero-title:lang(en) { font-size: clamp(2rem, 10vw, var(--text-hero)); }
+  .at01d-detail .product-navigation-inner:lang(en) { width: max(90%, 100% - 40px); }
   .at01d-hero-actions { gap: 10px; }
   .at01d-hero .product-action { padding-inline: 12px; gap: 6px; }
 }
