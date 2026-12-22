@@ -59,7 +59,12 @@ export function ProductName({ text }: { text: string }) {
   )}</>;
 }
 
-export function ProductNavigation({ model, pdf }: { model: string; pdf: string }) {
+export function ProductNavigation({ model, pdf, bodyOptionsLabel, downloadLabel }: {
+  model: string;
+  pdf: string;
+  bodyOptionsLabel?: string;
+  downloadLabel?: string;
+}) {
   const { language } = useLanguage();
   const labels = productLabels[language];
   return (
@@ -68,9 +73,10 @@ export function ProductNavigation({ model, pdf }: { model: string; pdf: string }
         <strong className="model-identifier">{model}</strong>
         <div className="product-navigation-links">
           <a href="#overview">{labels.overview}</a>
+          {bodyOptionsLabel && <a href="#body-options">{bodyOptionsLabel}</a>}
           <a href="#specifications">{labels.specifications}</a>
           <a href={pdf} target="_blank" rel="noreferrer">
-            <Download size={18} aria-hidden="true" />{labels.download}
+            <Download size={18} aria-hidden="true" />{downloadLabel ?? labels.download}
           </a>
           <a href="/store" className="product-enquiry-link">
             {labels.enquire}<ArrowUpRight size={18} aria-hidden="true" />

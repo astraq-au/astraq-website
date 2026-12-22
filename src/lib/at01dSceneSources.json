@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 7,
   "vehicle": {
     "model": "ASTRAQ AT01D 8x4",
     "sources": [
@@ -31,18 +31,80 @@
     "heroReframe": "Precise photo edit: ONLY reframe the supplied extra-wide highway photo for a website banner. The shape and perspective of this exact four-axle ASTRAQ mixer truck are correct; preserve them. Back up the camera a little: evenly reduce the whole truck to 74% of its current size while keeping it on the RIGHT. Leave open road and countryside across the whole left half for text to be overlaid later, but add no text here. Retain exact panoramic 2.294:1 aspect ratio and original 1899 × 828 canvas. The rear edge of the ladder must move from x=44% to x=53% of the frame width. The front bumper should be at x=87%, with comfortable road remaining on the right. Place tires on asphalt at 80% frame height. Extend the adjacent countryside and road naturally, preserving perspective, proper scale and realistic tire contact shadows.\n\nThe truck must remain a faithful optical reduction of this precise truck at this exact oblique front-and-side angle. Preserve the long body, physical proportions and spacing of all FOUR visible axles, two steering axles followed by a longer gap and two rear drive axles; keep the exact cab height, width, side door, side window, mirrors, black sun visor, chromed grille and round A badge, exhaust pipe, barrel, hopper, ladder, chute, shadow and sharply legible black geometric A emblem with \"ASTRAQ\" on the white drum unchanged. Keep the same sky, hills, eucalyptus trees, lane lines, cool daylight color and photo realism. Do not stretch or squash anything, do not rotate the vehicle, no added graphics, white wash, vignette, lettering or other vehicles.",
     "heroRealism": "Use case: photorealistic-natural, photographic re-shoot for an Australian heavy-vehicle website. Rephotograph the scene from Image 1 as a completely convincing real on-location commercial fleet photograph, with the same truck at the same scale, angle and spot on the right and the same ultra-wide banner framing. Image 1 is the layout and truck identity reference ONLY; discard its synthetic textures, unnaturally perfect surfaces, silver-blue grade, painted hills and swirls in the asphalt. Image 2 and Image 3 are real photographs of this actual cab and chassis: match their genuine white painted metal, mirrors, panel gaps, wheels, windshield, round black grille badge, horizontal chrome bars, black visor, headlight cages and mechanical detail. Use their cab only and keep the installed white concrete mixer body from Image 1. No factory scenes.\n\nAim for the feeling of a real fleet operator's press photograph, captured on one camera on a dry, lightly overcast spring morning in rural Victoria, Australia. Roadside full-frame camera at 1.25 metres high, moderate telephoto lens about 70 mm, 1/1250 s, f/6.3. The ACTUAL WHITE FOUR-AXLE ASTRAQ mixer truck appears on the far lane of a quiet two-lane sealed bitumen road, nose pointing to frame right, near side visible from a modest front three-quarter view. Keep the truck long and properly proportioned, the side door and grille visible, the full-size drum crown slightly above the low cab, all four near-side hubs with correct spacing, two steering axles and a close tandem pair at the rear. The white drum has a crisp BLACK geometric broken A symbol with the exact word \"ASTRAQ\" underneath, as in the first image. Preserve the compact rear ladder, guard rail, hopper, stowed discharge chute, steel hydraulic equipment, fuel tanks and exhaust. Mechanically coherent frame and wheel arches. Light working patina only: clean, well maintained white finish with subtle steel seams and relief on the drum, very faint road dust on rubber, lower mudguards, lower chassis and tread, slight matte cement residue only inside rear chute. Natural windscreen glare reflecting pale sky and roadside gums, hint of dark cab interior. Subtle varied real reflections of sky and ground in the paint and metal. Show tyres bearing real weight with flattened contact patches, very dark local contact under each tread and gradually softer cast shadows matching the daylight, NO hovering, no perfect geometric oval shadow.\n\nA quiet, believable Australian roadside with dry straw grass and irregular eucalyptus trees, occasional simple white road-edge guideposts, natural low hills, broken high cloud and pale neutral blue sky. Depth comes from gentle atmospheric perspective, a sharp vehicle with a slightly softer non-repeating background. Straight, properly aligned faded lane markings in perspective. Authentic ordinary worn charcoal chipseal with irregular fine stone aggregate, subtle wear from traffic, absolutely no swirled or etched patterns in the road. Naturalistic camera color with restrained contrast, gentle highlight rolloff and subtle sensor grain. No HDR, no glossy CGI, no fake bokeh, no glow, no orange-teal grading, no painterly illustration or fantasy landscape.\n\nOne edge-to-edge 2.294:1 panorama at high detail, 3072 × 1344. Match the framing of Image 1 closely: whole truck approximately x=55% to 89%, y=41% to 79% of the frame. Keep ample space in front of bumper and foreground asphalt below tyres, open countryside and road across left half for website copy to be added later. No extra graphics, no headlines, no vignettes, no borders or other vehicles."
   },
+  "bodyOptions": {
+    "source": "All four bodies use the AT01D 8×4 from public/images/trucks/at01d-chassis-port-v2.webp. The agitator was adapted from public/images/trucks/at01d-mixer-port.webp. The other three use the same chassis and public/images/trucks/at01d-side-profile.png for proportions. The mixer provided the branding reference for the water cart and tipper.",
+    "method": "Built-in image_gen edits. The three customer examples identified the types of equipment only. No uploaded images were used as image inputs or website assets.",
+    "scenes": [
+      {
+        "file": "public/images/trucks/at01d-agitator-plant.webp",
+        "equipment": "Rear-discharge concrete agitator with stowed extension chutes and washdown hose",
+        "setting": "Batching plant, elevated front three-quarter view facing left",
+        "bodyReference": "https://www.cescoaustralia.com/concrete-mixers/low-rider/"
+      },
+      {
+        "file": "public/images/trucks/at01d-hooklift-depot.webp",
+        "equipment": "Hydraulic hooklift in the travel position, bin removed to show the rear rollers and rails",
+        "setting": "Recycling depot, ground-level front three-quarter view facing right",
+        "bodyReference": "https://papas.com.au/hook-lifts"
+      },
+      {
+        "file": "public/images/trucks/at01d-water-cart-site.webp",
+        "equipment": "Water cart with pump, hose reel and rear spray bar",
+        "setting": "Dust suppression on an unsealed construction road, rear three-quarter view",
+        "bodyReference": "https://www.shermac.com.au/product/8x4-and-8x8-water-carts/"
+      },
+      {
+        "file": "public/images/trucks/at01d-tipper-quarry.webp",
+        "equipment": "Steel rear tipper with telescopic hoist, rolled tarp and top-hinged tailgate",
+        "setting": "Unloading at a gravel quarry, full side profile",
+        "bodyReference": "https://www.schulz.com.au/products/tippers/rock-body-tipper/"
+      }
+    ],
+    "preview": {
+      "suffix": "-800.webp",
+      "width": 800,
+      "height": 600,
+      "quality": 84,
+      "appliesTo": "All four body options."
+    }
+  },
+  "fleet": {
+    "source": "The four AT01D fit-outs were staged together using the earlier individual illustrations, including the port mixer. The original road banner remains in public/images/trucks/at01d-mixer-road.webp.",
+    "desktop": "Single row at an Australian depot, with two trucks facing right and two facing left at different angles.",
+    "mobile": "Elevated view of two rows of trucks, including the back of the water cart, for screens up to 767px wide."
+  },
   "outputs": [
     {
-      "file": "public/images/trucks/at01d-mixer-road.webp",
-      "width": 1899,
-      "height": 828
+      "file": "public/images/trucks/at01d-fleet.webp",
+      "width": 1862,
+      "height": 845
     },
     {
-      "file": "public/images/trucks/at01d-mixer-port.webp",
+      "file": "public/images/trucks/at01d-fleet-mobile.webp",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "file": "public/images/trucks/at01d-agitator-plant.webp",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "file": "public/images/trucks/at01d-hooklift-depot.webp",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "file": "public/images/trucks/at01d-water-cart-site.webp",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "file": "public/images/trucks/at01d-tipper-quarry.webp",
       "width": 1448,
       "height": 1086
     }
   ],
-  "encoding": "WebP, quality 91, original generated dimensions",
-  "scope": "AT01D detail page hero and specification photos only. Existing cab and chassis images, menu / homepage thumbnails and specification documents are preserved."
+  "encoding": "Full-size WebP images at original generated dimensions, quality 90 for fleet views and 91 for individual trucks.",
+  "scope": "AT01D detail page hero and body options. The specification section uses the existing cab chassis side profile. The original mixer images and mixer specification PDF are unchanged."
 }

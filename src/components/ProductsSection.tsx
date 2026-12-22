@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import { SHOW_AI_CONTENT } from "../siteConfig";
 import { useLanguage, type Language } from "../i18n/LanguageContext";
 import { translateVi } from "../i18n/vietnameseFallback";
-import { truckModels } from "../lib/truckModels";
+import { truckDescription, truckModels, truckRangeName, type TruckModel } from "../lib/truckModels";
 import { productLabels } from "./ProductInformation";
 
 const rangeTitle: Record<Language, string> = {
@@ -185,6 +185,15 @@ function getLocalizedText(
   return labels[language] || (language === "vi" ? translateVi(labels.en) : labels.en);
 }
 
+function ModelDescription({ model, language }: { model: TruckModel; language: Language }) {
+  if (language !== "en" && language !== "zh") return <span>{truckDescription(model, language)}</span>;
+  return (
+    <span className="home-model-description">
+      <bdi dir="ltr">{model.drive}</bdi>{" "}{truckRangeName(model, language)}
+    </span>
+  );
+}
+
 function ProductSelector() {
   const { language, isRTL } = useLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
@@ -194,33 +203,33 @@ function ProductSelector() {
     <section id="products" className="home-section home-trucks" aria-labelledby="truck-heading">
       <div className="home-wrap home-showroom" dir={isRTL ? "rtl" : "ltr"}>
         <h2 id="truck-heading" className="home-heading">{rangeTitle[language]}</h2>
-        <div className="home-models" role="group" aria-labelledby="truck-heading">
+        <nav className="home-models" aria-labelledby="truck-heading">
           {truckModels.map((model, index) => (
-            <button
+            <a
               key={model.name}
-              type="button"
-              onClick={() => setActiveIndex(index)}
-              aria-pressed={index === activeIndex}
-              aria-controls="home-truck"
+              href={model.learnLink}
+              onMouseEnter={() => setActiveIndex(index)}
+              onFocus={() => setActiveIndex(index)}
+              data-preview={index === activeIndex}
             >
               <bdi className="model-identifier" dir="ltr">{model.name}</bdi>
-              <span>{model.shortName[language]}</span>
+              <ModelDescription model={model} language={language} />
               <ChevronRight size={18} aria-hidden="true" />
-            </button>
+            </a>
           ))}
-        </div>
+        </nav>
         <figure id="home-truck" className="home-truck" aria-live="polite" aria-atomic="true">
           <a href={activeModel.learnLink}>
             <img
               key={activeModel.image}
               src={activeModel.image}
-              alt={activeModel.name + " " + activeModel.shortName[language]}
+              alt={activeModel.name + " " + truckDescription(activeModel, language)}
               style={{ transform: "scale(" + activeModel.imageScale + ")" }}
             />
           </a>
           <figcaption>
             <bdi className="model-identifier" dir="ltr">{activeModel.name}</bdi>
-            <span>{activeModel.shortName[language]}</span>
+            <ModelDescription model={activeModel} language={language} />
           </figcaption>
         </figure>
         <div className="home-actions">

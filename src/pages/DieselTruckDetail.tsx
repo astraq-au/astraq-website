@@ -1,13 +1,10 @@
+import { ArrowDown, Download } from "lucide-react";
+import At01dBodyOptions from "../components/At01dBodyOptions";
 import { ProductNavigation, ProductSpecifications, ProductName, VehicleConfigurationNotice, productLabels } from "../components/ProductInformation";
-/**
- * DieselTruckDetail Page
- * ASTRAQ Diesel Mixer Truck — Light Homepage Matched Style
- * English / Chinese / Spanish / Arabic supported
- */
-
 import Footer from "../components/Footer";
-import { DieselHeroMedia, DieselProductPhoto } from "../components/DieselTruckMedia";
+import "../components/DieselTruckMedia.css";
 import { useLanguage } from "../i18n/LanguageContext";
+import { at01dBodies, at01dCopy } from "../i18n/at01dBodies";
 import { translateVi } from "../i18n/vietnameseFallback";
 import { AT01D_MEDIA } from "../lib/at01dMedia";
 
@@ -95,18 +92,8 @@ const keyHighlights = [
 
 const quickSpecs = [
   {
-    label: "Application",
-    zhLabel: "应用场景",
-    esLabel: "Aplicación",
-    arLabel: "الاستخدام",
-    value: "Concrete Mixer Cab & Chassis",
-    zhValue: "混凝土搅拌车底盘",
-    esValue: "Cabina y chasis para hormigonera",
-    arValue: "كابينة وشاسيه شاحنة خلط الخرسانة",
-  },
-  {
-    label: "Kerb Weight",
-    zhLabel: "整备质量",
+    label: "Chassis kerb weight",
+    zhLabel: "底盘整备质量",
     esLabel: "Masa en vacío",
     arLabel: "الوزن الفارغ",
     frLabel: "Poids à vide",
@@ -181,8 +168,8 @@ const quickSpecs = [
     arValue: "1800 + 3000 + 1350 مم",
   },
   {
-    label: "Dimensions",
-    zhLabel: "整车尺寸",
+    label: "Chassis dimensions",
+    zhLabel: "底盘尺寸",
     esLabel: "Dimensiones",
     arLabel: "الأبعاد",
     value: "8615 × 2500 × 3200 mm",
@@ -271,88 +258,53 @@ export default function DieselTruckDetail() {
   const textTransform =
     "none" as const;
 
-  const buttonLetterSpacing = isZh || isAr ? "0.04em" : isEs ? "0.035em" : "0.06em";
+  const modelName = getLabel(
+    "AT01D 8×4 Cab Chassis", "AT01D 8×4 柴油底盘", "Chasis cabina AT01D 8×4", "شاسيه AT01D 8×4 بكابينة",
+    "Châssis-cabine AT01D 8×4", "Chassi-cabine AT01D 8×4", "Sát xi có cabin AT01D 8×4"
+  );
+  const bodyNames = at01dBodies.map(body => body.name[language]).join(isZh ? "、" : " · ");
+  const rows = [
+    { label: at01dCopy.options[language], value: bodyNames },
+    ...quickSpecs.map(spec => ({
+      label: getLabel(spec.label, spec.zhLabel, spec.esLabel, spec.arLabel, spec.frLabel, spec.ptLabel, spec.viLabel),
+      value: getLabel(spec.value, spec.zhValue, spec.esValue, spec.arValue, spec.frValue, spec.ptValue, spec.viValue),
+    })),
+  ];
 
   return (
     <main
       dir={isRtl ? "rtl" : "ltr"}
-      className="diesel-detail-page min-h-screen"
+      className="diesel-detail-page at01d-detail min-h-screen"
       style={{
         background: COLORS.pageBg,
         color: COLORS.textMain,
         fontFamily: FONT_FAMILY,
       }}
     >
-      {/* Hero Banner */}
-      <section id="overview"
-        dir={isRtl ? "rtl" : "ltr"}
-        className="diesel-truck-hero at01d-hero relative overflow-hidden flex items-center"
-        style={{
-          background: COLORS.sectionBg,
-        }}
-      >
-        <DieselHeroMedia
-          src={AT01D_MEDIA.heroScene}
-          alt={isZh ? "行驶在公路上的 ASTRAQ AT01D 8×4 混凝土搅拌车" : "ASTRAQ AT01D 8×4 concrete mixer truck on the road"}
-          width={1899}
-          height={828}
-        />
-
-        <div className="diesel-hero-copy relative z-10 w-full max-w-[96vw] 2xl:max-w-[1900px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 2xl:px-28">
-          <h1
-            className="diesel-hero-title"
-            style={{
-              fontFamily: FONT_FAMILY,
-              fontWeight: 700,
-              lineHeight: "var(--leading-heading)",
-              letterSpacing: 0,
-              textTransform,
-              color: COLORS.textMain,
-              marginTop: "clamp(0.5rem, 1vw, 1rem)",
-              marginBottom: "clamp(1.3rem, 2vw, 2.6rem)",
-              textShadow: "0 12px 32px rgba(255,255,255,0.45)",
-            }}
-          >
-            {<ProductName text={getLabel(
-              "AT01D 8×4 Mixer",
-              "AT01D 8×4 柴油搅拌车",
-              "AT01D hormigonera 8×4",
-              "AT01D شاحنة خلط 8×4",
-              "AT01D malaxeur 8×4",
-              "AT01D betoneira 8×4"
-            )} />}
+      <section id="overview" className="at01d-hero" aria-labelledby="at01d-heading">
+        <picture className="at01d-fleet">
+          <source media="(max-width: 767px)" srcSet={AT01D_MEDIA.heroMobile} width="1448" height="1086" />
+          <img
+            src={AT01D_MEDIA.heroScene}
+            alt={`ASTRAQ AT01D 8×4 · ${bodyNames}`}
+            width="1862"
+            height="845"
+            fetchPriority="high"
+          />
+        </picture>
+        <div className="diesel-hero-top-shade" aria-hidden="true" />
+        <div className="at01d-hero-copy">
+          <h1 id="at01d-heading" className="diesel-hero-title">
+            <ProductName text={modelName} />
           </h1>
-
-          <p
-            className="diesel-hero-subtitle"
-            style={{
-              fontFamily: FONT_FAMILY,
-              fontWeight: 600,
-              lineHeight: "var(--leading-body)",
-              letterSpacing: 0,
-              textTransform,
-              color: COLORS.textMain,
-              marginBottom: "clamp(2rem, 3vw, 3.8rem)",
-            }}
-          >
-            {getLabel("Euro 6", "欧六排放", "Euro 6", "يورو 6", "Euro 6", "Euro 6")}
-          </p>
-
-          <div
-            className="diesel-hero-actions flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5"
-            style={{
-              marginTop: "clamp(1rem, 1.6vw, 2rem)",
-            }}
-          >
-            <a href={SPEC_PDF} target="_blank" rel="noreferrer" className="product-action">
+          <p className="diesel-hero-subtitle">{at01dCopy.intro[language]}</p>
+          <div className="at01d-hero-actions">
+            <a href="#body-options" className="product-action">
               {getLabel(
-                "View Specification",
-                "查看参数",
-                "Ver especificaciones",
-                "عرض المواصفات",
-                "Voir les spécifications",
-                "Ver especificações"
+                "Body options", "查看上装方案", "Ver carrocerías", "استعرض التجهيزات",
+                "Voir les carrosseries", "Ver implementos", "Xem các kiểu thùng xe"
               )}
+              <ArrowDown size={18} aria-hidden="true" />
             </a>
 
             <a href="/store" className="product-action product-action-primary">
@@ -362,7 +314,14 @@ export default function DieselTruckDetail() {
         </div>
       </section>
 
-      <ProductNavigation model="AT01D" pdf={SPEC_PDF} />
+      <ProductNavigation
+        model="AT01D"
+        pdf={SPEC_PDF}
+        bodyOptionsLabel={at01dCopy.options[language]}
+        downloadLabel={at01dCopy.pdf[language]}
+      />
+
+      <At01dBodyOptions />
 
       {/* Key Highlights */}
       <section
@@ -374,7 +333,7 @@ export default function DieselTruckDetail() {
         }}
       >
         <div className="w-full max-w-[96vw] 2xl:max-w-[1900px] mx-auto px-5 sm:px-8 lg:px-14 xl:px-20 2xl:px-28">
-          <div className="at01d-highlights diesel-highlights grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-0">
+          <div className="diesel-highlights grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-0">
             {keyHighlights.map((item, index) => (
               <div
                 key={item.label}
@@ -398,7 +357,7 @@ export default function DieselTruckDetail() {
                 }}
               >
                 <div
-                  className="at01d-highlight-value diesel-highlight-value"
+                  className="diesel-highlight-value"
                   style={{
                     fontFamily: FONT_FAMILY,
                     fontWeight: 600,
@@ -421,16 +380,15 @@ export default function DieselTruckDetail() {
                 </div>
 
                 <div
-                  className="at01d-highlight-label diesel-highlight-label"
+                  className="diesel-highlight-label"
                   style={{
                     fontFamily: FONT_FAMILY,
                     fontWeight: 600,
-                    fontSize: "var(--text-caption)",
+                    fontSize: "var(--text-label)",
                     letterSpacing: 0,
                     textTransform,
                     color: COLORS.accent,
                     marginTop: "0.75rem",
-                    lineHeight: "var(--leading-caption)",
                     overflowWrap: "break-word",
                   }}
                 >
@@ -479,11 +437,10 @@ export default function DieselTruckDetail() {
                   style={{
                     fontFamily: FONT_FAMILY,
                     fontWeight: 600,
-                    fontSize: "var(--text-caption)",
+                    fontSize: "var(--text-label)",
                     letterSpacing: 0,
                     textTransform,
                     color: COLORS.accent,
-                    lineHeight: "var(--leading-caption)",
                   }}
                 >
                   {getLabel(
@@ -513,54 +470,25 @@ export default function DieselTruckDetail() {
                   overflowWrap: "break-word",
                 }}
               >
-                <span className="inline">
-                  {getLabel(
-                    "Built for Mixer Duty",
-                    "为搅拌运输工况打造",
-                    "Diseñado para trabajos de hormigonera",
-                    "مصمم لعمليات خلط الخرسانة",
-                    "Conçu pour les opérations de malaxage",
-                    "Construído para operação de betoneira"
-                  )}
-                </span>
+                <ProductName text={modelName} />
               </h2>
 
-              <DieselProductPhoto
-                src={AT01D_MEDIA.mixerScene}
-                alt={isZh ? "ASTRAQ AT01D 8×4 搅拌车俯视图，可见白色搅拌筒和后部爬梯" : "Elevated view of the ASTRAQ AT01D 8×4 with a white mixer drum and rear ladder"}
-                width={1448}
-                height={1086}
+              <img
+                className="at01d-chassis-profile"
+                src={AT01D_MEDIA.menu}
+                alt={isZh ? "ASTRAQ AT01D 8×4 驾驶室及四轴底盘侧视图" : "Side view of the ASTRAQ AT01D 8×4 cab and four-axle chassis"}
+                loading="lazy"
+                width={1600}
+                height={720}
               />
+              <p className="at01d-chassis-note">{at01dCopy.chassisNote[language]}</p>
             </div>
 
             <div className="product-specification-panel">
-              <ProductSpecifications rows={quickSpecs.map(spec => ({label: getLabel(
-                        spec.label,
-                        spec.zhLabel,
-                        spec.esLabel,
-                        spec.arLabel,
-                        spec.frLabel,
-                        spec.ptLabel,
-                        spec.viLabel
-                      ), value: getLabel(
-                        spec.value,
-                        spec.zhValue,
-                        spec.esValue,
-                        spec.arValue,
-                        spec.frValue,
-                        spec.ptValue,
-                        spec.viValue
-                      )}))} />
+              <ProductSpecifications rows={rows} />
 
-              <a href={SPEC_PDF} target="_blank" rel="noreferrer" className="product-action">
-                {getLabel(
-                  "View Specification",
-                  "查看参数",
-                  "Ver especificaciones",
-                  "عرض المواصفات",
-                  "Voir les spécifications",
-                  "Ver especificações"
-                )}
+              <a href={SPEC_PDF} target="_blank" rel="noreferrer" className="product-action mt-6">
+                <Download size={18} aria-hidden="true" />{at01dCopy.pdf[language]}
               </a>
             </div>
           </div>
@@ -597,11 +525,10 @@ export default function DieselTruckDetail() {
                   style={{
                     fontFamily: FONT_FAMILY,
                     fontWeight: 600,
-                    fontSize: "var(--text-caption)",
+                    fontSize: "var(--text-label)",
                     letterSpacing: 0,
                     textTransform,
                     color: COLORS.accent,
-                    lineHeight: "var(--leading-caption)",
                   }}
                 >
                   {getLabel(
@@ -663,8 +590,7 @@ export default function DieselTruckDetail() {
                     style={{
                       fontFamily: FONT_FAMILY,
                       fontWeight: 600,
-                      fontSize: "var(--text-label)",
-                      lineHeight: "var(--leading-control)",
+                      fontSize: "var(--text-body)",
                       letterSpacing: 0,
                       color: COLORS.textMain,
                       overflowWrap: "break-word",
@@ -685,16 +611,6 @@ export default function DieselTruckDetail() {
         </div>
       </section>
 
-      <style>{`
-        @media (max-width: 480px) {
-          .at01d-highlights { column-gap: 16px; }
-          .at01d-highlight-value { font-size: 28px !important; line-height: 1.2 !important; white-space: normal !important; letter-spacing: 0; }
-          .at01d-highlight-label { font-size: 14px !important; letter-spacing: 0; }
-        }
-        @media (max-width: 360px) {
-          .at01d-highlight-value { font-size: 26px !important; }
-        }
-      `}</style>
       <VehicleConfigurationNotice />
       <Footer />
     </main>

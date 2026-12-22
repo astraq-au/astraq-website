@@ -240,46 +240,86 @@
 }
 .home-play:hover { background: #ffffff24; }
 
+/* Local variable fonts for the truck selector. The CJK subset covers its Chinese copy. */
+@font-face {
+  font-family: "Inter Trucks";
+  src: url("/fonts/Inter-Latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans SC Trucks";
+  src: url("/fonts/NotoSansSC-Trucks.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+4E00-9FFF;
+}
+
 /* Model selector and vehicle image share one row at desktop widths. */
 .home-showroom {
   display: grid;
-  grid-template-columns: minmax(336px, 30%) minmax(0, 1fr);
+  grid-template-columns: minmax(380px, 31%) minmax(0, 1fr);
   grid-template-areas: "title image" "models image" "actions image";
   align-items: center;
-  gap: clamp(26px, 2.6vw, 46px) 6%;
+  gap: clamp(26px, 2.25vw, 40px) 6%;
 }
-.home-showroom h2 { grid-area: title; }
+.home-showroom:is(:lang(en), :lang(zh)) {
+  font-family: "Inter Trucks", "Noto Sans SC Trucks", var(--font-site);
+}
+.home-showroom h2 {
+  grid-area: title;
+  font-size: clamp(2rem, 2.8vw, 2.75rem);
+  font-weight: 660;
+  letter-spacing: -0.02em;
+}
+.home-showroom h2:lang(zh) {
+  font-weight: 630;
+  letter-spacing: 0.035em;
+}
 .home-models { grid-area: models; border-top: 1px solid var(--home-line); }
-.home-models button {
+.home-models a {
   display: grid;
   width: 100%;
   align-items: center;
-  grid-template-columns: minmax(3.75em, max-content) minmax(0, 1fr) auto;
-  min-height: clamp(60px, 5vw, 76px);
-  gap: 1em;
-  padding: 0.75em 1em;
+  grid-template-columns: 4em minmax(0, 1fr) auto;
+  min-height: clamp(64px, 5vw, 76px);
+  gap: 0.85em;
+  padding: 0.75em 0.9em;
   text-align: start;
+  text-decoration: none;
   line-height: 1.5;
-  font-size: clamp(1rem, 1.05vw, 1.125rem);
-  color: var(--home-muted);
+  font-size: clamp(1.0625rem, 1.16vw, 1.125rem);
+  font-weight: 500;
+  color: #344b61;
   border-bottom: 1px solid var(--home-line);
 }
 .home-showroom .model-identifier {
   color: var(--home-ink);
-  font-size: 1.125em;
-  font-weight: 600;
+  font-size: 1.16em;
+  font-weight: 680;
+  letter-spacing: 0.015em;
   line-height: 1.2;
 }
+.home-model-description:lang(zh) { letter-spacing: 0.035em; }
+.home-model-description bdi {
+  display: inline-block;
+  margin-inline-end: 0.4em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 570;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
 .home-models svg { opacity: 0; }
-.home-models button:hover { background: #f5f8fb; }
-.home-models button[aria-pressed="true"] {
+.home-models a[data-preview="true"] {
   color: var(--home-accent);
   background: #eef6fc;
   box-shadow: inset 3px 0 var(--home-accent);
 }
-.home-models button[aria-pressed="true"] .model-identifier { color: inherit; }
-.home-models button[aria-pressed="true"] svg { opacity: 1; }
+.home-models a[data-preview="true"] .model-identifier { color: inherit; }
+.home-models a[data-preview="true"] svg { opacity: 1; }
 .home-showroom .home-actions { grid-area: actions; gap: 12px 22px; }
+.home-showroom .home-actions a { font-weight: 590; }
+.home-showroom .home-actions a:lang(zh) { letter-spacing: 0.04em; }
 .home-showroom .home-primary { gap: 14px; padding-inline: 20px; }
 .home-truck { grid-area: image; min-width: 0; }
 .home-truck a {
@@ -376,7 +416,7 @@
     row-gap: 22px;
   }
   .home-models { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 0; }
-  .home-models button {
+  .home-models a {
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -386,7 +426,8 @@
     font-size: 0.875rem;
   }
   .home-models .model-identifier { font-size: 1rem; }
-  .home-models button[aria-pressed="true"] { box-shadow: inset 0 -3px var(--home-accent); }
+  .home-models .home-model-description bdi { display: block; margin: 0; }
+  .home-models a[data-preview="true"] { box-shadow: inset 0 -3px var(--home-accent); }
   .home-models svg { display: none; }
   .home-truck a { height: clamp(190px, 47vw, 330px); }
   .home-showroom .home-actions { justify-content: center; }
@@ -412,9 +453,9 @@
   .home-shortcuts a:lang(zh) { font-size: 15px; }
   .home-primary, .home-link { font-size: 15px; gap: 9px; }
   .home-primary { min-height: 48px; padding-inline: 18px; }
-  .home-heading { font-size: 30px; }
-  .home-models button { min-height: 48px; justify-content: center; }
-  .home-models button span {
+  .home-heading, .home-showroom h2 { font-size: 30px; }
+  .home-models a { min-height: 48px; justify-content: center; }
+  .home-models a span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -430,7 +471,8 @@
     margin-top: 12px;
     font-size: 1rem;
     line-height: 1.5;
-    color: var(--home-muted);
+    color: #344b61;
+    font-weight: 500;
     text-align: center;
   }
   .home-energy-data { grid-template-columns: 1fr 1fr; }
