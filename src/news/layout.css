@@ -28,7 +28,7 @@
 }
 
 .news-article-title {
-  font-size: var(--text-article-title);
+  font-size: clamp(1.625rem, 8.25vw, var(--text-article-title));
   font-weight: 700;
   line-height: var(--leading-heading);
   text-wrap: balance;
@@ -66,6 +66,10 @@
   margin-block-start: 1em;
 }
 
+.news-article:lang(zh) .news-article-paragraph + .news-article-paragraph {
+  margin-block-start: 0.5em;
+}
+
 .news-article :is(.news-article-lead, .news-article-paragraph) {
   text-align: justify;
   text-align-last: start;
@@ -82,6 +86,17 @@
   text-indent: 2em;
 }
 
+@media (max-width: 389px) {
+  .news-article:lang(en) {
+    --text-lead: clamp(1.125rem, 5.15vw, 1.25rem);
+    --text-body: clamp(1.0625rem, 4.65vw, 1.125rem);
+  }
+
+  .news-article-section-title {
+    font-size: clamp(1.25rem, 6.2vw, var(--text-card-title));
+  }
+}
+
 .news-photo {
   margin-block-start: clamp(1.5rem, 3vw, 2rem);
 }
@@ -92,6 +107,12 @@
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
   text-align: start;
+  text-wrap: pretty;
+}
+
+.news-photo-caption:lang(zh) {
+  text-align: center;
+  text-wrap: balance;
 }
 
 .news-publication-date {
@@ -156,7 +177,7 @@
   font-size: clamp(19px, 1.55vw, 25px);
   font-weight: 600;
   line-height: 1.4;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .home-news-card:is(:hover, :focus-visible) .home-news-card-title {

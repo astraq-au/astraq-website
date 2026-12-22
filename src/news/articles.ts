@@ -32,77 +32,145 @@ export function formatPublicationDate(
 
 export const articles: Article[] = [
   {
-    id: "2",
-    publishedOn: "2026-12-05",
+    id: "4",
+    publishedOn: "2026-12-18",
     content: {
       en: {
-        title:
-          "Jinhua Overseas Chinese Chamber of Commerce visits ASTRAQ headquarters",
+        title: "ASTRAQ hosts Christmas concert at Melbourne office",
         summary:
-          "The delegation visited ASTRAQ on 5 December to learn about the company’s business and future development plans.",
-        lead: "On 5 December 2026, a delegation from the Jinhua Overseas Chinese Chamber of Commerce visited ASTRAQ headquarters. The visit included a tour of the office and a presentation on the company’s business, product direction and future development plans.",
+          "Staff, their families and friends shared a meal as a live band played against the Melbourne skyline.",
+        lead: "ASTRAQ hosted a Christmas concert at its Melbourne office on 18 December, bringing staff, their families and friends together for an evening of live music.",
         sections: [
           {
-            heading: "Introducing ASTRAQ’s business",
+            heading: "A stage overlooking Melbourne",
             paragraphs: [
-              "The ASTRAQ team introduced the company’s focus on commercial vehicles and supporting energy solutions, with Australia as its initial market. The presentation covered the transport needs behind its product development, including freight, construction and concrete transport.",
-              "ASTRAQ is developing its business around the practical requirements of vehicle operators. Alongside vehicle specifications and suitability for local conditions, its priorities include after-sales support, spare parts and local service capability.",
+              "A professional band set up by the floor-to-ceiling windows, with the Melbourne skyline behind them. Guitars, bass and keyboard accompanied the singer as guests gathered around a long table.",
+              "Over food and drinks, colleagues and their guests caught up and shared favourite moments from the year.",
             ],
           },
           {
-            heading: "Sharing future development plans",
+            heading: "Family and friends meet the team",
             paragraphs: [
-              "ASTRAQ shared its plans to build its heavy-truck business in Australia and progressively develop electric commercial vehicles and supporting energy infrastructure. Solar, energy storage and charging are part of this longer-term direction.",
-              "The company’s approach brings vehicle development together with the energy supply and service support that customers need in daily operation. The visit gave the delegation an overview of how these areas fit into ASTRAQ’s development plans.",
-            ],
-          },
-          {
-            heading: "Building connections through exchange",
-            paragraphs: [
-              "The visit provided an opportunity for the delegation to learn more about ASTRAQ and for the company to engage with members of the overseas Chinese business community. ASTRAQ looks forward to continued dialogue as it develops its business in Australia.",
+              "Family and friends had a chance to visit the office and meet their loved ones’ colleagues. Members of the ASTRAQ team also joined the band for a group photo.",
+              "ASTRAQ thanks staff, their families and friends for their support throughout the year and wishes everyone a merry Christmas and a happy New Year.",
             ],
           },
         ],
         captions: [
-          "The ASTRAQ team presents the company’s business and development plans to the delegation.",
-          "Delegates learn about ASTRAQ’s commercial vehicle products and business direction.",
-          "The delegation learns about ASTRAQ’s commercial vehicle and supporting energy plans.",
-          "The delegation attends a presentation at ASTRAQ headquarters.",
-          "Members of the Jinhua Overseas Chinese Chamber of Commerce delegation and the ASTRAQ team.",
+          "The band performs by the windows at ASTRAQ’s Melbourne office.",
+          "Staff and their guests share a meal during the concert.",
+          "ASTRAQ team members pose with the band at the Christmas concert in Melbourne.",
+        ],
+      },
+      zh: {
+        title: "ASTRAQ 邀亲友共赏圣诞音乐会",
+        summary:
+          "专业乐队走进 ASTRAQ 墨尔本办公室，员工与亲友在乐声中共迎圣诞。",
+        lead: "12月18日，ASTRAQ 在墨尔本办公室举办圣诞音乐会，邀请专业乐队现场演出。公司员工与家人、朋友欢聚一堂，共迎圣诞佳节。",
+        sections: [
+          {
+            heading: "落地窗前的音乐会",
+            paragraphs: [
+              "乐队把话筒和乐器摆在办公室的落地窗前，身后是墨尔本的城市天际线。伴着吉他、贝斯和键盘的旋律，歌声在办公区里响起。",
+              "长桌上摆满了各式餐点和饮品。员工和亲友围坐在一起，边听音乐边聊起这一年里难忘的事。",
+            ],
+          },
+          {
+            heading: "亲友走进办公室",
+            paragraphs: [
+              "借着这次相聚，家人和朋友有机会走进员工平日工作的地方，认识他们的同事。演出现场，ASTRAQ 团队还与乐队合影留念。",
+              "圣诞和新年将至，ASTRAQ 感谢全体员工一年来的辛勤付出，感谢家人和朋友的理解与支持，祝大家圣诞快乐、新年平安！",
+            ],
+          },
+        ],
+        captions: [
+          "乐队在 ASTRAQ 墨尔本办公室演出",
+          "员工与亲友围坐在长桌旁分享美食",
+          "ASTRAQ 团队与乐队在圣诞音乐会现场合影",
+        ],
+      },
+    },
+    images: [
+      "/images/news/4/astraq-christmas-concert.jpg",
+      "/images/news/4/christmas-gathering.jpg",
+      "/images/news/4/concert-memories.jpg",
+    ],
+    imageDimensions: [
+      { width: 2273, height: 1280 },
+      { width: 2273, height: 1280 },
+      { width: 1706, height: 1280 },
+    ],
+  },
+  {
+    id: "2",
+    publishedOn: "2026-12-05",
+    content: {
+      en: {
+        title: "Jinhua delegation visits ASTRAQ headquarters",
+        summary:
+          "ASTRAQ outlined its plans for heavy trucks, electric commercial vehicles and charging facilities in Australia.",
+        lead: "A delegation from the Jinhua Overseas Chinese Chamber of Commerce visited ASTRAQ headquarters on 5 December to hear about the company’s plans for the Australian market.",
+        sections: [
+          {
+            heading: "Trucks for Australian operators",
+            paragraphs: [
+              "Delegates toured the office and met the ASTRAQ team. Staff explained how the needs of freight operators, construction companies and concrete suppliers shape the design of the company’s trucks.",
+              "Australia is ASTRAQ’s first market. The company takes local road and site conditions into account when deciding which vehicle specifications suit each type of work.",
+            ],
+          },
+          {
+            heading: "Charging electric fleets",
+            paragraphs: [
+              "As ASTRAQ expands its heavy truck business in Australia, it plans to develop electric commercial vehicles. The team showed delegates a concept for a truck charging station and outlined longer-term plans for solar power and energy storage.",
+            ],
+          },
+          {
+            heading: "Local service and spare parts",
+            paragraphs: [
+              "ASTRAQ also outlined its priorities for supporting operators once their trucks are on the road. These include providing local after-sales service and making spare parts available in Australia.",
+              "The company hopes to stay in touch with chamber members and share its experience as its Australian business grows.",
+            ],
+          },
+        ],
+        captions: [
+          "ASTRAQ welcomes the Jinhua delegation to its headquarters.",
+          "Delegates watch a presentation on ASTRAQ’s heavy trucks.",
+          "ASTRAQ shows delegates a concept design for a truck charging station.",
+          "Chamber members hear about ASTRAQ’s operations in Australia.",
+          "Members of the Jinhua Overseas Chinese Chamber of Commerce pose with the ASTRAQ team.",
         ],
       },
       zh: {
         title: "金华市侨商会代表团到访 ASTRAQ 总部",
         summary:
-          "12月5日，金华市侨商会代表团到访 ASTRAQ 总部，了解公司业务布局与未来发展规划。",
-        lead: "2026年12月5日，金华市侨商会代表团到访 ASTRAQ 公司总部，参观办公环境，了解公司业务布局、产品发展方向及未来规划。ASTRAQ 团队向来访嘉宾介绍了公司的发展思路，并围绕商用车业务及配套能源方向进行交流。",
+          "双方就澳大利亚商用车市场需求、售后服务和充电设施规划交换意见。",
+        lead: "12月5日，金华市侨商会代表团到访 ASTRAQ 总部，参观了公司办公区，了解公司在澳大利亚的重卡业务及电动商用车发展规划。",
         sections: [
           {
-            heading: "介绍商用车业务布局",
+            heading: "不同工况下的用车需求",
             paragraphs: [
-              "参观期间，ASTRAQ 团队介绍了公司的品牌定位与业务方向。ASTRAQ 以澳大利亚市场为起点，围绕商用车产品及配套能源解决方案推进业务，关注物流运输、工程建设和混凝土运输等实际应用需求。",
-              "在产品与服务方面，公司结合当地运输工况和客户使用需求，推进车辆产品开发与市场导入，同时逐步完善售后支持、零部件保障和本地服务能力。现场介绍帮助来访嘉宾了解 ASTRAQ 将车辆产品与客户日常运营需求相结合的发展思路。",
+              "据介绍，澳大利亚是 ASTRAQ 开拓的首个市场。物流运输、工程建设和混凝土运输对车辆的要求各有不同。公司在开发车型时，会结合当地道路条件和作业环境确定车辆配置。",
             ],
           },
           {
-            heading: "交流未来发展规划",
+            heading: "介绍重卡充电站方案",
             paragraphs: [
-              "面向未来，ASTRAQ 计划持续推进澳大利亚重卡业务，并结合市场需求，逐步发展电动商用车及配套能源基础设施。光伏、储能与充电业务是公司中长期规划的重要方向。",
-              "公司希望在车辆产品开发的同时，统筹考虑能源补给和服务支持，为客户的日常运营提供更完整的配套。此次交流让代表团进一步了解了 ASTRAQ 各项业务之间的联系，以及公司的阶段性工作重点和长期发展方向。",
+              "交流中，ASTRAQ 团队向代表团展示了重卡充电站示意图。公司计划在拓展澳大利亚重卡业务的同时，逐步开发电动商用车，并根据车队日常用电需求，规划光伏发电、储能和充电设施。",
             ],
           },
           {
-            heading: "通过参访增进了解",
+            heading: "完善本地售后服务",
             paragraphs: [
-              "此次到访为金华市侨商会代表团了解 ASTRAQ 提供了面对面交流的机会，也让公司与侨商群体建立了更多联系。ASTRAQ 期待在推进澳大利亚业务的过程中，继续加强沟通，分享企业发展进展与市场经验。",
+              "除了车辆配置和能源补给，双方还就车辆投入运营后的服务保障进行了交流。ASTRAQ 将逐步完善在澳大利亚的售后服务和零部件供应。",
+              "ASTRAQ 希望与金华市侨商会保持联系，继续分享公司在澳大利亚的业务进展和市场经验。",
             ],
           },
         ],
         captions: [
-          "ASTRAQ 团队向金华市侨商会代表团介绍公司业务与发展规划",
-          "代表团了解 ASTRAQ 商用车产品与业务布局",
-          "代表团在 ASTRAQ 总部了解商用车及配套能源规划",
-          "来访嘉宾在 ASTRAQ 总部听取公司介绍",
+          "ASTRAQ 团队在公司总部接待金华市侨商会代表团",
+          "代表团成员观看 ASTRAQ 重卡产品介绍",
+          "ASTRAQ 团队向代表团展示重卡充电站示意图",
+          "代表团成员听取 ASTRAQ 澳大利亚业务介绍",
           "金华市侨商会代表团与 ASTRAQ 团队合影",
         ],
       },
@@ -143,55 +211,52 @@ export const articles: Article[] = [
     publishedOn: "2026-11-20",
     content: {
       en: {
-        title:
-          "ASTRAQ continues fitting interior trim to its heavy-duty truck cabs",
+        title: "Inside ASTRAQ’s truck cab assembly line",
         summary:
-          "Footage from the assembly line shows how technicians fit the armrest and trim to the cab door.",
-        lead: "Cab assembly is under way for ASTRAQ’s heavy-duty trucks. On the assembly line, technicians are fitting the doors and interior trim. The way they secure, align and press each part into place shapes how the cab feels to drivers in everyday use.",
+          "Assembly line footage shows a technician fitting the door trim, then cuts to a driver’s view of the dashboard.",
+        lead: "Technicians are fitting doors and interior trim to ASTRAQ’s heavy-duty truck cabs. Footage from the assembly line shows how the armrest and trim fit together on the door panel.",
         sections: [
           {
-            heading: "Fitting the door armrest and trim",
+            heading: "Fitting the armrest and trim",
             paragraphs: [
-              "The cab is a driver’s daily workspace. Wearing gloves, technicians tighten the fasteners, position the armrest and trim by hand, then press each section into place against the door panel. They pay particular attention to the edges of the trim and the surfaces drivers touch.",
-              "The armrest supports the driver’s arm, and the interior door handle and window controls sit within easy reach on the same panel. Fitting each part in the right position brings these everyday controls together.",
+              "A technician tightens the fasteners, positions the armrest and presses the trim into place by hand, working along the edges so they sit flush against the door panel.",
+              "The interior door handle and window switches sit close to the armrest, within easy reach of the driver.",
             ],
           },
           {
-            heading: "Visibility and everyday use",
+            heading: "The view from the driver’s seat",
             paragraphs: [
-              "The windscreen, side windows and exterior mirrors give drivers a view of the road and the area around the truck. Drivers rely on these sightlines when turning, manoeuvring at low speed and entering or leaving work sites.",
-              "For drivers working in freight and construction, opening the door, adjusting the window and resting an arm on the door panel are familiar parts of a shift. These everyday movements guide how ASTRAQ fits and positions the cab interior.",
-              "As assembly continues, ASTRAQ will refine the cab around the day-to-day needs of drivers on the road and on site.",
+              "The camera moves inside the cab for a closer look at the steering wheel, instrument cluster and dashboard switches.",
+              "Drivers use the windscreen, side windows and exterior mirrors to check the road and the space around the truck when turning or manoeuvring on a work site.",
             ],
           },
         ],
         captions: [
-          "A technician fits the armrest to the door panel of an ASTRAQ truck cab.",
+          "A technician presses the trim into place on the cab door.",
         ],
       },
       zh: {
-        title: "ASTRAQ 有序推进重卡驾驶室内饰装配",
+        title: "走进 ASTRAQ 重卡驾驶室内饰装配现场",
         summary:
-          "从扶手定位到饰件压合，视频记录了重卡驾驶室车门内饰的装配过程。",
-        lead: "ASTRAQ 重卡驾驶室装配工作正有序推进。在装配现场，工作人员围绕车门及驾驶室内饰部件开展作业，从工具紧固到饰件定位、压合，逐步完善驾驶室内部细节，将装配工艺与驾驶员的日常使用需求相结合。",
+          "视频记录了车门扶手和饰件的安装过程，也展示了驾驶区的布局。",
+        lead: "ASTRAQ 重卡驾驶室内饰装配正在进行。在装配线上，工作人员正将扶手和饰件逐一装到车门内侧，仔细检查饰件边缘与门板是否贴合。",
         sections: [
           {
-            heading: "车门扶手与饰件的装配",
+            heading: "安装车门扶手和饰件",
             paragraphs: [
-              "驾驶室是驾驶员日常工作的空间，部件安装的细致程度，关系到每一次接触和操作的体验。装配过程中，工作人员佩戴手套，使用工具完成相关紧固，并通过手工定位与分步压合，使扶手及饰件与门板贴合。对安装位置、部件边缘和接触表面的细致处理，体现了 ASTRAQ 对装配细节的重视。",
-              "这些装配细节，也对应着驾驶员每天都会使用的功能。门内扶手为手臂提供支撑，内开门把手与车窗控制区域集中布置在车门内侧，便于日常操作。将各部件准确安装到位，是实现这些使用功能的基础，也让驾驶室内部形成完整、协调的操作环境。",
+              "装配人员用工具拧紧紧固件，接着将扶手和饰件对准安装位置，再沿着饰件边缘分段按压，使其与门板贴合。",
+              "车门内把手和车窗开关设在扶手附近，方便驾驶员开门和升降车窗。",
             ],
           },
           {
-            heading: "驾驶视野与日常操作",
+            heading: "驾驶区布局与视野",
             paragraphs: [
-              "在驾驶视野方面，前风窗、侧窗与多组外后视镜共同为驾驶员观察道路及车身周边提供条件。对于转弯、低速通行和进出作业场地等场景，周边环境的观察是日常驾驶的重要环节。驾驶室的实用性，也体现在这些与实际作业密切相关的布局之中。",
-              "对于承担运输与工程任务的重卡，驾驶室需要兼顾操作便利与日常使用。从扶手和门板的装配，到门窗操作区域的完善，ASTRAQ 关注驾驶员在工作中反复接触的细节，让产品的实用价值落实到具体部件与使用环节。",
-              "随着驾驶室装配工作的推进，ASTRAQ 将继续围绕实际运输与工程作业需求完善产品细节，为驾驶员打造便于操作、适合日常工作的驾驶空间。",
+              "镜头随后转向驾驶室内，可以看到方向盘、仪表盘和中控台上的开关。",
+              "转弯或低速进出作业场地时，驾驶员可以透过前风窗和侧窗观察路况，并借助外后视镜查看车身周边的情况。",
             ],
           },
         ],
-        captions: ["装配人员将驾驶室扶手压合到车门内板上"],
+        captions: ["ASTRAQ 重卡车门内饰装配过程及驾驶室内景"],
       },
     },
     videoSrc: "/videos/news/3/astraq-cab-assembly.mp4?v=cb18268b",
@@ -203,53 +268,53 @@ export const articles: Article[] = [
     publishedOn: "2026-11-13",
     content: {
       en: {
-        title:
-          "ASTRAQ completes chassis assembly for its first heavy-duty truck prototypes",
+        title: "ASTRAQ completes chassis for first truck prototypes",
         summary:
-          "ASTRAQ has begun assembling its first heavy-duty truck prototypes and has completed the chassis assembly stage.",
-        lead: "ASTRAQ has begun assembling its first heavy-duty truck prototypes and has completed the chassis assembly stage. The axle assemblies and air reservoirs are in place, and the brake air lines have been routed and connected.",
+          "Technicians checked the axle mountings, air reservoir brackets and brake line connections during assembly.",
+        lead: "ASTRAQ has completed chassis assembly for its first heavy-duty truck prototypes. The work included fitting the axles and connecting the air reservoirs to the brake air lines.",
         sections: [
           {
-            heading: "Axle installation and vehicle stability",
+            heading: "Checking the axle mountings",
             paragraphs: [
-              "The axles and suspension transmit forces from the road to the chassis frame. During assembly, technicians checked axle positions and the security of the mountings. Correct fitment helps the axles, suspension and frame work together as designed, supporting vehicle stability as loads and road conditions change.",
+              "Technicians checked the position of each axle and made sure the mountings were secure. The axles and suspension transfer forces from the road to the chassis frame, helping the truck stay stable as loads and road conditions change.",
             ],
           },
           {
-            heading: "Brake air supply and vehicle safety",
+            heading: "Connecting the brake air lines",
             paragraphs: [
-              "Air reservoirs mounted to the chassis frame store compressed air for the braking system. Technicians routed the air lines along the frame and checked the reservoir brackets and line connections during installation. Correct installation of these components supports a reliable air supply for braking.",
+              "The air reservoirs store compressed air for the brakes. Technicians mounted the reservoirs on the frame, ran the air lines along it and checked the brackets and connections.",
             ],
           },
         ],
         captions: [
-          "Heavy-duty truck chassis at the assembly station",
-          "Chassis frame and axle assembly",
-          "Air reservoirs mounted on the chassis frame",
+          "A technician works on the chassis of an ASTRAQ truck prototype.",
+          "An axle spans the chassis frame on the assembly line.",
+          "The air reservoirs mounted on the frame store compressed air for the brakes.",
         ],
       },
       zh: {
-        title: "ASTRAQ 首批重卡样车完成底盘装配",
-        summary: "ASTRAQ 首批重卡样车已进入组装阶段，现已完成底盘装配。",
-        lead: "ASTRAQ 首批重卡样车已进入组装阶段，现已完成底盘装配。车桥总成和储气筒已安装到位，相关制动供气管路也已完成布置和连接。",
+        title: "ASTRAQ 完成首批重卡样车底盘装配",
+        summary:
+          "装配人员核对了车桥安装位置，并检查了储气筒支架和制动管路接头。",
+        lead: "ASTRAQ 首批重卡样车已完成底盘装配。装配人员安装了车桥总成和储气筒，并完成了制动供气管路的布置和连接。",
         sections: [
           {
-            heading: "车桥装配与行驶稳定性",
+            heading: "核对车桥安装位置",
             paragraphs: [
-              "车辆行驶时，来自路面的作用力经车桥和悬架传递至车架。装配人员核对车桥的安装位置，并检查连接部位的固定状态。车桥、悬架与车架按设计配合，有助于车辆在载荷变化和路面起伏时保持稳定。",
+              "装配人员逐一核对了车桥的安装位置，并检查了各连接部位是否牢固。车辆行驶时，路面作用力经车桥和悬架传递至车架。三者按设计要求配合，有助于车辆在载荷变化和路面起伏时保持稳定。",
             ],
           },
           {
-            heading: "制动供气与行车安全",
+            heading: "连接制动供气管路",
             paragraphs: [
-              "储气筒通过支架固定在车架上，用于储存气压制动系统所需的压缩空气。装配人员沿车架布置供气管路，并检查储气筒支架和管路接头。供气部件的正确安装是制动系统可靠供气的基础。",
+              "储气筒用于储存气压制动系统所需的压缩空气。装配人员将储气筒固定在车架上，沿车架布置供气管路，并检查了储气筒支架和管路接头。",
             ],
           },
         ],
         captions: [
-          "重卡底盘装配工位",
-          "车架与车桥装配细节",
-          "安装在车架上的储气筒",
+          "ASTRAQ 首批重卡样车底盘装配现场",
+          "重卡样车的车架与车桥总成",
+          "固定在车架上的储气筒",
         ],
       },
     },

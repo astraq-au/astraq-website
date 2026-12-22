@@ -10,7 +10,7 @@ export const newsThumbnail =
   "block aspect-[3/2] w-full rounded-sm object-cover object-[center_60%]";
 
 export const newsStoryTitle =
-  "text-balance text-2xl leading-tight font-semibold tracking-normal md:text-[1.75rem] lg:text-[2rem] 2xl:text-[2.5rem]";
+  "text-balance text-2xl leading-(--leading-heading) font-semibold tracking-normal md:text-[1.75rem] lg:text-[2rem] 2xl:text-[2.5rem]";
 
 export const newsSummary =
-  "mt-3 max-w-[62ch] text-lg leading-relaxed lg:text-xl";
+  "mt-3 max-w-[62ch] text-lg leading-(--leading-body) lg:text-xl";
