@@ -8,7 +8,7 @@ function copy(en: string, zh: string, es: string, ar: string, fr: string, pt: st
 export const at01dCopy = {
   intro: copy(
     "This Euro 6 diesel chassis can be fitted with a concrete agitator, hooklift, water cart or tipper body.",
-    "欧六底盘可选装混凝土搅拌筒、拉臂钩、洒水罐或自卸货箱。",
+    "底盘可选装混凝土搅拌筒、拉臂钩、洒水罐或自卸货箱。",
     "El mismo chasis diésel Euro 6 admite una hormigonera, un equipo de gancho, una cisterna de riego o una caja basculante.",
     "يمكن تجهيز شاسيه الديزل نفسه بمعيار يورو 6 بخلاطة خرسانة أو رافعة خطافية أو صهريج رش مياه أو صندوق قلّاب.",
     "Le même châssis diesel Euro 6 peut recevoir une toupie à béton, un bras à crochet, une citerne d’arrosage ou une benne basculante.",

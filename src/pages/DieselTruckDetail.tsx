@@ -295,7 +295,7 @@ export default function DieselTruckDetail() {
         <div className="diesel-hero-top-shade" aria-hidden="true" />
         <div className="at01d-hero-copy">
           <h1 id="at01d-heading" className="diesel-hero-title">
-            <ProductName text={modelName} />
+            <ProductName text={isZh ? "AT01D 8×4 欧六柴油底盘" : modelName} />
           </h1>
           <p className="diesel-hero-subtitle">{at01dCopy.intro[language]}</p>
           <div className="at01d-hero-actions">
