@@ -16,6 +16,7 @@ import { INTELLIGENT_DRIVING_PATH } from "../i18n/intelligentDriving";
 import { type Language, useLanguage } from "../i18n/LanguageContext";
 import { useHeaderScroll } from "../hooks/useHeaderScroll";
 
+import HeaderLogo from "./HeaderLogo";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { FONT_FAMILY } from "../lib/typography";
 import "./HomeNav.css";
@@ -296,14 +297,7 @@ export default function Navbar() {
     >
       <div className="home-wrap">
         <div className="flex items-center justify-between h-[clamp(72px,6vw,120px)]">
-          {/* Logo */}
-          <a href="/" className="nav-logo">
-            <img
-              src="/astraq-logo.png"
-              alt="ASTRAQ Logo"
-              className="h-auto object-contain"
-            />
-          </a>
+          <HeaderLogo href="/" />
 
           {/* Desktop Nav */}
           <div className="nav-items hidden xl:flex items-center gap-[clamp(0.75rem,1.25vw,2.4rem)] ml-auto h-full">

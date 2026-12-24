@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import { ArrowUpRight, Mail, MessageSquareText, Scale } from "lucide-react";
 import SupplierHeader from "../components/SupplierHeader";
@@ -17,8 +17,6 @@ export default function SupplierRegistration() {
   const { language } = useLanguage();
   const copy = supplierCopy[language === "zh" ? "zh" : "en"];
   const title = supplierLabels[language];
-  const [section, setSection] = useState("principles");
-  const tabList = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const previous = document.title;
@@ -26,17 +24,9 @@ export default function SupplierRegistration() {
     return () => { document.title = previous; };
   }, [title]);
 
-  function navigate(destination: string) {
-    setSection(destination);
-    requestAnimationFrame(() => {
-      tabList.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: true });
-      tabList.current?.scrollIntoView({ block: "start" });
-    });
-  }
-
   return (
     <div className="supplier-page">
-      <SupplierHeader onNavigate={navigate} />
+      <SupplierHeader />
       <main>
         <header className="supplier-hero">
           <img src="/images/supplier/at01d-at01e-port.webp" alt="" width={1881} height={836} fetchPriority="high" />
@@ -49,8 +39,8 @@ export default function SupplierRegistration() {
           </div>
         </header>
 
-        <Tabs.Root value={section} onValueChange={setSection}>
-          <Tabs.List ref={tabList} className="supplier-tabs supplier-wrap" aria-label={title}>
+        <Tabs.Root defaultValue="principles">
+          <Tabs.List className="supplier-tabs supplier-wrap" aria-label={title}>
             {sections.map(({ key, icon: Icon }) => (
               <Tabs.Trigger key={key} value={key}>
                 <Icon size={24} strokeWidth={1.7} aria-hidden="true" />

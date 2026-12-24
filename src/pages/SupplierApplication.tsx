@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { ArrowRight, ArrowUp, ArrowUpRight, ChevronDown, List } from "lucide-react";
+import HeaderLogo from "../components/HeaderLogo";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 import SupplierCompanyForm from "../components/SupplierCompanyForm";
 import { useSupplierSession } from "../components/SupplierAuth";
+import { ASTRAQ_HOME_URL } from "../lib/aboutNavigation";
 import { emptyCompany } from "../lib/supplierApplication";
 import { useLanguage } from "../i18n/LanguageContext";
 import { supplierCopy } from "../i18n/supplier";
@@ -119,7 +121,8 @@ export default function SupplierApplication() {
   return (
     <div className="supplier-page supplier-application">
       <header className="application-masthead">
-        <div className="application-bar">
+        <div className="supplier-header-inner application-bar">
+          <HeaderLogo href={ASTRAQ_HOME_URL} />
           <h1>{copy.registrationTitle}</h1>
           <ol className="application-steps" aria-label={copy.start}>
             {copy.steps.map((label, index) => (

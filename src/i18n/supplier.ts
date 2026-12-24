@@ -2,7 +2,7 @@ export const supplierCopy = {
   en: {
     nav: {
       portal: "Supplier portal",
-      policy: "Procurement policy",
+      guide: "Registration guide",
       updates: "Procurement updates",
       tenders: "Tenders",
       recruitment: "Supplier opportunities",
@@ -19,6 +19,7 @@ export const supplierCopy = {
       close: "Close",
     },
     help: {
+      guide: "Choose a language to open the PDF in a new tab.",
       tenders: "No tenders are listed here at present.",
       recruitment: "No supplier opportunities are listed here at present.",
       notices: "There are no procurement announcements to display.",
@@ -49,7 +50,7 @@ export const supplierCopy = {
   zh: {
     nav: {
       portal: "供应商平台",
-      policy: "采购政策",
+      guide: "操作指南",
       updates: "采购动态",
       tenders: "招标",
       recruitment: "招募",
@@ -66,6 +67,7 @@ export const supplierCopy = {
       close: "关闭",
     },
     help: {
+      guide: "请选择指南语言，PDF 将在新标签页打开。",
       tenders: "平台暂未发布招标信息。",
       recruitment: "平台暂未发布供应商招募信息。",
       notices: "平台暂无采购公告。",

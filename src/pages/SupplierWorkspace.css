@@ -7,15 +7,14 @@
   line-height: 1.5;
 }
 .sp-header { background: var(--site-night); color: #fff; }
-.sp-header > div, .supplier-workspace main { width: min(92%, 1152px); margin-inline: auto; }
-.sp-header > div, .sp-account, .sp-toolbar, .sp-overview > div:first-child,
+.supplier-workspace main { width: min(92%, 1152px); margin-inline: auto; }
+.sp-account, .sp-toolbar, .sp-overview > div:first-child,
 .sp-link, .sp-review > div, .sp-review > div label, .sp-confirm > div, .sp-alert {
   display: flex;
   align-items: center;
   gap: 14px;
 }
-.sp-header > div { min-height: 92px; gap: 24px; padding-block: 14px; }
-.sp-header a { font: 600 22px/1 "Rajdhani", var(--font-site); letter-spacing: .12em; }
+.sp-header > div { min-height: 92px; gap: 24px; padding-block: 8px; }
 .sp-header h1 { border-left: 1px solid #49647d; padding-left: 24px; margin-right: auto; font-size: 20px; font-weight: 500; }
 .sp-header :is(.language-switcher, .sp-link, h1) { flex-shrink: 0; }
 .sp-identity { display: grid; gap: 3px; font-size: 14px; padding-right: 24px; border-right: 1px solid #49647d; }
@@ -163,8 +162,7 @@
 }
 @media (max-width: 640px) {
   .sp-header > div { min-height: 70px; gap: 10px; }
-  .sp-header h1 { padding: 0; border: none; font-size: 17px; }
-  .sp-header a { display: none; }
+  .sp-header h1 { padding-left: 10px; font-size: 17px; }
   .sp-header .sp-link { font-size: 14px; }
   .sp-toolbar { gap: 10px; }
   .sp-toolbar label { min-width: 100%; order: 2; }
@@ -180,4 +178,20 @@
   .sp-history li { grid-template-columns: 1fr auto; font-size: 14px; gap: 4px; }
   .sp-history li > :last-child { grid-column: 1 / -1; }
   .sp-alert { gap: 10px; bottom: 14px; padding: 10px 14px; }
+}
+@media (max-width: 520px) {
+  .sp-header > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    padding-bottom: 14px;
+  }
+  .sp-header h1 { padding-left: 8px; line-height: 1.3; text-wrap: balance; }
+  .sp-header .language-switcher { justify-self: end; }
+  .sp-identity { grid-area: 2 / 1 / 3 / 3; padding: 0; border: 0; }
+  .sp-header .sp-link { grid-area: 2 / 3; justify-self: end; }
+}
+@media (max-width: 360px) {
+  .sp-header > div { column-gap: 6px; }
+  .sp-header h1 { padding-left: 6px; font-size: 16px; }
 }

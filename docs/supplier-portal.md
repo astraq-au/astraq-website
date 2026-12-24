@@ -1,5 +1,14 @@
 # ASTRAQ 供应商平台
 
+## 更新操作指南
+
+供应商平台的「操作指南」和「Registration guide」均提供简体中文和 English 两个版本。点击语言后，浏览器会在新标签页打开对应的 PDF。
+
+更新时将修改后的 PPT 导出为 PDF，替换对应文件并重新构建。请保留以下文件名，避免已有链接失效。
+
+- 中文版用 `public/manuals/ASTRAQ-supplier-registration-zh.pdf`。
+- 英文版用 `public/manuals/ASTRAQ-supplier-registration-en.pdf`。
+
 ## 本机试用
 
 使用 Node.js 24，在项目根目录运行 `npm run trial:supplier`，打开[供应商平台](http://127.0.0.1:5175/supplier-registration)。该试用实例只接受本机同源请求。请使用虚构企业、测试密码和示例文件。所有验证码仅显示在页面，提交和审核均不发信。

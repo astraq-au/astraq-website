@@ -1,20 +1,20 @@
 import { useRef, useState } from "react";
 import * as Nav from "@radix-ui/react-navigation-menu";
-import { Building2, ChevronDown, Menu, ShieldCheck, X } from "lucide-react";
+import { ArrowUpRight, Building2, ChevronDown, FileText, Menu, ShieldCheck, X } from "lucide-react";
+import HeaderLogo from "./HeaderLogo";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useHeaderScroll } from "../hooks/useHeaderScroll";
 import { supplierCopy } from "../i18n/supplier";
-import { ASTRAQ_HOME_URL, supplierAccessPath } from "../lib/aboutNavigation";
+import { ASTRAQ_HOME_URL, supplierAccessPath, supplierGuides } from "../lib/aboutNavigation";
 import { WORKSPACE_PATH } from "../lib/supplierClient";
 import { useSupplierSession } from "./SupplierAuth";
 import { STORE_ENQUIRY_EMAIL, STORE_ENQUIRY_PAGE_URL } from "../lib/storeEnquiry";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog";
 
 type Topic = keyof typeof supplierCopy.en.help;
-type Section = "principles" | "feedback";
 
-export default function SupplierHeader({ onNavigate }: { onNavigate: (section: Section) => void }) {
+export default function SupplierHeader() {
   const { language } = useLanguage();
   const locale = language === "zh" ? "zh" : "en";
   const copy = supplierCopy[locale];
@@ -25,12 +25,13 @@ export default function SupplierHeader({ onNavigate }: { onNavigate: (section: S
   const [submenu, setSubmenu] = useState("");
   const [topic, setTopic] = useState<Topic | null>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  const guideButton = useRef<HTMLButtonElement>(null);
   const navRoot = useRef<HTMLElement>(null);
 
   function toggleMenu() {
     if (mobileOpen) return closeMenu();
     setMobileOpen(true);
-    requestAnimationFrame(() => navRoot.current?.querySelector("button")?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => navRoot.current?.querySelector<HTMLElement>("a, button")?.focus({ preventScroll: true }));
   }
 
   function preventMobileHover(event: React.PointerEvent) {
@@ -42,12 +43,6 @@ export default function SupplierHeader({ onNavigate }: { onNavigate: (section: S
     setSubmenu("");
   }
 
-  function navigate(section: Section) {
-    closeMenu();
-    setTopic(null);
-    onNavigate(section);
-  }
-
   function showHelp(key: Topic) {
     closeMenu();
     setTopic(key);
@@ -55,7 +50,7 @@ export default function SupplierHeader({ onNavigate }: { onNavigate: (section: S
 
   return (
     <header className="supplier-header home-nav transition-colors duration-200" data-solid={scrolled || mobileOpen || !!submenu}>
-      <div className="supplier-bar"
+      <div className="supplier-header-inner supplier-bar"
         onBlur={event => {
           if (!event.currentTarget.contains(event.relatedTarget)) closeMenu();
         }}
@@ -66,12 +61,16 @@ export default function SupplierHeader({ onNavigate }: { onNavigate: (section: S
           }
         }}
       >
-        <a href={ASTRAQ_HOME_URL} className="supplier-logo"><img src="/astraq-logo.png" alt="ASTRAQ" /></a>
+        <HeaderLogo href={ASTRAQ_HOME_URL} />
         <Nav.Root ref={navRoot} className="supplier-nav" id="supplier-nav" aria-label={nav.portal}
           orientation={mobileOpen ? "vertical" : "horizontal"}
           data-expanded={mobileOpen} value={submenu} onValueChange={setSubmenu}>
           <Nav.List className="supplier-links">
-            <Nav.Item><button onClick={() => navigate("principles")}>{nav.policy}</button></Nav.Item>
+            <Nav.Item>
+              <button type="button" ref={guideButton} aria-haspopup="dialog" onClick={() => showHelp("guide")}>
+                {nav.guide}
+              </button>
+            </Nav.Item>
             <Nav.Item>
               <Nav.Trigger onPointerMove={preventMobileHover}>{nav.updates}<ChevronDown size={15} aria-hidden="true" /></Nav.Trigger>
               <Nav.Content className="supplier-dropdown">
@@ -113,11 +112,32 @@ export default function SupplierHeader({ onNavigate }: { onNavigate: (section: S
       </div>
       <Dialog open={topic !== null} onOpenChange={open => { if (!open) setTopic(null); }}>
         {topic && (
-          <DialogContent className="supplier-dialog" showCloseButton={false}>
+          <DialogContent className="supplier-dialog" showCloseButton={false}
+            onCloseAutoFocus={event => {
+              if (topic !== "guide") return;
+              event.preventDefault();
+              const trigger = guideButton.current?.getClientRects().length ? guideButton : toggle;
+              trigger.current?.focus({ preventScroll: true });
+            }}
+          >
             <DialogClose className="supplier-close" aria-label={nav.close}><X size={20} /></DialogClose>
             <DialogTitle>{nav[topic]}</DialogTitle>
             <DialogDescription>{copy.help[topic]}</DialogDescription>
-            <a href={"mailto:" + STORE_ENQUIRY_EMAIL}>{STORE_ENQUIRY_EMAIL}</a>
+            {topic === "guide" ? (
+              <div className="supplier-guide-list">
+                {supplierGuides.map(guide => (
+                  <a key={guide.language} href={guide.href} lang={guide.language} hrefLang={guide.language}
+                    type="application/pdf" target="_blank" rel="noopener noreferrer">
+                    <FileText size={22} aria-hidden="true" />
+                    <strong>{guide.label}</strong>
+                    <span>PDF</span>
+                    <ArrowUpRight size={18} aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <a href={"mailto:" + STORE_ENQUIRY_EMAIL}>{STORE_ENQUIRY_EMAIL}</a>
+            )}
           </DialogContent>
         )}
       </Dialog>

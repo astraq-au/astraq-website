@@ -1,7 +1,20 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { readSupplierAccess, supplierAccessPath } from "./aboutNavigation";
+import { readSupplierAccess, supplierAccessPath, supplierGuides } from "./aboutNavigation";
 
 describe("supplier portal links", () => {
+  it("provides a separate PDF for each registration guide language", () => {
+    expect(supplierGuides.map(guide => guide.language).sort()).toEqual(["en", "zh"]);
+    const files = supplierGuides.map(({ href, language }) => {
+      expect(href).toMatch(/^\/manuals\//);
+      expect(href.endsWith(`-${language}.pdf`)).toBe(true);
+      const file = readFileSync(new URL(`../../public${href}`, import.meta.url));
+      expect(file.subarray(0, 5).toString()).toBe("%PDF-");
+      return file;
+    });
+    expect(files[0].equals(files[1])).toBe(false);
+  });
+
   it.each(["login", "reset"] as const)("opens the intended %s portal without changing account permissions", mode => {
     for (const role of ["supplier", "admin"] as const) {
       const url = new URL(supplierAccessPath(role, mode), "https://example.test");

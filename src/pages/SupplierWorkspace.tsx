@@ -4,11 +4,12 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } fr
 import SupplierDirectory, { formatTime, ReviewHistory, Status } from "../components/SupplierDirectory";
 import SupplierAdmins from "../components/SupplierAdmins";
 import SupplierSurvey from "../components/SupplierSurvey";
+import HeaderLogo from "../components/HeaderLogo";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 import { useLanguage } from "../i18n/LanguageContext";
 import { workspaceCopy } from "../i18n/supplierWorkspace";
 import { surveyCopy } from "../i18n/supplierSurvey";
-import { SUPPLIER_PATH, supplierAccessPath } from "../lib/aboutNavigation";
+import { ASTRAQ_HOME_URL, SUPPLIER_PATH, supplierAccessPath } from "../lib/aboutNavigation";
 import { supplierError, supplierRequest } from "../lib/supplierClient";
 import { uploadAttachment, downloadAttachment } from "../lib/supplierTransfers";
 import type { AdminOperation, AdminRow, PortalSession, ReviewDecision, SupplierList, SupplierRecord, SupplierSummary } from "../lib/supplierWorkspace";
@@ -244,8 +245,8 @@ export default function SupplierWorkspace() {
   return (
     <div className="supplier-page supplier-workspace">
       <header className="sp-header">
-        <div>
-          <a href={SUPPLIER_PATH} aria-label={copy.home}>ASTRAQ</a>
+        <div className="supplier-header-inner">
+          <HeaderLogo href={ASTRAQ_HOME_URL} />
           <h1>{title}</h1>
           {session?.user && <div className="sp-identity" data-role={session.user.role}>
             <strong>

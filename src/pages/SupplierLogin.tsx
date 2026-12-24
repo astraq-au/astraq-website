@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Building2, ShieldCheck } from "lucide-react";
 import { useLocation } from "wouter";
+import HeaderLogo from "../components/HeaderLogo";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 import { AccessForm, useSupplierSession } from "../components/SupplierAuth";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -46,8 +47,8 @@ export default function SupplierLogin({ access }: { access: SupplierAccess }) {
   return (
     <div className="supplier-page supplier-login" data-role={role}>
       <header>
-        <div className="supplier-login-bar">
-          <a href={ASTRAQ_HOME_URL} className="supplier-logo"><img src="/astraq-logo.png" alt="ASTRAQ" /></a>
+        <div className="supplier-header-inner supplier-login-bar">
+          <HeaderLogo href={ASTRAQ_HOME_URL} />
           <a href={SUPPLIER_PATH} className="supplier-login-back">
             <ArrowLeft size={17} aria-hidden="true" />{copy.backToPortal}
           </a>

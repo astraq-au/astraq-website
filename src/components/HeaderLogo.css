@@ -1,0 +1,16 @@
+.nav-logo {
+  flex: none;
+  justify-self: start;
+  width: clamp(86px, 22vw, 96px);
+}
+.nav-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: brightness(0) invert(1);
+}
+.nav-logo:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+@media (min-width: 80rem) {
+  .nav-logo { width: clamp(108px, 8vw, 144px); }
+}

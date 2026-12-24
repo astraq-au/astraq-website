@@ -12,20 +12,21 @@
   background: var(--site-night);
   color: white;
 }
-.application-bar, .application-main {
+.application-main {
   width: min(90%, 1100px);
   margin-inline: auto;
 }
-.application-bar, .application-steps li {
+.application-steps li {
   display: flex;
   align-items: center;
 }
 .application-bar {
-  justify-content: space-between;
   gap: 24px;
   min-height: 104px;
 }
 .application-bar h1 {
+  border-left: 1px solid #49647d;
+  padding-left: 24px;
   font-size: 24px;
   line-height: 1.4;
   font-weight: 500;
@@ -143,26 +144,27 @@
   accent-color: var(--blue);
 }
 .application-consent .supplier-button { min-width: 160px; gap: 12px; padding-block: 11px; }
-@media (max-width: 960px) {
+@media (max-width: 1050px) {
   .application-bar { column-gap: 16px; }
-  .application-bar h1 { font-size: 21px; }
+  .application-bar h1 { padding-left: 16px; font-size: 21px; }
   .application-steps { width: min(56%, 400px); }
   .application-steps li { gap: 8px; font-size: 15px; }
   .application-steps span { font-size: 23px; }
 }
-@media (max-width: 760px) {
-  .application-bar, .application-main { width: 92%; }
+@media (max-width: 920px) {
   .application-bar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0 8px;
-    padding: 6px 0 14px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    padding: 8px 0 14px;
   }
-  .application-bar h1 { font-size: 19px; }
+  .application-bar h1 { padding-left: 12px; font-size: 19px; text-wrap: balance; }
   .application-steps { grid-area: 2 / 1 / auto / -1; width: 100%; }
   .application-steps li { justify-content: center; font-size: 14px; }
   .application-steps span { font-size: 21px; }
-  .application-main { padding-top: 16px; }
+}
+@media (max-width: 760px) {
+  .application-main { width: 92%; padding-top: 16px; }
 }
 @media (max-width: 640px) {
   .application-notice { padding: 20px 16px; }
@@ -178,7 +180,10 @@
   .application-notice h3 { break-after: avoid; }
   .application-notice address { break-inside: avoid; }
 }
+@media (max-width: 420px) {
+  .application-bar { column-gap: 8px; }
+  .application-bar h1 { padding-left: 8px; font-size: 17px; }
+}
 @media (max-width: 360px) {
-  .application-bar h1 { font-size: 17px; }
   .application-steps li { gap: 5px; font-size: 13px; }
 }

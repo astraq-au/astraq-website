@@ -6,15 +6,13 @@
   font-size: 16px;
 }
 .supplier-login header { background: var(--site-night); color: white; }
-.supplier-login-bar, .supplier-login-back, .supplier-login h1 {
+.supplier-login-back, .supplier-login h1 {
   display: flex;
   align-items: center;
 }
 .supplier-login-bar {
-  width: min(90%, 1560px);
   min-height: 82px;
   gap: 28px;
-  margin-inline: auto;
 }
 .supplier-login-back {
   margin-left: auto;
@@ -68,7 +66,7 @@
   }
 }
 @media (max-width: 560px) {
-  .supplier-login-bar { width: 92%; gap: 10px; }
+  .supplier-login-bar { gap: 10px; }
   .supplier-login-back { font-size: 14px; gap: 4px; }
   .supplier-login main { padding: 28px 4%; }
   .supplier-login-form { padding: 28px 20px 22px; }

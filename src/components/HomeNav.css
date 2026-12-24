@@ -10,12 +10,7 @@
   backdrop-filter: blur(16px);
 }
 
-.home-nav .nav-logo img { width: clamp(86px, 22vw, 96px); filter: brightness(0) invert(1); }
 .home-nav .nav-items { gap: clamp(24px, 2vw, 44px); }
-
-@media (min-width: 80rem) {
-  .home-nav .nav-logo img { width: clamp(108px, 8vw, 144px); }
-}
 
 .home-nav .nav-toggle {
   display: inline-flex;

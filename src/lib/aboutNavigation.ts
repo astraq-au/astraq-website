@@ -4,6 +4,10 @@ import type { PortalSession } from "./supplierWorkspace.js";
 export const ASTRAQ_HOME_URL = "https://www.astraq.com.au/";
 export const SUPPLIER_PATH = "/supplier-registration";
 export const SUPPLIER_APPLICATION_PATH = SUPPLIER_PATH + "/new";
+export const supplierGuides = [
+  { language: "zh", label: "简体中文", href: "/manuals/ASTRAQ-supplier-registration-zh.pdf" },
+  { language: "en", label: "English", href: "/manuals/ASTRAQ-supplier-registration-en.pdf" },
+] as const;
 export type PortalRole = NonNullable<PortalSession["user"]>["role"];
 export type SupplierAccess = { mode: "login" | "reset"; role: PortalRole };
 
