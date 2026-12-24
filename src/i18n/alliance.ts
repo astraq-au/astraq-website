@@ -99,7 +99,7 @@ const en = {
 export const allianceCopy: Record<Language, typeof en> = {
   en,
   zh: {
-    title: "服务商加盟",
+    title: "售后服务商加盟",
     requirements: "资质要求",
     criteria: [
       "在澳洲注册的企业",

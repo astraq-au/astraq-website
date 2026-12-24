@@ -1,6 +1,6 @@
 # Store 邮箱验证与询价
 
-网站通过同源接口 `/api/store` 处理咨询，使用现有的 Resend 发信服务和 Upstash Redis。固定收件人为 **contact@astraq.com.au**，回复地址为已验证的客户邮箱。服务商加盟申请仍发往 **info@astraq.com.au**。
+网站通过同源接口 `/api/store` 处理咨询，使用现有的 Resend 发信服务和 Upstash Redis。固定收件人为 **contact@astraq.com.au**，回复地址为已验证的客户邮箱。售后服务商加盟申请仍发往 **info@astraq.com.au**。
 
 ## 验证流程
 
