@@ -109,8 +109,8 @@ export default function HeroSection() {
       <video
         ref={video}
         className="home-film"
-        muted loop playsInline preload="metadata" poster="/hero-poster.png"
-        src={SHOW_AI_CONTENT ? "/hero-video.mp4" : "/hero-video-no-ai.mp4"}
+        muted loop playsInline preload="metadata" poster="/hero-poster.png?v=74a383a5"
+        src={SHOW_AI_CONTENT ? "/hero-video.mp4?v=eb2fd705" : "/hero-video-no-ai.mp4"}
         aria-hidden="true"
         onPlaying={() => setPlaying(true)}
         onPause={() => setPlaying(false)}

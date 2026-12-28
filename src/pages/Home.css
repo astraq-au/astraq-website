@@ -67,7 +67,7 @@
   --home-focus: white;
 }
 .home-hero {
-  background-image: url("/hero-poster.png");
+  background-image: url("/hero-poster.png?v=74a383a5");
   background-size: cover;
   background-position: center;
 }
