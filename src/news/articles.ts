@@ -92,7 +92,7 @@ export const articles: Article[] = [
     },
     images: [
       "/images/news/4/astraq-christmas-concert.jpg",
-      "/images/news/4/christmas-gathering.jpg",
+      "/images/news/4/christmas-gathering.jpg?v=5690ff75",
       "/images/news/4/concert-memories.jpg",
     ],
     imageDimensions: [
