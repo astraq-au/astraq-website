@@ -162,10 +162,12 @@ export default function News() {
 
               <div className="news-article-sections">
                 {content.sections.map((section, index) => (
-                  <section key={section.heading}>
-                    <h2 className="news-article-section-title">
-                      {section.heading}
-                    </h2>
+                  <section key={section.heading ?? index}>
+                    {section.heading && (
+                      <h2 className="news-article-section-title">
+                        {section.heading}
+                      </h2>
+                    )}
                     {section.paragraphs.map(paragraph => (
                       <p key={paragraph} className="news-article-paragraph">
                         {paragraph}

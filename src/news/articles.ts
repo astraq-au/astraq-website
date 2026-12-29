@@ -2,7 +2,7 @@ type ArticleTranslation = {
   title: string;
   summary: string;
   lead: string;
-  sections: { heading: string; paragraphs: string[] }[];
+  sections: { heading?: string; paragraphs: string[] }[];
   captions: string[];
 };
 
@@ -31,6 +31,70 @@ export function formatPublicationDate(
 }
 
 export const articles: Article[] = [
+  {
+    id: "5",
+    publishedOn: "2026-12-24",
+    content: {
+      en: {
+        title: "ASTRAQ holds first heavy truck training session",
+        summary:
+          "Chief executive Lawrence explained how local road conditions influence the trucks Australian fleets buy.",
+        lead: "ASTRAQ chief executive Lawrence led the company’s first heavy truck training session on 24 December. Staff joined in person and online to discuss what Australian fleet operators look for when buying a truck.",
+        sections: [
+          {
+            paragraphs: [
+              "Lawrence traced the growth of road freight in Australia and outlined how leading truck manufacturers support operators through their dealer and service networks.",
+              "He used examples of trucks hitting low bridges in Melbourne to explain why a fleet’s regular routes matter as much as the loads it carries. A single low bridge can rule out an otherwise suitable truck.",
+            ],
+          },
+          {
+            paragraphs: [
+              "Staff shared what they had learnt. Low bridges and the risk of wildlife strikes on remote roads illustrated how local conditions shape a fleet’s choice of equipment.",
+            ],
+          },
+        ],
+        captions: [
+          "ASTRAQ staff take notes during the company’s first heavy truck training session.",
+          "Colleagues join the session by video link.",
+          "Staff follow the presentation in the office.",
+        ],
+      },
+      zh: {
+        title: "ASTRAQ 首场重卡知识培训聚焦澳大利亚市场",
+        summary:
+          "Lawrence 以墨尔本的桥梁限高为例，讲解车队如何根据运输路线选车。",
+        lead: "12月24日，ASTRAQ 举办首场重卡知识培训。公司首席执行官 Lawrence 担任主讲，员工通过线上线下两种方式参加，共同探讨澳大利亚车队的用车需求。",
+        sections: [
+          {
+            paragraphs: [
+              "Lawrence 从澳大利亚公路货运的发展谈起，介绍了当地重卡市场的竞争格局，以及主要厂商在各地的经销和售后服务网络。",
+              "谈到车队如何选车时，Lawrence 以墨尔本发生的货车撞桥事故为例，讲解了运输路线对车辆选型的影响。即使车辆的载重能力符合要求，沿途一座桥的限高也可能左右车队的选择。",
+            ],
+          },
+          {
+            paragraphs: [
+              "培训结束前，员工们分享了各自的收获。从城市道路的限高到偏远地区夜间行车的防护需求，这些本地案例让团队更直观地了解了不同运输环境对重卡配置的影响。",
+            ],
+          },
+        ],
+        captions: [
+          "ASTRAQ 首场重卡知识培训现场",
+          "员工通过视频连线参加培训",
+          "现场员工听取澳大利亚重卡市场介绍",
+        ],
+      },
+    },
+    images: [
+      "/images/news/5/astraq-heavy-truck-training.jpg",
+      "/images/news/5/hybrid-training.jpg",
+      "/images/news/5/training-room.jpg",
+    ],
+    imageDimensions: [
+      { width: 2275, height: 1279 },
+      { width: 690, height: 388 },
+      { width: 2275, height: 1279 },
+    ],
+  },
   {
     id: "4",
     publishedOn: "2026-12-18",
