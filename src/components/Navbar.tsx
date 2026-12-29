@@ -95,22 +95,6 @@ const navLinks = [
   },
 ];
 
-const newsLink = {
-  key: "news",
-  labels: {
-    en: "NEWS",
-    zh: "新闻",
-    es: "NOTICIAS",
-    ar: "الأخبار",
-    fr: "ACTUALITÉS",
-    pt: "NOTÍCIAS",
-    vi: "TIN TỨC",
-  },
-  href: "/news",
-};
-
-const mobileNavLinks = [...navLinks, newsLink];
-
 const aboutLinks = [
   {
     Icon: Building2,
@@ -125,12 +109,22 @@ const aboutLinks = [
     },
     href: "/about",
   },
-  { Icon: Newspaper, href: newsLink.href, labels: { ...newsLink.labels, en: "News" } },
+  {
+    Icon: Newspaper,
+    labels: {
+      en: "News",
+      zh: "新闻",
+      es: "NOTICIAS",
+      ar: "الأخبار",
+      fr: "ACTUALITÉS",
+      pt: "NOTÍCIAS",
+      vi: "TIN TỨC",
+    },
+    href: "/news",
+  },
   { Icon: Handshake, labels: allianceLabels, href: ALLIANCE_PATH },
   { Icon: ClipboardPenLine, labels: supplierLabels, href: SUPPLIER_PATH },
 ];
-
-const mobileAboutLinks = aboutLinks.filter(item => item.href !== newsLink.href);
 
 type DesktopMenu = "trucks" | "ai" | "about-hover" | "about" | null;
 
@@ -606,9 +600,9 @@ export default function Navbar() {
         }}
       >
         <div className="mobile-nav-list home-wrap">
-          {mobileNavLinks.map((link) => {
+          {navLinks.map((link) => {
             const items = link.key === "aiTechnology" ? aiNavigationLinks
-              : link.key === "about" ? mobileAboutLinks : null;
+              : link.key === "about" ? aboutLinks : null;
             if (!items) {
               return (
                 <a
